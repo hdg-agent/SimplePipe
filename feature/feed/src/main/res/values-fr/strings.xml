@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_filter_unwatched">Non vues</string>
+    <string name="feed_filter_all">Toutes</string>
+    <string name="feed_filter_watched">Vues</string>
+    <string name="feed_filter_shorts">Shorts</string>
+    <string name="feed_filter_all_groups">Toutes les chaînes</string>
+    <string name="feed_mark_watched">Marquer comme vue</string>
+    <string name="feed_mark_unwatched">Marquer comme non vue</string>
+    <string name="feed_badge_live">DIRECT</string>
+    <string name="feed_badge_short">SHORT</string>
+    <string name="feed_members_only">Réservé aux membres</string>
+    <string name="feed_no_subscriptions">Abonnez-vous à des chaînes, ou importez vos abonnements NewPipe, pour construire votre fil.</string>
+    <string name="feed_open_subscriptions">Aller aux abonnements</string>
+    <string name="feed_empty">Aucune vidéo pour l\'instant. Tirez vers le bas pour actualiser.</string>
+    <string name="feed_empty_unwatched">Vous êtes à jour.</string>
+    <plurals name="feed_views">
+        <item quantity="one">%s vue</item>
+        <item quantity="many">%s vues</item>
+        <item quantity="other">%s vues</item>
+    </plurals>
+    <plurals name="feed_refresh_new_videos">
+        <item quantity="one">%d nouvelle vidéo</item>
+        <item quantity="many">%d nouvelles vidéos</item>
+        <item quantity="other">%d nouvelles vidéos</item>
+    </plurals>
+    <plurals name="feed_refresh_failures">
+        <item quantity="one">%d chaîne n\'a pas pu être actualisée</item>
+        <item quantity="many">%d chaînes n\'ont pas pu être actualisées</item>
+        <item quantity="other">%d chaînes n\'ont pas pu être actualisées</item>
+    </plurals>
+</resources>
