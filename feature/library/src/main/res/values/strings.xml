@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_history">History</string>
+    <string name="library_playlists">Playlists</string>
+    <string name="library_saved_playlists">Saved from YouTube</string>
+    <string name="library_new_playlist">New playlist</string>
+    <string name="library_create">Create</string>
+    <string name="library_playlist_name">Name</string>
+    <string name="library_no_playlists">No playlists yet. Add videos to a playlist from their menu.</string>
+    <string name="library_no_saved_playlists">Playlists you save from YouTube appear here.</string>
+    <string name="library_rename">Rename</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_delete_title">Delete %1$s?</string>
+    <string name="library_delete_text">The playlist is deleted; its videos stay in your feed and history.</string>
+    <string name="library_remove_saved">Remove from library</string>
+    <string name="library_playlist_empty">This playlist is empty.</string>
+    <string name="library_playlist_deleted">This playlist was deleted.</string>
+    <string name="library_move_up">Move up</string>
+    <string name="library_move_down">Move down</string>
+    <string name="library_remove_from_playlist">Remove from playlist</string>
+    <string name="library_history_empty">Videos you watch appear here.</string>
+    <string name="library_clear_history">Clear history</string>
+    <string name="library_clear_history_text">Every entry of the history is removed. Watched states and playlists are kept.</string>
+    <string name="library_clear">Clear</string>
+    <string name="library_remove_from_history">Remove from history</string>
+</resources>
