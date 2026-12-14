@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Library and search data (`core:data`, ADR 0007): local playlists (create, rename, add,
+  move, remove, delete), bookmarked YouTube playlists, watch history with repeat counts,
+  search with a local history of queries. YouTube playlists can be read (`core:extractor`).
 - Feed screen (`feature:feed`): unwatched / all / watched filter, subscription groups, Shorts
   toggle, pull to refresh with progress, mark as watched from the list, thumbnails with Coil.
 - Subscriptions screen (`feature:subscriptions`): channel list with refresh errors,
