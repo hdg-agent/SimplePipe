@@ -56,6 +56,22 @@ jobs:
           assembleDebug
           assembleRelease
 
+      # Room exports its schema at build time; it must be committed with the change that
+      # produced it. On failure, the new files are printed so that they can be committed.
+      - name: Check that Room schemas are committed
+        run: |
+          changed="$(git status --porcelain --untracked-files=all -- '**/schemas/**')"
+          if [ -n "$changed" ]; then
+            echo "::error::Room schema files changed during the build. Commit them:"
+            echo "$changed"
+            git status --porcelain --untracked-files=all -- '**/schemas/**' | cut -c4- | while read -r file; do
+              echo "::group::$file"
+              cat "$file"
+              echo "::endgroup::"
+            done
+            exit 1
+          fi
+
       - name: Report APK size
         if: success()
         run: |
