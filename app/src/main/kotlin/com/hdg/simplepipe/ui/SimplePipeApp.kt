@@ -1,0 +1,102 @@
+package com.hdg.simplepipe.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import com.hdg.simplepipe.R
+import com.hdg.simplepipe.navigation.FeedRoute
+import com.hdg.simplepipe.navigation.LibraryRoute
+import com.hdg.simplepipe.navigation.SettingsRoute
+import com.hdg.simplepipe.navigation.StartRoute
+import com.hdg.simplepipe.navigation.SubscriptionsRoute
+import com.hdg.simplepipe.navigation.TopLevelDestination
+import com.hdg.simplepipe.navigation.currentTopLevel
+import com.hdg.simplepipe.navigation.selectTopLevel
+
+/** Application shell: top app bar, navigation bar and the Navigation 3 back stack. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SimplePipeApp(modifier: Modifier = Modifier) {
+    val backStack = rememberNavBackStack(StartRoute)
+    val currentKey: NavKey? = backStack.lastOrNull()
+    val currentTopLevel = backStack.currentTopLevel()
+    val isTopLevel = currentKey == currentTopLevel?.route
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(titleFor(currentKey))) },
+                navigationIcon = {
+                    if (!isTopLevel) {
+                        IconButton(onClick = { backStack.removeLastOrNull() }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    if (isTopLevel) {
+                        IconButton(onClick = { backStack.add(SettingsRoute) }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_settings),
+                                contentDescription = stringResource(R.string.destination_settings),
+                            )
+                        }
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            if (isTopLevel) {
+                NavigationBar {
+                    TopLevelDestination.entries.forEach { destination ->
+                        NavigationBarItem(
+                            selected = destination == currentTopLevel,
+                            onClick = { backStack.selectTopLevel(destination) },
+                            icon = { Icon(painterResource(destination.icon), contentDescription = null) },
+                            label = { Text(stringResource(destination.label)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.padding(innerPadding),
+            onBack = { backStack.removeLastOrNull() },
+            entryProvider =
+                entryProvider {
+                    entry<FeedRoute> { PlaceholderScreen(R.string.placeholder_feed) }
+                    entry<SubscriptionsRoute> { PlaceholderScreen(R.string.placeholder_subscriptions) }
+                    entry<LibraryRoute> { PlaceholderScreen(R.string.placeholder_library) }
+                    entry<SettingsRoute> { PlaceholderScreen(R.string.placeholder_settings) }
+                },
+        )
+    }
+}
+
+private fun titleFor(key: NavKey?): Int =
+    when (key) {
+        SubscriptionsRoute -> R.string.destination_subscriptions
+        LibraryRoute -> R.string.destination_library
+        SettingsRoute -> R.string.destination_settings
+        else -> R.string.destination_feed
+    }

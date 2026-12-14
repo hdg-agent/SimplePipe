@@ -5,10 +5,55 @@ subscriptions, a rich subscription feed and watched/unwatched tracking.
 
 > Status: early development (phase 0, foundation). Not usable yet.
 
-SimplePipe is a ground-up rewrite inspired by [NewPipe](https://github.com/TeamNewPipe/NewPipe).
-It relies on [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) and stays
-compatible with NewPipe backups (import and export). SimplePipe is not affiliated with
-NewPipe e.V.; "NewPipe" is a registered word mark of NewPipe e.V.
+## Goals
+
+- YouTube only, no account: subscriptions, playlists and history stay on the device.
+- A subscription feed that goes further back than the 15 latest videos per channel.
+- Explicit watched / unwatched state, with filters and bulk actions.
+- Import and export compatible with [NewPipe](https://github.com/TeamNewPipe/NewPipe) backups.
+- A modern Material 3 interface, built with Jetpack Compose.
+
+The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) and the main decisions in
+[docs/adr](docs/adr).
+
+## Installation
+
+Signed APKs are attached to each [GitHub release](https://github.com/hdg-agent/SimplePipe/releases).
+To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium)
+(details in [docs/RELEASING.md](docs/RELEASING.md#installing-with-obtainium)).
+
+## Building
+
+Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
+
+```sh
+./gradlew assembleDebug          # debug APK, application id com.hdg.simplepipe.debug
+./gradlew testDebugUnitTest      # unit tests
+./gradlew spotlessApply          # format Kotlin, Gradle and XML files
+./gradlew lintDebug              # Android lint
+```
+
+## Project layout
+
+| Module | Role |
+| --- | --- |
+| `app` | Application shell: activity, navigation, dependency injection |
+| `core:designsystem` | Material 3 theme and shared UI components |
+| `build-logic` | Gradle convention plugins shared by all modules |
+
+## Relationship with NewPipe
+
+SimplePipe is a ground-up rewrite inspired by NewPipe. It relies on
+[NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) and reads and writes
+NewPipe backup formats. The NewPipe code base this project was forked from remains
+available, unmodified, on the `dev` branch for reference.
+
+SimplePipe is not affiliated with or endorsed by NewPipe e.V. "NewPipe" is a registered
+word mark of NewPipe e.V.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
