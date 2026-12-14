@@ -31,3 +31,4 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "SimplePipe"
 
+include(":core:designsystem")
