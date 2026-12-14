@@ -15,6 +15,6 @@ indent_size = 2
 trim_trailing_whitespace = false
 
 [*.{kt,kts}]
-ktlint_code_style = android_studio
+ktlint_code_style = ktlint_official
 max_line_length = 120
 ktlint_function_naming_ignore_when_annotated_with = Composable
