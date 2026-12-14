@@ -68,15 +68,20 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.designsystem)
     implementation(projects.core.extractor)
+    implementation(projects.feature.feed)
+    implementation(projects.feature.subscriptions)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.workmanager)
+    implementation(libs.okhttp)
 
     testImplementation(libs.junit)
 }

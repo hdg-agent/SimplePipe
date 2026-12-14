@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.hdg.simplepipe.R
+import com.hdg.simplepipe.feature.feed.FeedScreen
+import com.hdg.simplepipe.feature.subscriptions.SubscriptionsScreen
 import com.hdg.simplepipe.navigation.FeedRoute
 import com.hdg.simplepipe.navigation.LibraryRoute
 import com.hdg.simplepipe.navigation.SettingsRoute
@@ -84,8 +86,12 @@ fun SimplePipeApp(modifier: Modifier = Modifier) {
             onBack = { backStack.removeLastOrNull() },
             entryProvider =
                 entryProvider {
-                    entry<FeedRoute> { PlaceholderScreen(R.string.placeholder_feed) }
-                    entry<SubscriptionsRoute> { PlaceholderScreen(R.string.placeholder_subscriptions) }
+                    entry<FeedRoute> {
+                        FeedScreen(
+                            onOpenSubscriptions = { backStack.selectTopLevel(TopLevelDestination.Subscriptions) },
+                        )
+                    }
+                    entry<SubscriptionsRoute> { SubscriptionsScreen() }
                     entry<LibraryRoute> { PlaceholderScreen(R.string.placeholder_library) }
                     entry<SettingsRoute> { PlaceholderScreen(R.string.placeholder_settings) }
                 },

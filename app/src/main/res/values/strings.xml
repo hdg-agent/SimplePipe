@@ -8,8 +8,6 @@
     <string name="destination_settings">Settings</string>
     <string name="action_back">Back</string>
 
-    <string name="placeholder_feed">Videos from your subscriptions will appear here.</string>
-    <string name="placeholder_subscriptions">Your subscribed channels will appear here.</string>
     <string name="placeholder_library">Your playlists and watch history will appear here.</string>
     <string name="placeholder_settings">Settings are coming soon.</string>
 </resources>
