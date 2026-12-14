@@ -29,6 +29,11 @@ back without hammering YouTube on every refresh.
   Four subscriptions are fetched in parallel.
 - **Retention**: after each refresh, feed videos older than the horizon are deleted unless
   the user has a watched state, a history entry or a playlist entry for them.
+- **Background refresh**: WorkManager runs the refresh every 6 hours while a network is
+  available and the battery is not low. Workers get their dependencies from Koin's worker
+  factory. Subscriptions are refreshed least recently refreshed first, and each one is saved
+  when it ends, so a run that WorkManager stops (after about ten minutes) is continued by the
+  next one.
 - **Reading**: the feed is a Room `Flow`, filtered by group, watched state and Shorts, with
   a limit that the UI raises while scrolling.
 

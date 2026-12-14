@@ -12,6 +12,8 @@ uses [Semantic Versioning](https://semver.org/).
   tab back to 180 days, quick refreshes from RSS, merged without losing durations or exact
   dates, per-subscription errors, filters by group, watched state and Shorts, pruning of old
   feed videos (ADR 0006).
+- Background feed refresh every 6 hours with WorkManager, on network and when the battery is
+  not low.
 - YouTube access (`core:extractor`, NewPipe Extractor v0.27.1): search with filters and
   suggestions, channel header and Videos tab, channel RSS feed, video details, pagination,
   and errors with an explainable reason (ADR 0005).
