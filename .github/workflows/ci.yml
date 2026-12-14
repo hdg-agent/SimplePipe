@@ -1,12 +1,21 @@
 name: CI
 
 # Cost policy (see docs/adr/0004-ci-cost.md):
-# - one job and one Gradle invocation per run, on pull requests only;
+# - one job and one Gradle invocation per run, on pull requests and merges to main;
+# - the run on main seeds the Gradle cache that every pull request reads (cache entries
+#   written by a pull request are visible to that pull request only);
 # - draft pull requests and documentation-only changes are skipped;
 # - a newer push cancels the run in progress;
 # - artifacts are uploaded only when useful and kept 3 days.
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".github/dependabot.yml"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -41,7 +50,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
         with:
-          # Pull requests are the only trigger, so they must be allowed to write the cache.
+          # main writes the shared cache; a pull request writes its own for its next pushes.
           cache-read-only: false
           cache-cleanup: on-success
 
@@ -87,7 +96,7 @@ jobs:
           retention-days: 3
 
       - name: Upload debug APK
-        if: success()
+        if: success() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: apk-debug
