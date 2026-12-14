@@ -55,6 +55,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.database)
     implementation(projects.core.designsystem)
 
     implementation(libs.androidx.activity.compose)

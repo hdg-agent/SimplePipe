@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Local database (`core:database`, Room, schema 1): subscriptions and groups, videos,
+  explicit watched state and resume position, watch history, local and bookmarked playlists,
+  search history.
 - Project foundation: Gradle version catalog and convention plugins, `app` and
   `core:designsystem` modules.
 - Application shell in Jetpack Compose: Material 3 theme with dynamic color, navigation bar

@@ -14,13 +14,15 @@ minutes a month on the Free plan).
 
 ## Decision
 
-- CI runs on pull requests to `main` only, not again on the merge to `main`.
+- CI runs on pull requests to `main` and once on each merge to `main`. The run on `main`
+  verifies the merged result and seeds the Gradle cache: GitHub scopes caches by branch, so
+  without it every new pull request starts cold and downloads all dependencies, which is
+  slower and exposed to Maven Central rate limits (HTTP 429). It uploads no artifact.
 - Draft pull requests and changes limited to Markdown, `docs/` or `LICENSE` do not run CI.
 - A new push cancels the run in progress for the same pull request.
 - One job, one Gradle invocation with `--continue`: a single runner start, a single
   configuration phase, every failure reported at once. 30-minute timeout.
-- Gradle caching through `gradle/actions/setup-gradle`, writable from pull requests since
-  they are the only trigger, with cache cleanup.
+- Gradle caching through `gradle/actions/setup-gradle`, with cache cleanup.
 - Artifacts: the debug APK on success and the reports on failure only, kept 3 days.
 - Dependabot: monthly, one grouped pull request per ecosystem.
 - No emulator tests in CI until they are needed; they will then run on demand
@@ -28,6 +30,7 @@ minutes a month on the Free plan).
 
 ## Consequences
 
-- Each pull request costs one run per push, about the time of a cached Gradle build.
+- Each pull request costs one run per push, about the time of a cached Gradle build, plus
+  one run per merge.
 - `main` is only as good as the pull requests merged into it: merge only on green CI, and
   enable branch protection with the `Format, test, lint, assemble` check when convenient.
