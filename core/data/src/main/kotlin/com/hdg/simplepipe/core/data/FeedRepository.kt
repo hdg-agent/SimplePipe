@@ -77,8 +77,8 @@ class FeedRepository(
      */
     suspend fun refresh(groupId: Long? = null): RefreshReport =
         refreshMutex.withLock {
-            val subscriptions = subscriptionsToRefresh(groupId)
             val states = database.feedDao().getRefreshStates().associateBy { it.subscriptionId }
+            val subscriptions = subscriptionsToRefresh(groupId, states)
             progress.value = RefreshProgress(0, subscriptions.size)
             try {
                 val semaphore = Semaphore(policy.concurrency)
@@ -110,16 +110,25 @@ class FeedRepository(
             }
         }
 
-    private suspend fun subscriptionsToRefresh(groupId: Long?): List<SubscriptionEntity> {
+    /** Least recently refreshed first, so that an interrupted refresh is continued next time. */
+    private suspend fun subscriptionsToRefresh(
+        groupId: Long?,
+        states: Map<Long, SubscriptionRefreshEntity>,
+    ): List<SubscriptionEntity> {
         val all = database.subscriptionDao().getAll()
-        if (groupId == null) return all
-        val members =
-            database
-                .subscriptionGroupDao()
-                .getAllMembers()
-                .filter { it.groupId == groupId }
-                .mapTo(HashSet()) { it.subscriptionId }
-        return all.filter { it.id in members }
+        val selected =
+            if (groupId == null) {
+                all
+            } else {
+                val members =
+                    database
+                        .subscriptionGroupDao()
+                        .getAllMembers()
+                        .filter { it.groupId == groupId }
+                        .mapTo(HashSet()) { it.subscriptionId }
+                all.filter { it.id in members }
+            }
+        return selected.sortedBy { states[it.id]?.refreshedAt ?: Long.MIN_VALUE }
     }
 
     private suspend fun refreshOne(

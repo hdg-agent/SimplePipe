@@ -76,6 +76,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.koin.android)
+    implementation(libs.koin.androidx.workmanager)
 
     testImplementation(libs.junit)
 }

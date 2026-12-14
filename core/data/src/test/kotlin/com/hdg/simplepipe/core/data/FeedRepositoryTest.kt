@@ -8,6 +8,7 @@ import com.hdg.simplepipe.core.data.model.FeedFilter
 import com.hdg.simplepipe.core.data.model.WatchedFilter
 import com.hdg.simplepipe.core.database.SimplePipeDatabase
 import com.hdg.simplepipe.core.database.model.SubscriptionEntity
+import com.hdg.simplepipe.core.database.model.SubscriptionRefreshEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -189,6 +190,26 @@ class FeedRepositoryTest {
             feed.refresh()
 
             assertEquals(listOf("https://www.youtube.com/watch?v=a2"), database.videoDao().getAll().map { it.url })
+        }
+
+    @Test
+    fun leastRecentlyRefreshedSubscriptionsGoFirst() =
+        runTest {
+            val a = subscribe(CHANNEL_A)
+            val b = subscribe(CHANNEL_B)
+            youtube.addChannel(CHANNEL_A, "Channel A", videoPages = listOf(emptyList()))
+            youtube.addChannel(CHANNEL_B, "Channel B", videoPages = listOf(emptyList()))
+            database.feedDao().upsertRefreshState(
+                SubscriptionRefreshEntity(a, refreshedAt = now - 1, fullRefreshedAt = now),
+            )
+            database.feedDao().upsertRefreshState(
+                SubscriptionRefreshEntity(b, refreshedAt = now - 2, fullRefreshedAt = now),
+            )
+            val sequential = FeedRepository(database, youtube, policy.copy(concurrency = 1), now = { now })
+
+            sequential.refresh()
+
+            assertEquals(listOf(CHANNEL_B, CHANNEL_A), youtube.feedCalls)
         }
 
     private suspend fun subscribe(url: String): Long =
