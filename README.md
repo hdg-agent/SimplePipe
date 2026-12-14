@@ -46,6 +46,7 @@ Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 | `core:ui` | UI shared by features: video, channel and playlist rows, paging, errors, "Add to playlist" |
 | `feature:channel` | Channel screen: header, subscribe, videos |
 | `feature:feed` | Feed screen: watched filter, groups, Shorts, pull to refresh |
+| `feature:library` | Library tab: local playlists, saved playlists, history |
 | `feature:playlist` | YouTube playlist screen, with saving to the library |
 | `feature:search` | Search screen: suggestions, history, filters, results |
 | `feature:subscriptions` | Subscriptions screen: list, unsubscribe, NewPipe import and export |

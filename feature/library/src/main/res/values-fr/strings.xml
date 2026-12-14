@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_history">Historique</string>
+    <string name="library_playlists">Playlists</string>
+    <string name="library_saved_playlists">Enregistrées depuis YouTube</string>
+    <string name="library_new_playlist">Nouvelle playlist</string>
+    <string name="library_create">Créer</string>
+    <string name="library_playlist_name">Nom</string>
+    <string name="library_no_playlists">Aucune playlist. Ajoutez des vidéos à une playlist depuis leur menu.</string>
+    <string name="library_no_saved_playlists">Les playlists enregistrées depuis YouTube apparaissent ici.</string>
+    <string name="library_rename">Renommer</string>
+    <string name="library_delete">Supprimer</string>
+    <string name="library_delete_title">Supprimer %1$s ?</string>
+    <string name="library_delete_text">La playlist est supprimée ; ses vidéos restent dans votre fil et votre historique.</string>
+    <string name="library_remove_saved">Retirer de la bibliothèque</string>
+    <string name="library_playlist_empty">Cette playlist est vide.</string>
+    <string name="library_playlist_deleted">Cette playlist a été supprimée.</string>
+    <string name="library_move_up">Monter</string>
+    <string name="library_move_down">Descendre</string>
+    <string name="library_remove_from_playlist">Retirer de la playlist</string>
+    <string name="library_history_empty">Les vidéos que vous regardez apparaissent ici.</string>
+    <string name="library_clear_history">Effacer l’historique</string>
+    <string name="library_clear_history_text">Toutes les entrées de l’historique sont supprimées. Les états vu et les playlists sont conservés.</string>
+    <string name="library_clear">Effacer</string>
+    <string name="library_remove_from_history">Retirer de l’historique</string>
+</resources>

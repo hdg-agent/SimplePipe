@@ -42,3 +42,12 @@ data class ChannelRoute(
 data class PlaylistRoute(
     val url: String,
 ) : NavKey
+
+@Serializable
+data object HistoryRoute : NavKey
+
+/** A playlist stored on the device. */
+@Serializable
+data class LocalPlaylistRoute(
+    val id: Long,
+) : NavKey

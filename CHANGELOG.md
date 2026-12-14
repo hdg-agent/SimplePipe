@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Library tab (`feature:library`): local playlists (create, rename, delete; reorder and remove
+  videos from their menu), playlists saved from YouTube, and the watch history (remove a
+  video, clear all). Watched state can be toggled from playlists and history.
 - Search screen (`feature:search`): YouTube search from the top bar, suggestions from past
   queries and from YouTube, filters (all, videos, channels, playlists), "did you mean",
   results loaded page by page.
