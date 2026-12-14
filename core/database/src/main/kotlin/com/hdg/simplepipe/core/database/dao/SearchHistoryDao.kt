@@ -12,6 +12,19 @@ interface SearchHistoryDao {
     @Query("SELECT * FROM search_history ORDER BY searched_at DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<SearchHistoryEntity>>
 
+    /** Recent queries starting with [prefix], whose `%`, `_` and `\` must be escaped with `\`. */
+    @Query(
+        """
+        SELECT * FROM search_history
+        WHERE query LIKE :prefix || '%' ESCAPE '\'
+        ORDER BY searched_at DESC LIMIT :limit
+        """,
+    )
+    fun observeMatching(
+        prefix: String,
+        limit: Int,
+    ): Flow<List<SearchHistoryEntity>>
+
     @Query("SELECT * FROM search_history ORDER BY searched_at DESC")
     suspend fun getAll(): List<SearchHistoryEntity>
 
@@ -25,6 +38,9 @@ interface SearchHistoryDao {
         query: String,
         searchedAt: Long,
     )
+
+    @Query("DELETE FROM search_history WHERE query = :query")
+    suspend fun delete(query: String)
 
     @Query("DELETE FROM search_history")
     suspend fun clear()
