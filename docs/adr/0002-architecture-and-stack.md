@@ -12,7 +12,7 @@
 - Dependency injection with Koin.
 - Gradle: version catalog, convention plugins in `build-logic`, one module per feature
   (`feature:*`) and per shared concern (`core:*`), added when first needed.
-- SDK levels: minSdk 26, targetSdk 36, compileSdk 37. Java toolchain 21.
+- SDK levels: minSdk 26, targetSdk 36, compileSdk 37.1. Java toolchain 21.
 - Quality gates in CI: Spotless with ktlint and Compose rules, Android lint, unit tests,
   debug and release builds with R8.
 - Dependency updates through Dependabot.

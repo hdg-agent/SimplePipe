@@ -18,7 +18,7 @@ The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) and the main decisions in
 
 ## Building
 
-Requirements: JDK 21 and the Android SDK (compile SDK 37).
+Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 
 ```sh
 ./gradlew assembleDebug          # debug APK, application id com.hdg.simplepipe.debug
