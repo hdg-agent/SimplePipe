@@ -55,6 +55,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.backup)
     implementation(projects.core.database)
     implementation(projects.core.designsystem)
 
