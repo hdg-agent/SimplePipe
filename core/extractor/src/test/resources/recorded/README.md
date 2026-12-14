@@ -11,6 +11,8 @@ changed (minified).
 | `channel-kurzgesagt` | `youtubechannelextractor/kurzgesagt` |
 | `feed-kurzgesagt` | `youtubefeedextractor/kurzgesagt` |
 | `feed-terminated` | `youtubefeedextractor/notavailable` |
+| `playlist-short` | `youtubeplaylistextractor/continuationss` (mocks 0, 4 and 5: playlist without continuation) |
+| `playlist-unavailable` | `youtubeplaylistextractor/notavailable` |
 | `search-channels` | `search/youtubesearchextractor/channel` |
 | `search-videos` | `search/youtubesearchextractor/videos` |
 | `suggestions-hello` | `youtubesuggestionextractor` |

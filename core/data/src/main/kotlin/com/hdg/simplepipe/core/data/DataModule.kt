@@ -11,6 +11,9 @@ val dataModule =
     module {
         single { FeedRepository(database = get(), youtube = get()) }
         single { SubscriptionRepository(database = get(), youtube = get()) }
+        single { PlaylistRepository(database = get()) }
+        single { HistoryRepository(database = get()) }
+        single { SearchRepository(database = get(), youtube = get()) }
         single { FeedRefreshScheduler(WorkManager.getInstance(androidContext())) }
         workerOf(::FeedRefreshWorker)
     }

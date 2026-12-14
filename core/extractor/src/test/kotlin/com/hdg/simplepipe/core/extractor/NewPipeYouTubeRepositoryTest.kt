@@ -109,6 +109,31 @@ class NewPipeYouTubeRepositoryTest {
         }
 
     @Test
+    fun playlistHasItsHeaderAndVideos() =
+        runRecorded("playlist-short") {
+            val playlist =
+                repository.playlist(
+                    "https://www.youtube.com/playlist?list=PLXJg25X-OulsVsnvZ7RVtSDW-id9_RzAO",
+                )
+
+            assertEquals("https://www.youtube.com/playlist?list=PLXJg25X-OulsVsnvZ7RVtSDW-id9_RzAO", playlist.url)
+            assertTrue(playlist.name.isNotBlank())
+            assertNotNull(playlist.thumbnailUrl)
+            assertTrue(playlist.videos.items.isNotEmpty())
+            assertTrue(playlist.videos.items.all { it.url.startsWith("https://www.youtube.com/watch?v=") })
+            assertTrue(checkNotNull(playlist.videoCount) >= playlist.videos.items.size)
+            assertNull("A short playlist fits in one page", playlist.videos.next)
+        }
+
+    @Test
+    fun missingPlaylistIsUnavailable() =
+        runRecorded("playlist-unavailable") {
+            assertThrows<ExtractionException.Unavailable> {
+                repository.playlist("https://www.youtube.com/playlist?list=PL11111111111111111111111111111111")
+            }
+        }
+
+    @Test
     fun rejectsAUrlOfTheWrongKind() =
         runRecorded("feed-kurzgesagt") {
             assertThrows<ExtractionException.UnsupportedUrl> {
@@ -116,6 +141,9 @@ class NewPipeYouTubeRepositoryTest {
             }
             assertThrows<ExtractionException.UnsupportedUrl> {
                 repository.channel("https://example.com/channel/x")
+            }
+            assertThrows<ExtractionException.UnsupportedUrl> {
+                repository.playlist("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
             }
         }
 

@@ -20,6 +20,9 @@ interface SubscriptionDao {
     fun observeCount(): Flow<Int>
 
     @Query("SELECT * FROM subscriptions WHERE url = :url")
+    fun observeByUrl(url: String): Flow<SubscriptionEntity?>
+
+    @Query("SELECT * FROM subscriptions WHERE url = :url")
     suspend fun getByUrl(url: String): SubscriptionEntity?
 
     /** Inserts [subscription] unless its URL is already subscribed; returns its id or -1. */

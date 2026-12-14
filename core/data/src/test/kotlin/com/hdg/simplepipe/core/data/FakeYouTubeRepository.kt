@@ -6,6 +6,7 @@ import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
 import com.hdg.simplepipe.core.extractor.model.PageCursor
+import com.hdg.simplepipe.core.extractor.model.PlaylistDetails
 import com.hdg.simplepipe.core.extractor.model.SearchFilter
 import com.hdg.simplepipe.core.extractor.model.SearchResults
 import com.hdg.simplepipe.core.extractor.model.UploadDate
@@ -22,6 +23,7 @@ class FakeYouTubeRepository : YouTubeRepository {
     val channelCalls = mutableListOf<String>()
     val feedCalls = mutableListOf<String>()
     var pageCalls = 0
+    val searchCalls = mutableListOf<String>()
 
     /** Registers a channel whose Videos tab is split into [videoPages]. */
     fun addChannel(
@@ -70,14 +72,19 @@ class FakeYouTubeRepository : YouTubeRepository {
         return pages.getValue(cursor) as ListPage<T>
     }
 
-    override suspend fun search(
-        query: String,
-        filter: SearchFilter,
-    ): SearchResults = throw UnsupportedOperationException()
-
     override suspend fun searchSuggestions(query: String): List<String> = throw UnsupportedOperationException()
 
     override suspend fun video(url: String): VideoDetails = throw UnsupportedOperationException()
+
+    override suspend fun playlist(url: String): PlaylistDetails = throw UnsupportedOperationException()
+
+    override suspend fun search(
+        query: String,
+        filter: SearchFilter,
+    ): SearchResults {
+        searchCalls += query
+        return SearchResults(query = query, page = ListPage.EMPTY, suggestion = null, isCorrected = false)
+    }
 
     companion object {
         const val RSS_SIZE = 15

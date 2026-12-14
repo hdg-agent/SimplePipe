@@ -1,23 +1,19 @@
 package com.hdg.simplepipe.core.data
 
 import androidx.room3.withWriteTransaction
-import com.hdg.simplepipe.core.data.model.FeedEntry
 import com.hdg.simplepipe.core.data.model.FeedFilter
 import com.hdg.simplepipe.core.data.model.RefreshProgress
 import com.hdg.simplepipe.core.data.model.RefreshReport
+import com.hdg.simplepipe.core.data.model.VideoEntry
 import com.hdg.simplepipe.core.data.model.WatchedFilter
 import com.hdg.simplepipe.core.database.SimplePipeDatabase
 import com.hdg.simplepipe.core.database.model.FeedItemEntity
-import com.hdg.simplepipe.core.database.model.FeedVideo
 import com.hdg.simplepipe.core.database.model.SubscriptionEntity
 import com.hdg.simplepipe.core.database.model.SubscriptionRefreshEntity
-import com.hdg.simplepipe.core.database.model.VideoEntity
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
-import com.hdg.simplepipe.core.extractor.model.Availability
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.VideoItem
-import com.hdg.simplepipe.core.extractor.model.VideoType
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -49,7 +45,7 @@ class FeedRepository(
     fun observeFeed(
         filter: FeedFilter,
         limit: Int,
-    ): Flow<List<FeedEntry>> =
+    ): Flow<List<VideoEntry>> =
         database
             .feedDao()
             .observeFeed(
@@ -62,7 +58,7 @@ class FeedRepository(
                     },
                 includeShorts = filter.includeShorts,
                 limit = limit,
-            ).map { videos -> videos.map { it.toEntry() } }
+            ).map { videos -> videos.map { it.video.toEntry(it.watched, it.positionMs) } }
 
     fun observeUnwatchedCount(): Flow<Int> = database.feedDao().observeUnwatchedCount()
 
@@ -236,72 +232,3 @@ class FeedRepository(
         const val SQLITE_VARIABLES_PER_QUERY = 500
     }
 }
-
-/** Builds the stored video, attributing it to [subscription] when YouTube gave no uploader. */
-internal fun VideoItem.toEntity(subscription: SubscriptionEntity): VideoEntity =
-    VideoEntity(
-        url = url,
-        title = title,
-        streamType = type.newPipeName,
-        durationSeconds = durationSeconds ?: 0,
-        uploaderName = uploaderName ?: subscription.name,
-        uploaderUrl = uploaderUrl ?: subscription.url,
-        thumbnailUrl = thumbnailUrl,
-        viewCount = viewCount,
-        uploadDate = uploadDate?.epochMillis,
-        isUploadDateApproximation = uploadDate?.isApproximation,
-        textualUploadDate = uploadDate?.text,
-        isShort = isShort,
-        availability =
-            when (availability) {
-                Availability.PUBLIC -> VideoEntity.AVAILABILITY_PUBLIC
-                Availability.MEMBERS_ONLY -> VideoEntity.AVAILABILITY_MEMBERS_ONLY
-                Availability.PAID -> VideoEntity.AVAILABILITY_PAID
-                Availability.UPCOMING -> VideoEntity.AVAILABILITY_UPCOMING
-            },
-    )
-
-/**
- * Keeps what [existing] knows better: RSS feeds have no duration and the Videos tab only gives
- * approximate dates ("3 weeks ago"), so a known duration and an exact date are never replaced.
- */
-internal fun VideoEntity.mergedWith(existing: VideoEntity?): VideoEntity {
-    if (existing == null) return this
-    val keepExistingDate =
-        existing.uploadDate != null && existing.isUploadDateApproximation == false && isUploadDateApproximation != false
-    return copy(
-        id = existing.id,
-        durationSeconds = if (durationSeconds > 0) durationSeconds else existing.durationSeconds,
-        thumbnailUrl = thumbnailUrl ?: existing.thumbnailUrl,
-        viewCount = viewCount ?: existing.viewCount,
-        uploadDate = if (keepExistingDate) existing.uploadDate else uploadDate ?: existing.uploadDate,
-        isUploadDateApproximation =
-            if (keepExistingDate) {
-                existing.isUploadDateApproximation
-            } else {
-                isUploadDateApproximation
-                    ?: existing.isUploadDateApproximation
-            },
-        textualUploadDate = textualUploadDate ?: existing.textualUploadDate,
-        isShort = isShort || existing.isShort,
-    )
-}
-
-private fun FeedVideo.toEntry(): FeedEntry =
-    FeedEntry(
-        videoId = video.id,
-        url = video.url,
-        title = video.title,
-        durationSeconds = video.durationSeconds.takeIf { it > 0 },
-        uploaderName = video.uploaderName,
-        uploaderUrl = video.uploaderUrl,
-        thumbnailUrl = video.thumbnailUrl,
-        viewCount = video.viewCount,
-        uploadDate = video.uploadDate,
-        isUploadDateApproximation = video.isUploadDateApproximation ?: false,
-        isShort = video.isShort,
-        isLive = video.streamType == VideoType.LIVE.newPipeName,
-        isMembersOnly = video.availability == VideoEntity.AVAILABILITY_MEMBERS_ONLY,
-        watched = watched,
-        positionMs = positionMs,
-    )

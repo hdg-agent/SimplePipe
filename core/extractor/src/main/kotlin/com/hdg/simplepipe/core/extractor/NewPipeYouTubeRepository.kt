@@ -10,6 +10,7 @@ import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
 import com.hdg.simplepipe.core.extractor.model.PageCursor
+import com.hdg.simplepipe.core.extractor.model.PlaylistDetails
 import com.hdg.simplepipe.core.extractor.model.SearchFilter
 import com.hdg.simplepipe.core.extractor.model.SearchResult
 import com.hdg.simplepipe.core.extractor.model.SearchResults
@@ -27,6 +28,7 @@ import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler
 import org.schabi.newpipe.extractor.linkhandler.SearchQueryHandler
+import org.schabi.newpipe.extractor.playlist.PlaylistInfo
 import org.schabi.newpipe.extractor.search.SearchInfo
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory
 import org.schabi.newpipe.extractor.stream.StreamInfo
@@ -90,6 +92,21 @@ internal class NewPipeYouTubeRepository(
             StreamInfo.getInfo(youtube, url).toVideoDetails()
         }
 
+    override suspend fun playlist(url: String): PlaylistDetails =
+        extract {
+            requireLinkType(url, LinkType.PLAYLIST)
+            val info = PlaylistInfo.getInfo(youtube, url)
+            PlaylistDetails(
+                url = info.url,
+                name = info.name,
+                thumbnailUrl = info.thumbnails.preferredUrl(PLAYLIST_THUMBNAIL_MIN_HEIGHT),
+                uploaderName = info.uploaderName?.takeIf(String::isNotBlank),
+                uploaderUrl = info.uploaderUrl?.takeIf(String::isNotBlank),
+                videoCount = info.streamCount.takeIf { it >= 0 },
+                videos = playlistPage(info.url, info.relatedItems, info.nextPage),
+            )
+        }
+
     override suspend fun <T> nextPage(cursor: PageCursor<T>): ListPage<T> = extract { cursor.load() }
 
     private fun searchPage(
@@ -129,6 +146,22 @@ internal class NewPipeYouTubeRepository(
                 },
         )
 
+    private fun playlistPage(
+        url: String,
+        items: List<StreamInfoItem>,
+        next: Page?,
+    ): ListPage<VideoItem> =
+        ListPage(
+            items = items.map { it.toVideoItem() },
+            next =
+                next.ifHasNext { page ->
+                    PageCursor {
+                        val more = PlaylistInfo.getMoreItems(youtube, url, page)
+                        playlistPage(url, more.items, more.nextPage)
+                    }
+                },
+        )
+
     private fun requireLinkType(
         url: String,
         expected: LinkType,
@@ -147,6 +180,7 @@ internal class NewPipeYouTubeRepository(
 
     private companion object {
         const val CHANNEL_AVATAR_MIN_HEIGHT = 176
+        const val PLAYLIST_THUMBNAIL_MIN_HEIGHT = 180
 
         val SearchFilter.contentFilter: String
             get() =

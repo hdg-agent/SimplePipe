@@ -17,27 +17,6 @@ data class FeedFilter(
     val includeShorts: Boolean = true,
 )
 
-/** A video of the subscription feed, with the user's state for it. */
-data class FeedEntry(
-    val videoId: Long,
-    val url: String,
-    val title: String,
-    /** Null when unknown or live. */
-    val durationSeconds: Long?,
-    val uploaderName: String,
-    val uploaderUrl: String?,
-    val thumbnailUrl: String?,
-    val viewCount: Long?,
-    /** Epoch milliseconds. */
-    val uploadDate: Long?,
-    val isUploadDateApproximation: Boolean,
-    val isShort: Boolean,
-    val isLive: Boolean,
-    val isMembersOnly: Boolean,
-    val watched: Boolean,
-    val positionMs: Long,
-)
-
 /** Progress of a running feed refresh. */
 data class RefreshProgress(
     val done: Int,

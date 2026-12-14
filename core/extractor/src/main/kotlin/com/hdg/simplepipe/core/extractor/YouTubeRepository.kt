@@ -4,6 +4,7 @@ import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
 import com.hdg.simplepipe.core.extractor.model.PageCursor
+import com.hdg.simplepipe.core.extractor.model.PlaylistDetails
 import com.hdg.simplepipe.core.extractor.model.SearchFilter
 import com.hdg.simplepipe.core.extractor.model.SearchResults
 import com.hdg.simplepipe.core.extractor.model.VideoDetails
@@ -32,6 +33,9 @@ interface YouTubeRepository {
     suspend fun channelFeed(url: String): List<VideoItem>
 
     suspend fun video(url: String): VideoDetails
+
+    /** Playlist header and the first page of its videos. */
+    suspend fun playlist(url: String): PlaylistDetails
 
     /** Loads the page after the one that returned [cursor]. */
     suspend fun <T> nextPage(cursor: PageCursor<T>): ListPage<T>
