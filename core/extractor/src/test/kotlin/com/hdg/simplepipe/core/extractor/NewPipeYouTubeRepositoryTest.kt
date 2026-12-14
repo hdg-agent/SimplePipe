@@ -1,6 +1,7 @@
 package com.hdg.simplepipe.core.extractor
 
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
+import com.hdg.simplepipe.core.extractor.model.PlaybackSource
 import com.hdg.simplepipe.core.extractor.model.SearchFilter
 import com.hdg.simplepipe.core.extractor.model.SearchResult
 import com.hdg.simplepipe.core.extractor.model.VideoType
@@ -131,6 +132,45 @@ class NewPipeYouTubeRepositoryTest {
             assertThrows<ExtractionException.Unavailable> {
                 repository.playlist("https://www.youtube.com/playlist?list=PL11111111111111111111111111111111")
             }
+        }
+
+    @Test
+    fun videoIsPlayedFromADashManifestOfItsAdaptiveStreams() =
+        runRecorded("video-unlisted") {
+            val video = repository.video("https://www.youtube.com/watch?v=udsB8KnIJTg")
+
+            val source = video.playback.source as PlaybackSource.Dash
+            val itags = Regex("""<Representation id="(\d+)"""").findAll(source.manifest).map { it.groupValues[1] }
+            assertEquals(setOf("299", "298", "134", "243", "160", "139", "140", "251"), itags.toSet())
+            assertTrue(source.manifest.contains("mediaPresentationDuration=\"PT2488."))
+            assertTrue(source.manifest.contains("c=VISIONOS"))
+        }
+
+    @Test
+    fun videoWithSeveralLanguagesHasOneAudioSetPerLanguage() =
+        runRecorded("video-audio-tracks") {
+            val video = repository.video("https://www.youtube.com/watch?v=kX3nB4PpJko")
+
+            val manifest = (video.playback.source as PlaybackSource.Dash).manifest
+            val audioSets = Regex("""<AdaptationSet[^>]*contentType="audio"[^>]*>""").findAll(manifest).toList()
+            // 26 languages, each in MP4 and WebM.
+            assertEquals(52, audioSets.size)
+            assertTrue(audioSets.any { "lang=\"fr\"" in it.value })
+            assertTrue(Regex("""lang="en"[^>]*><Role [^>]*value="main"""").containsMatchIn(manifest))
+            assertTrue(video.playback.subtitles.isNotEmpty())
+            assertTrue(video.playback.subtitles.all { it.mimeType == "application/ttml+xml" })
+        }
+
+    @Test
+    fun liveStreamIsPlayedFromItsHlsPlaylist() =
+        runRecorded("video-live") {
+            val video = repository.video("https://www.youtube.com/watch?v=rFZHOHl-L8A")
+
+            assertEquals(VideoType.LIVE, video.item.type)
+            val source = video.playback.source as PlaybackSource.Hls
+            assertTrue(source.isLive)
+            assertTrue(source.url.startsWith("https://manifest.googlevideo.com/"))
+            assertTrue(video.playback.subtitles.isEmpty())
         }
 
     @Test

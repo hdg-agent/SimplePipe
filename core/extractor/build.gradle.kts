@@ -5,7 +5,8 @@ plugins {
 dependencies {
     // Extractor types stay internal: other modules only see SimplePipe's model.
     implementation(libs.newpipe.extractor)
-    implementation(libs.okhttp)
+    // The player installs YouTubeStreamingInterceptor in its own OkHttp client.
+    api(libs.okhttp)
     implementation(libs.okhttp.brotli)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.koin.core)

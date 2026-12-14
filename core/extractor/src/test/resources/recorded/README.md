@@ -16,5 +16,8 @@ changed (minified).
 | `search-channels` | `search/youtubesearchextractor/channel` |
 | `search-videos` | `search/youtubesearchextractor/videos` |
 | `suggestions-hello` | `youtubesuggestionextractor` |
+| `video-audio-tracks` | `stream/youtubestreamextractordefault/audiotracklanguage` |
+| `video-live` | `stream/youtubestreamextractorlivestream` |
+| `video-unlisted` | `stream/youtubestreamextractorunlisted` |
 
 When the extractor is upgraded, copy the same folders from the new tag.

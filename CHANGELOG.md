@@ -8,6 +8,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Playback sources (`core:extractor`, ADR 0008): a DASH manifest written from YouTube's
+  adaptive streams (every quality, every audio language), HLS for live streams and as a
+  fallback, TTML subtitles, and an OkHttp interceptor that sends media requests the way
+  YouTube's clients do.
 - Library tab (`feature:library`): local playlists (create, rename, delete; reorder and remove
   videos from their menu), playlists saved from YouTube, and the watch history (remove a
   video, clear all). Watched state can be toggled from playlists and history.

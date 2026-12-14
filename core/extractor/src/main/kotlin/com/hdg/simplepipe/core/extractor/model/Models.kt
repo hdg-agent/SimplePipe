@@ -138,6 +138,7 @@ data class VideoDetails(
     val tags: List<String>,
     /** Related videos only; related playlists and channels are left out. */
     val relatedVideos: List<VideoItem>,
+    val playback: Playback,
 )
 
 /** A YouTube playlist and the first page of its videos. */
