@@ -43,6 +43,8 @@ Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 | `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
 | `core:designsystem` | Material 3 theme and shared UI components |
 | `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM) |
+| `feature:feed` | Feed screen: watched filter, groups, Shorts, pull to refresh |
+| `feature:subscriptions` | Subscriptions screen: list, unsubscribe, NewPipe import and export |
 | `build-logic` | Gradle convention plugins shared by all modules |
 
 ## Relationship with NewPipe

@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Feed screen (`feature:feed`): unwatched / all / watched filter, subscription groups, Shorts
+  toggle, pull to refresh with progress, mark as watched from the list, thumbnails with Coil.
+- Subscriptions screen (`feature:subscriptions`): channel list with refresh errors,
+  unsubscribe with confirmation, import and export of NewPipe backups and subscriptions JSON
+  through the system file picker; an import starts a feed refresh.
 - Subscription feed (`core:data`, database schema 2): full refreshes from the channel's Videos
   tab back to 180 days, quick refreshes from RSS, merged without losing durations or exact
   dates, per-subscription errors, filters by group, watched state and Shorts, pruning of old
