@@ -1,0 +1,54 @@
+package com.hdg.simplepipe.core.database.dao
+
+import androidx.room3.Dao
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Upsert
+import com.hdg.simplepipe.core.database.model.VideoStateEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+abstract class VideoStateDao {
+    @Query("SELECT * FROM video_states WHERE video_id = :videoId")
+    abstract fun observe(videoId: Long): Flow<VideoStateEntity?>
+
+    @Query("SELECT * FROM video_states WHERE video_id = :videoId")
+    abstract suspend fun get(videoId: Long): VideoStateEntity?
+
+    @Query("SELECT * FROM video_states")
+    abstract suspend fun getAll(): List<VideoStateEntity>
+
+    @Upsert
+    abstract suspend fun upsert(state: VideoStateEntity)
+
+    @Upsert
+    abstract suspend fun upsertAll(states: List<VideoStateEntity>)
+
+    /** Marks a video watched or unwatched, keeping its resume position. */
+    @Transaction
+    open suspend fun setWatched(
+        videoId: Long,
+        watched: Boolean,
+        now: Long,
+    ) {
+        val current = get(videoId)
+        upsert(
+            current?.copy(watched = watched, updatedAt = now)
+                ?: VideoStateEntity(videoId = videoId, watched = watched, updatedAt = now),
+        )
+    }
+
+    /** Stores the resume position, keeping the watched flag. */
+    @Transaction
+    open suspend fun setPosition(
+        videoId: Long,
+        positionMs: Long,
+        now: Long,
+    ) {
+        val current = get(videoId)
+        upsert(
+            current?.copy(positionMs = positionMs, updatedAt = now)
+                ?: VideoStateEntity(videoId = videoId, positionMs = positionMs, updatedAt = now),
+        )
+    }
+}
