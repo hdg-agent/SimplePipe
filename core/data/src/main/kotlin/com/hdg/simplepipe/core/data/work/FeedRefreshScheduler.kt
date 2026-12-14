@@ -2,7 +2,9 @@ package com.hdg.simplepipe.core.data.work
 
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import kotlin.time.Duration
@@ -34,12 +36,22 @@ class FeedRefreshScheduler(
         workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
+    /** Refreshes once as soon as a network is available, unless such a refresh is already pending. */
+    fun refreshNow() {
+        val request =
+            OneTimeWorkRequestBuilder<FeedRefreshWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+        workManager.enqueueUniqueWork(ONE_TIME_WORK_NAME, ExistingWorkPolicy.KEEP, request)
+    }
+
     fun cancel() {
         workManager.cancelUniqueWork(WORK_NAME)
     }
 
     companion object {
         const val WORK_NAME = "feed-refresh"
+        const val ONE_TIME_WORK_NAME = "feed-refresh-now"
         val DEFAULT_INTERVAL = 6.hours
     }
 }
