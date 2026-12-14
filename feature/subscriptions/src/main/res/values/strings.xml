@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_empty">No subscriptions yet. Import them from a NewPipe backup or subscribe to a channel.</string>
+    <string name="subscriptions_unsubscribe_title">Unsubscribe from %1$s?</string>
+    <string name="subscriptions_unsubscribe_text">Its videos leave your feed. Watched states and playlists are kept.</string>
+    <string name="subscriptions_unsubscribe">Unsubscribe</string>
+    <string name="subscriptions_import">Import</string>
+    <string name="subscriptions_export">Export</string>
+    <string name="subscriptions_file_backup">NewPipe backup (.zip)</string>
+    <string name="subscriptions_file_json">Subscriptions only (.json)</string>
+    <string name="subscriptions_refresh_failed">Last refresh failed</string>
+    <string name="subscriptions_imported">%1$d imported, %2$d already present, %3$d skipped (not YouTube)</string>
+    <string name="subscriptions_exported">Export complete</string>
+    <string name="subscriptions_error_not_newpipe">This file is not a NewPipe or SimplePipe export.</string>
+    <string name="subscriptions_error_newer_version">This backup comes from a newer NewPipe version that SimplePipe cannot read yet.</string>
+    <string name="subscriptions_error_file">The file could not be read or written.</string>
+    <plurals name="subscriptions_count">
+        <item quantity="one">%d subscription</item>
+        <item quantity="other">%d subscriptions</item>
+    </plurals>
+    <plurals name="subscriptions_subscribers">
+        <item quantity="one">%1$s subscriber</item>
+        <item quantity="other">%1$s subscribers</item>
+    </plurals>
+</resources>

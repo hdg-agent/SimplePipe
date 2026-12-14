@@ -30,6 +30,13 @@ gradlePlugin {
                     .pluginId
             implementationClass = "com.hdg.simplepipe.buildlogic.AndroidLibraryConventionPlugin"
         }
+        register("androidFeature") {
+            id =
+                libs.plugins.simplepipe.android.feature
+                    .get()
+                    .pluginId
+            implementationClass = "com.hdg.simplepipe.buildlogic.AndroidFeatureConventionPlugin"
+        }
         register("jvmLibrary") {
             id =
                 libs.plugins.simplepipe.jvm.library

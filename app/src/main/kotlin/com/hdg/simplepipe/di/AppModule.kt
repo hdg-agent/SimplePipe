@@ -1,5 +1,7 @@
 package com.hdg.simplepipe.di
 
+import com.hdg.simplepipe.BuildConfig
+import com.hdg.simplepipe.core.data.model.AppVersion
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.dsl.module
@@ -14,4 +16,5 @@ data class AppDispatchers(
 val appModule =
     module {
         single { AppDispatchers() }
+        single { AppVersion(name = BuildConfig.VERSION_NAME, code = BuildConfig.VERSION_CODE) }
     }
