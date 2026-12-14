@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hdg.simplepipe.core.data.toVideoItem
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.MessageBlock
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
@@ -70,6 +71,7 @@ internal fun LocalPlaylistContent(
         MessageBlock(stringResource(R.string.library_playlist_deleted), modifier)
         return
     }
+    val playback = LocalVideoPlayback.current
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item(key = "header") {
             Row(
@@ -102,6 +104,7 @@ internal fun LocalPlaylistContent(
             val video = entry.video
             VideoCard(
                 video = video.toCardData(),
+                onClick = { playback.play(state.entries.map { it.video.toVideoItem() }, entry.position) },
                 trailing = {
                     Column {
                         WatchedToggle(watched = video.watched, onWatchedChange = { onWatchedChange(video.videoId, it) })

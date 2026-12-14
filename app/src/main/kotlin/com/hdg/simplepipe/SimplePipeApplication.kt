@@ -16,6 +16,7 @@ import com.hdg.simplepipe.di.appModule
 import com.hdg.simplepipe.feature.channel.channelModule
 import com.hdg.simplepipe.feature.feed.feedModule
 import com.hdg.simplepipe.feature.library.libraryModule
+import com.hdg.simplepipe.feature.player.playerFeatureModule
 import com.hdg.simplepipe.feature.playlist.playlistModule
 import com.hdg.simplepipe.feature.search.searchModule
 import com.hdg.simplepipe.feature.subscriptions.subscriptionsModule
@@ -50,6 +51,7 @@ class SimplePipeApplication :
                 channelModule,
                 playlistModule,
                 libraryModule,
+                playerFeatureModule,
             )
         }
         // Keeps the existing schedule when nothing changed.

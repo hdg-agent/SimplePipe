@@ -8,6 +8,7 @@
     <string name="destination_channel">Chaîne</string>
     <string name="destination_playlist">Playlist</string>
     <string name="destination_history">Historique</string>
+    <string name="destination_player">Lecture en cours</string>
     <string name="action_back">Retour</string>
 
     <string name="placeholder_settings">Les réglages arrivent bientôt.</string>

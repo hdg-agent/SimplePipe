@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Player (`feature:player`).
+  - Tapping a video in any list plays it, with the rest of that list as the queue.
+  - "Play next" and "Add to queue" in every video menu.
+  - Player screen with controls, seek bar and queue. It goes full screen in landscape and
+    shrinks to picture-in-picture when leaving the app while playing.
+  - Quality (automatic or a fixed height), audio language and speed choices.
+  - A mini player above the navigation bar.
+  - Away from the player screen, playback continues with audio only and no video download.
 - Playback service (`core:player`, ADR 0009): Media3 `MediaSessionService` with ExoPlayer,
   background playback with notification and system media controls, a queue whose videos are
   extracted only when about to play, automatic re-extraction of expired streams, watch

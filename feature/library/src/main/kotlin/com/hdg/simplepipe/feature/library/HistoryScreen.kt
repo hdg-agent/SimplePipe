@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hdg.simplepipe.core.data.toVideoItem
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.MessageBlock
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
@@ -67,6 +68,7 @@ internal fun HistoryContent(
     }
     val listState = rememberLazyListState()
     LoadMoreEffect(listState = listState, canLoadMore = state.canLoadMore, onLoadMore = onLoadMore)
+    val playback = LocalVideoPlayback.current
     LazyColumn(state = listState, modifier = modifier.fillMaxSize()) {
         item(key = "header") {
             Row(
@@ -83,6 +85,7 @@ internal fun HistoryContent(
             val video = entry.video
             VideoCard(
                 video = video.toCardData(),
+                onClick = { playback.play(listOf(video.toVideoItem()), 0) },
                 trailing = {
                     Column {
                         WatchedToggle(watched = video.watched, onWatchedChange = { onWatchedChange(video.videoId, it) })

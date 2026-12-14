@@ -33,6 +33,7 @@ import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.PlaylistDetails
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
 import com.hdg.simplepipe.core.ui.Loadable
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.MessageBlock
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
@@ -82,6 +83,7 @@ internal fun PlaylistContent(
         }
 
         is Loadable.Loaded -> {
+            val playback = LocalVideoPlayback.current
             val listState = rememberLazyListState()
             LoadMoreEffect(listState = listState, canLoadMore = state.videos.canLoadMore, onLoadMore = onLoadMore)
             LazyColumn(state = listState, modifier = modifier.fillMaxSize()) {
@@ -96,6 +98,7 @@ internal fun PlaylistContent(
                 items(state.videos.items, key = { it.url }) { video ->
                     VideoCard(
                         video = video.toCardData(),
+                        onClick = { playback.play(state.videos.items, state.videos.items.indexOf(video)) },
                         trailing = { VideoMenuButton(video = video, onOpenChannel = onOpenChannel) },
                     )
                 }

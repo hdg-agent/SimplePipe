@@ -18,3 +18,5 @@ trim_trailing_whitespace = false
 ktlint_code_style = ktlint_official
 max_line_length = 120
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# App-wide services provided once at the root, like LocalUriHandler (see VideoPlayback.kt).
+compose_allowed_composition_locals = LocalVideoPlayback
