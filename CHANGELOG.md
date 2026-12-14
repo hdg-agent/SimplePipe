@@ -15,5 +15,6 @@ uses [Semantic Versioning](https://semver.org/).
 - Dependency injection with Koin.
 - Placeholder adaptive launcher icon with monochrome layer.
 - English and French strings.
-- CI on GitHub Actions (formatting, unit tests, lint, debug and release builds, APK size)
-  and Dependabot updates.
+- CI on GitHub Actions, pull requests only (formatting, unit tests, lint, debug and release
+  builds, APK size), tuned for cost (ADR 0004),
+  and monthly grouped Dependabot updates.

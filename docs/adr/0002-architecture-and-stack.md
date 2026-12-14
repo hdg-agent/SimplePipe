@@ -15,7 +15,7 @@
 - SDK levels: minSdk 26, targetSdk 36, compileSdk 37.1. Java toolchain 21.
 - Quality gates in CI: Spotless with ktlint and Compose rules, Android lint, unit tests,
   debug and release builds with R8.
-- Dependency updates through Dependabot.
+- Dependency updates through Dependabot. CI cost policy in ADR 0004.
 
 ## Consequences
 

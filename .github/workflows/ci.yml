@@ -1,14 +1,24 @@
 name: CI
 
+# Cost policy (see docs/adr/0004-ci-cost.md):
+# - one job and one Gradle invocation per run, on pull requests only;
+# - draft pull requests and documentation-only changes are skipped;
+# - a newer push cancels the run in progress;
+# - artifacts are uploaded only when useful and kept 3 days.
+
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".github/dependabot.yml"
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -16,9 +26,10 @@ permissions:
 
 jobs:
   build:
-    name: Format, lint, test, assemble
+    name: Format, test, lint, assemble
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v6
@@ -29,35 +40,41 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # Pull requests are the only trigger, so they must be allowed to write the cache.
+          cache-read-only: false
+          cache-cleanup: on-success
 
-      - name: Check formatting
-        run: ./gradlew spotlessCheck
-
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest
-
-      - name: Android lint
-        run: ./gradlew lintDebug
-
-      - name: Assemble debug and release
-        run: ./gradlew assembleDebug assembleRelease
+      # A single invocation: one JVM and one configuration phase for all checks.
+      # --continue reports every failing check in one run instead of one per push.
+      - name: Check, test, lint and assemble
+        run: >
+          ./gradlew --continue
+          spotlessCheck
+          testDebugUnitTest
+          lintDebug
+          assembleDebug
+          assembleRelease
 
       - name: Report APK size
+        if: success()
         run: |
           echo "### APK size" >> "$GITHUB_STEP_SUMMARY"
-          find app/build/outputs/apk -name '*.apk' -exec ls -l {} \; \
-            | awk '{ printf "- `%s`: %.1f KiB\n", $9, $5 / 1024 }' >> "$GITHUB_STEP_SUMMARY"
+          find app/build/outputs/apk -name '*.apk' -printf '- `%f`: %k KiB\n' >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v7
-        if: always()
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
         with:
           name: reports
-          path: |
-            **/build/reports/
-          retention-days: 14
+          path: "**/build/reports/"
+          retention-days: 3
 
-      - uses: actions/upload-artifact@v7
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v7
         with:
           name: apk-debug
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+          retention-days: 3
+          compression-level: 0
