@@ -1,0 +1,38 @@
+package com.hdg.simplepipe.core.extractor
+
+import com.hdg.simplepipe.core.extractor.model.ChannelDetails
+import com.hdg.simplepipe.core.extractor.model.ExtractionException
+import com.hdg.simplepipe.core.extractor.model.ListPage
+import com.hdg.simplepipe.core.extractor.model.PageCursor
+import com.hdg.simplepipe.core.extractor.model.SearchFilter
+import com.hdg.simplepipe.core.extractor.model.SearchResults
+import com.hdg.simplepipe.core.extractor.model.VideoDetails
+import com.hdg.simplepipe.core.extractor.model.VideoItem
+
+/**
+ * Read access to YouTube. Every function runs off the main thread and throws
+ * [ExtractionException] when YouTube cannot be read.
+ */
+interface YouTubeRepository {
+    suspend fun search(
+        query: String,
+        filter: SearchFilter = SearchFilter.ALL,
+    ): SearchResults
+
+    /** Query completions, as YouTube's search box proposes them. */
+    suspend fun searchSuggestions(query: String): List<String>
+
+    /** Channel header and the first page of its Videos tab. */
+    suspend fun channel(url: String): ChannelDetails
+
+    /**
+     * Latest uploads of a channel from its RSS feed: one small request, but at most 15 videos
+     * and no durations. Meant for refreshing many subscriptions.
+     */
+    suspend fun channelFeed(url: String): List<VideoItem>
+
+    suspend fun video(url: String): VideoDetails
+
+    /** Loads the page after the one that returned [cursor]. */
+    suspend fun <T> nextPage(cursor: PageCursor<T>): ListPage<T>
+}

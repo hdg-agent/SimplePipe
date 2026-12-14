@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- YouTube access (`core:extractor`, NewPipe Extractor v0.27.1): search with filters and
+  suggestions, channel header and Videos tab, channel RSS feed, video details, pagination,
+  and errors with an explainable reason (ADR 0005).
 - NewPipe import and export (`core:backup`): backup zip from any NewPipe database schema
   (1 to 9) and subscriptions JSON, merged idempotently, YouTube items only; export to both
   formats, restorable in NewPipe (ADR 0003).

@@ -41,6 +41,7 @@ Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 | `core:backup` | NewPipe backup and subscriptions import and export |
 | `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
 | `core:designsystem` | Material 3 theme and shared UI components |
+| `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM) |
 | `build-logic` | Gradle convention plugins shared by all modules |
 
 ## Relationship with NewPipe

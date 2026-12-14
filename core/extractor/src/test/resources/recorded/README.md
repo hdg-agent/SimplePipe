@@ -1,0 +1,18 @@
+# Recorded YouTube responses
+
+Each folder holds request and response pairs recorded by NewPipe Extractor's test suite,
+copied from tag `v0.27.1` of <https://github.com/TeamNewPipe/NewPipeExtractor>
+(`extractor/src/test/resources/mocks/v1/org/schabi/newpipe/extractor/services/youtube/`),
+copyright NewPipe contributors, licensed under GPL-3.0-or-later. Only the JSON formatting was
+changed (minified).
+
+| Folder | Source |
+| --- | --- |
+| `channel-kurzgesagt` | `youtubechannelextractor/kurzgesagt` |
+| `feed-kurzgesagt` | `youtubefeedextractor/kurzgesagt` |
+| `feed-terminated` | `youtubefeedextractor/notavailable` |
+| `search-channels` | `search/youtubesearchextractor/channel` |
+| `search-videos` | `search/youtubesearchextractor/videos` |
+| `suggestions-hello` | `youtubesuggestionextractor` |
+
+When the extractor is upgraded, copy the same folders from the new tag.
