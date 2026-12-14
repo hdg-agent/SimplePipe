@@ -47,7 +47,7 @@ class FakeYouTubeRepository : YouTubeRepository {
     private fun pagesOf(videoPages: List<List<VideoItem>>): ListPage<VideoItem> {
         if (videoPages.isEmpty()) return ListPage(emptyList(), null)
         val rest = videoPages.drop(1)
-        val next = if (rest.isEmpty()) null else PageCursor { error("Loaded through nextPage") }
+        val next = if (rest.isEmpty()) null else PageCursor<VideoItem> { error("Loaded through nextPage") }
         if (next != null) pages[next] = pagesOf(rest)
         return ListPage(videoPages.first(), next)
     }
