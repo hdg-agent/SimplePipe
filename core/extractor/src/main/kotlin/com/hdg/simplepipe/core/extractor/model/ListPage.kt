@@ -19,7 +19,10 @@ data class ListPage<out T>(
 /**
  * Opaque position in a paginated list. It lives in memory only: after process death, the list
  * is loaded again from its first page.
+ *
+ * The constructor is public so that test doubles of `YouTubeRepository` can build pages; the
+ * real repository only reads the [load] function it created itself.
  */
-class PageCursor<out T> internal constructor(
+class PageCursor<out T>(
     internal val load: () -> ListPage<T>,
 )
