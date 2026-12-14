@@ -30,13 +30,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.hdg.simplepipe.core.data.model.FeedEntry
+import com.hdg.simplepipe.core.data.model.VideoEntry
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 
 /** A feed video: thumbnail with duration and progress, title, channel and metadata. */
 @Composable
 internal fun VideoRow(
-    entry: FeedEntry,
+    entry: VideoEntry,
     onWatchedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -87,7 +87,7 @@ internal fun VideoRow(
 
 @Composable
 private fun Thumbnail(
-    entry: FeedEntry,
+    entry: VideoEntry,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -144,7 +144,7 @@ private fun Thumbnail(
 }
 
 @Composable
-private fun metadata(entry: FeedEntry): String {
+private fun metadata(entry: VideoEntry): String {
     val parts =
         buildList {
             entry.viewCount?.let {
@@ -177,7 +177,7 @@ private fun VideoRowPreview() {
 internal fun previewEntry(
     id: Long = 1,
     watched: Boolean = false,
-) = FeedEntry(
+) = VideoEntry(
     videoId = id,
     url = "https://www.youtube.com/watch?v=preview$id",
     title = "A video title that is long enough to wrap on two lines in the feed",

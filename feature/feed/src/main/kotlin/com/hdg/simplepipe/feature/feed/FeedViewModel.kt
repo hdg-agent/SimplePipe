@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hdg.simplepipe.core.data.FeedRepository
 import com.hdg.simplepipe.core.data.SubscriptionRepository
-import com.hdg.simplepipe.core.data.model.FeedEntry
 import com.hdg.simplepipe.core.data.model.FeedFilter
 import com.hdg.simplepipe.core.data.model.RefreshProgress
 import com.hdg.simplepipe.core.data.model.SubscriptionGroup
+import com.hdg.simplepipe.core.data.model.VideoEntry
 import com.hdg.simplepipe.core.data.model.WatchedFilter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 
 data class FeedUiState(
     val filter: FeedFilter = FeedFilter(),
-    val entries: List<FeedEntry> = emptyList(),
+    val entries: List<VideoEntry> = emptyList(),
     val groups: List<SubscriptionGroup> = emptyList(),
     val hasSubscriptions: Boolean = true,
     /** Progress of the running refresh, or null when none runs. */
