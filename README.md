@@ -43,6 +43,7 @@ Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 | `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
 | `core:designsystem` | Material 3 theme and shared UI components |
 | `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM) |
+| `core:player` | Media3 playback service: queue, background playback, notification, resume positions |
 | `core:ui` | UI shared by features: video, channel and playlist rows, paging, errors, "Add to playlist" |
 | `feature:channel` | Channel screen: header, subscribe, videos |
 | `feature:feed` | Feed screen: watched filter, groups, Shorts, pull to refresh |

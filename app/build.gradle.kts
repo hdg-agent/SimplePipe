@@ -68,6 +68,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.designsystem)
     implementation(projects.core.extractor)
+    implementation(projects.core.player)
     implementation(projects.core.ui)
     implementation(projects.feature.channel)
     implementation(projects.feature.feed)
