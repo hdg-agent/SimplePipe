@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_empty">Aucun abonnement. Importez-les depuis une sauvegarde NewPipe ou abonnez-vous à une chaîne.</string>
+    <string name="subscriptions_unsubscribe_title">Se désabonner de %1$s ?</string>
+    <string name="subscriptions_unsubscribe_text">Ses vidéos quittent votre fil. Les états vu et les playlists sont conservés.</string>
+    <string name="subscriptions_unsubscribe">Se désabonner</string>
+    <string name="subscriptions_import">Importer</string>
+    <string name="subscriptions_export">Exporter</string>
+    <string name="subscriptions_file_backup">Sauvegarde NewPipe (.zip)</string>
+    <string name="subscriptions_file_json">Abonnements seuls (.json)</string>
+    <string name="subscriptions_refresh_failed">Échec de la dernière actualisation</string>
+    <string name="subscriptions_imported">%1$d importés, %2$d déjà présents, %3$d ignorés (hors YouTube)</string>
+    <string name="subscriptions_exported">Export terminé</string>
+    <string name="subscriptions_error_not_newpipe">Ce fichier n’est pas un export NewPipe ou SimplePipe.</string>
+    <string name="subscriptions_error_newer_version">Cette sauvegarde provient d’une version de NewPipe plus récente, que SimplePipe ne sait pas encore lire.</string>
+    <string name="subscriptions_error_file">Le fichier n’a pas pu être lu ou écrit.</string>
+    <plurals name="subscriptions_count">
+        <item quantity="one">%d abonnement</item>
+        <item quantity="many">%d abonnements</item>
+        <item quantity="other">%d abonnements</item>
+    </plurals>
+    <plurals name="subscriptions_subscribers">
+        <item quantity="one">%1$s abonné</item>
+        <item quantity="many">%1$s abonnés</item>
+        <item quantity="other">%1$s abonnés</item>
+    </plurals>
+</resources>
