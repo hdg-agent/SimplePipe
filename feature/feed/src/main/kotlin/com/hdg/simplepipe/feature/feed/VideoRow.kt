@@ -103,10 +103,11 @@ private fun Thumbnail(
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),
         )
+        val duration = entry.durationSeconds
         val badge =
             when {
                 entry.isLive -> stringResource(R.string.feed_badge_live)
-                entry.durationSeconds != null -> formatDuration(entry.durationSeconds)
+                duration != null -> formatDuration(duration)
                 entry.isShort -> stringResource(R.string.feed_badge_short)
                 else -> null
             }
