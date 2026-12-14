@@ -10,6 +10,7 @@ import com.hdg.simplepipe.core.data.dataModule
 import com.hdg.simplepipe.core.data.work.FeedRefreshScheduler
 import com.hdg.simplepipe.core.database.databaseModule
 import com.hdg.simplepipe.core.extractor.extractorModule
+import com.hdg.simplepipe.core.player.playerModule
 import com.hdg.simplepipe.core.ui.uiModule
 import com.hdg.simplepipe.di.appModule
 import com.hdg.simplepipe.feature.channel.channelModule
@@ -41,6 +42,7 @@ class SimplePipeApplication :
                 backupModule,
                 extractorModule,
                 dataModule,
+                playerModule,
                 uiModule,
                 feedModule,
                 subscriptionsModule,

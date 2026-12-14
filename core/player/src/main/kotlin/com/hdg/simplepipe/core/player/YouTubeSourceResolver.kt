@@ -1,0 +1,76 @@
+package com.hdg.simplepipe.core.player
+
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.exoplayer.dash.DashMediaSource
+import androidx.media3.exoplayer.dash.manifest.DashManifestParser
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.hdg.simplepipe.core.extractor.YouTubeRepository
+import com.hdg.simplepipe.core.extractor.model.PlaybackSource
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.io.IOException
+
+/**
+ * Turns a queue entry (media id = video URL) into a playable source: extracts the video, then
+ * builds the Media3 source for the [PlaybackSource] that `core:extractor` chose (ADR 0008).
+ */
+@OptIn(UnstableApi::class)
+internal class YouTubeSourceResolver(
+    private val youtube: YouTubeRepository,
+    dataSourceFactory: DataSource.Factory,
+    private val parsingDispatcher: CoroutineDispatcher,
+) {
+    private val dashFactory = DashMediaSource.Factory(dataSourceFactory)
+    private val hlsFactory = HlsMediaSource.Factory(dataSourceFactory)
+    private val progressiveFactory = ProgressiveMediaSource.Factory(dataSourceFactory)
+
+    suspend fun resolve(mediaItem: MediaItem): MediaSource {
+        val details = youtube.video(mediaItem.mediaId)
+        return when (val source = details.playback.source) {
+            is PlaybackSource.Dash -> {
+                // The manifest is written by SimplePipe with absolute URLs: no base URI needed.
+                val manifest =
+                    withContext(parsingDispatcher) {
+                        DashManifestParser().parse(Uri.EMPTY, source.manifest.byteInputStream())
+                    }
+                dashFactory.createMediaSource(manifest, mediaItem)
+            }
+
+            is PlaybackSource.Hls -> {
+                hlsFactory.createMediaSource(
+                    mediaItem
+                        .buildUpon()
+                        .setUri(source.url)
+                        .setMimeType(MimeTypes.APPLICATION_M3U8)
+                        .build(),
+                )
+            }
+
+            is PlaybackSource.Progressive -> {
+                progressiveFactory.createMediaSource(
+                    mediaItem
+                        .buildUpon()
+                        .setUri(source.url)
+                        .setMimeType(source.mimeType)
+                        .build(),
+                )
+            }
+
+            null -> {
+                throw NoPlayableStreamException(mediaItem.mediaId)
+            }
+        }
+    }
+}
+
+/** YouTube offered no stream SimplePipe can play for the video at [url]. */
+class NoPlayableStreamException(
+    val url: String,
+) : IOException("No playable stream for $url")

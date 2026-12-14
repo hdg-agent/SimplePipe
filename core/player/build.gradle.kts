@@ -1,0 +1,30 @@
+plugins {
+    alias(libs.plugins.simplepipe.android.library)
+}
+
+android {
+    namespace = "com.hdg.simplepipe.core.player"
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    api(projects.core.data)
+    // Screens drive the player through a MediaController.
+    api(libs.androidx.media3.session)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.dash)
+    implementation(libs.androidx.media3.exoplayer.hls)
+    implementation(libs.androidx.media3.datasource.okhttp)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.guava)
+    implementation(libs.koin.android)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+}

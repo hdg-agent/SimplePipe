@@ -8,6 +8,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Playback service (`core:player`, ADR 0009): Media3 `MediaSessionService` with ExoPlayer,
+  background playback with notification and system media controls, a queue whose videos are
+  extracted only when about to play, automatic re-extraction of expired streams, watch
+  history, resume positions, and videos played to the end marked as watched (`core:data`).
 - Playback sources (`core:extractor`, ADR 0008): a DASH manifest written from YouTube's
   adaptive streams (every quality, every audio language), HLS for live streams and as a
   fallback, TTML subtitles, and an OkHttp interceptor that sends media requests the way
