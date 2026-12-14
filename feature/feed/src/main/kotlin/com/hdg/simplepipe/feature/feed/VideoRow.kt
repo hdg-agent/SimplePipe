@@ -103,11 +103,11 @@ private fun Thumbnail(
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),
         )
-        val duration = entry.durationSeconds
+        val durationSeconds = entry.durationSeconds
         val badge =
             when {
                 entry.isLive -> stringResource(R.string.feed_badge_live)
-                duration != null -> formatDuration(duration)
+                durationSeconds != null -> formatDuration(durationSeconds)
                 entry.isShort -> stringResource(R.string.feed_badge_short)
                 else -> null
             }
@@ -128,10 +128,9 @@ private fun Thumbnail(
                 )
             }
         }
-        val duration = entry.durationSeconds
-        if (!entry.watched && duration != null && entry.positionMs > 0) {
+        if (!entry.watched && durationSeconds != null && entry.positionMs > 0) {
             LinearProgressIndicator(
-                progress = { (entry.positionMs / (duration * MILLIS_PER_SECOND.toFloat())).coerceIn(0f, 1f) },
+                progress = { (entry.positionMs / (durationSeconds * MILLIS_PER_SECOND.toFloat())).coerceIn(0f, 1f) },
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
