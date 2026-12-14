@@ -12,6 +12,12 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
             configureKotlin()
+            // CI runs `testDebugUnitTest` across modules; JVM modules answer it with their tests.
+            tasks.register("testDebugUnitTest") {
+                group = "verification"
+                description = "Runs the unit tests (alias of `test` for JVM modules)."
+                dependsOn("test")
+            }
         }
     }
 }
