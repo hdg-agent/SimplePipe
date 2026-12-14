@@ -1,6 +1,7 @@
 package com.hdg.simplepipe
 
 import android.app.Application
+import com.hdg.simplepipe.core.backup.backupModule
 import com.hdg.simplepipe.core.database.databaseModule
 import com.hdg.simplepipe.di.appModule
 import org.koin.android.ext.koin.androidContext
@@ -14,7 +15,7 @@ class SimplePipeApplication : Application() {
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.INFO else Level.ERROR)
             androidContext(this@SimplePipeApplication)
-            modules(appModule, databaseModule)
+            modules(appModule, databaseModule, backupModule)
         }
     }
 }
