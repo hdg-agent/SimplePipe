@@ -157,6 +157,7 @@ internal fun StreamInfo.toVideoDetails(): VideoDetails =
         category = category?.takeIf(String::isNotBlank),
         tags = tags.orEmpty(),
         relatedVideos = relatedItems.orEmpty().filterIsInstance<StreamInfoItem>().map { it.toVideoItem() },
+        playback = toPlayback(),
     )
 
 /** Thumbnails are shown at most about 360 px high in lists. */
