@@ -99,12 +99,18 @@ fun SimplePipeApp(modifier: Modifier = Modifier) {
             onBack = { backStack.removeLastOrNull() },
             entryProvider =
                 entryProvider {
+                    val openChannel = { url: String -> backStack.add(ChannelRoute(url)) }
+                    val openPlaylist = { url: String -> backStack.add(PlaylistRoute(url)) }
                     entry<FeedRoute> {
                         FeedScreen(
                             onOpenSubscriptions = { backStack.selectTopLevel(TopLevelDestination.Subscriptions) },
+                            onOpenChannel = openChannel,
                         )
                     }
-                    entry<SubscriptionsRoute> { SubscriptionsScreen() }
+                    entry<SubscriptionsRoute> { SubscriptionsScreen(onOpenChannel = openChannel) }
+                    entry<SearchRoute> { SearchScreen(onOpenChannel = openChannel, onOpenPlaylist = openPlaylist) }
+                    entry<ChannelRoute> { route -> ChannelScreen(url = route.url) }
+                    entry<PlaylistRoute> { route -> PlaylistScreen(url = route.url, onOpenChannel = openChannel) }
                     entry<LibraryRoute> { PlaceholderScreen(R.string.placeholder_library) }
                     entry<SettingsRoute> { PlaceholderScreen(R.string.placeholder_settings) }
                 },

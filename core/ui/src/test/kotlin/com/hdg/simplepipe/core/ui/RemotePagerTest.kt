@@ -18,7 +18,7 @@ class RemotePagerTest {
     private val pages = mutableMapOf<PageCursor<String>, ListPage<String>>()
 
     private fun TestScope.pager() =
-        RemotePager<String>(scope = backgroundScope, key = { it }) { cursor ->
+        RemotePager<String>(scope = this, key = { it }) { cursor ->
             if (failNext) throw ExtractionException.Network(IOException("offline"))
             pages.getValue(cursor)
         }
