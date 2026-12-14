@@ -18,16 +18,23 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.hdg.simplepipe.R
+import com.hdg.simplepipe.feature.channel.ChannelScreen
 import com.hdg.simplepipe.feature.feed.FeedScreen
+import com.hdg.simplepipe.feature.playlist.PlaylistScreen
+import com.hdg.simplepipe.feature.search.SearchScreen
 import com.hdg.simplepipe.feature.subscriptions.SubscriptionsScreen
+import com.hdg.simplepipe.navigation.ChannelRoute
 import com.hdg.simplepipe.navigation.FeedRoute
 import com.hdg.simplepipe.navigation.LibraryRoute
+import com.hdg.simplepipe.navigation.PlaylistRoute
+import com.hdg.simplepipe.navigation.SearchRoute
 import com.hdg.simplepipe.navigation.SettingsRoute
 import com.hdg.simplepipe.navigation.StartRoute
 import com.hdg.simplepipe.navigation.SubscriptionsRoute
 import com.hdg.simplepipe.navigation.TopLevelDestination
 import com.hdg.simplepipe.navigation.currentTopLevel
 import com.hdg.simplepipe.navigation.selectTopLevel
+import com.hdg.simplepipe.core.ui.R as UiR
 
 /** Application shell: top app bar, navigation bar and the Navigation 3 back stack. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +62,12 @@ fun SimplePipeApp(modifier: Modifier = Modifier) {
                 },
                 actions = {
                     if (isTopLevel) {
+                        IconButton(onClick = { backStack.add(SearchRoute) }) {
+                            Icon(
+                                painter = painterResource(UiR.drawable.ic_search),
+                                contentDescription = stringResource(R.string.destination_search),
+                            )
+                        }
                         IconButton(onClick = { backStack.add(SettingsRoute) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_settings),
@@ -86,12 +99,18 @@ fun SimplePipeApp(modifier: Modifier = Modifier) {
             onBack = { backStack.removeLastOrNull() },
             entryProvider =
                 entryProvider {
+                    val openChannel: (String) -> Unit = { url -> backStack.add(ChannelRoute(url)) }
+                    val openPlaylist: (String) -> Unit = { url -> backStack.add(PlaylistRoute(url)) }
                     entry<FeedRoute> {
                         FeedScreen(
                             onOpenSubscriptions = { backStack.selectTopLevel(TopLevelDestination.Subscriptions) },
+                            onOpenChannel = openChannel,
                         )
                     }
-                    entry<SubscriptionsRoute> { SubscriptionsScreen() }
+                    entry<SubscriptionsRoute> { SubscriptionsScreen(onOpenChannel = openChannel) }
+                    entry<SearchRoute> { SearchScreen(onOpenChannel = openChannel, onOpenPlaylist = openPlaylist) }
+                    entry<ChannelRoute> { route -> ChannelScreen(url = route.url) }
+                    entry<PlaylistRoute> { route -> PlaylistScreen(url = route.url, onOpenChannel = openChannel) }
                     entry<LibraryRoute> { PlaceholderScreen(R.string.placeholder_library) }
                     entry<SettingsRoute> { PlaceholderScreen(R.string.placeholder_settings) }
                 },
@@ -104,5 +123,8 @@ private fun titleFor(key: NavKey?): Int =
         SubscriptionsRoute -> R.string.destination_subscriptions
         LibraryRoute -> R.string.destination_library
         SettingsRoute -> R.string.destination_settings
+        SearchRoute -> R.string.destination_search
+        is ChannelRoute -> R.string.destination_channel
+        is PlaylistRoute -> R.string.destination_playlist
         else -> R.string.destination_feed
     }

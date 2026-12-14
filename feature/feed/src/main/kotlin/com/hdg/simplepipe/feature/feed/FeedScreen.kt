@@ -28,10 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -43,14 +41,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hdg.simplepipe.core.data.model.FeedFilter
 import com.hdg.simplepipe.core.data.model.RefreshProgress
 import com.hdg.simplepipe.core.data.model.SubscriptionGroup
+import com.hdg.simplepipe.core.data.model.VideoEntry
 import com.hdg.simplepipe.core.data.model.WatchedFilter
+import com.hdg.simplepipe.core.data.toVideoItem
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
+import com.hdg.simplepipe.core.ui.LoadMoreEffect
+import com.hdg.simplepipe.core.ui.VideoCard
+import com.hdg.simplepipe.core.ui.VideoMenuButton
+import com.hdg.simplepipe.core.ui.WatchedToggle
+import com.hdg.simplepipe.core.ui.toCardData
 import org.koin.compose.viewmodel.koinViewModel
 
 /** The subscription feed. [onOpenSubscriptions] leads to importing subscriptions when there are none. */
 @Composable
 fun FeedScreen(
     onOpenSubscriptions: () -> Unit,
+    onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FeedViewModel = koinViewModel(),
 ) {
@@ -90,6 +96,7 @@ fun FeedScreen(
             onWatchedChange = viewModel::setWatched,
             onLoadMore = viewModel::loadMore,
             onOpenSubscriptions = onOpenSubscriptions,
+            onOpenChannel = onOpenChannel,
         )
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
@@ -106,6 +113,7 @@ internal fun FeedContent(
     onWatchedChange: (Long, Boolean) -> Unit,
     onLoadMore: () -> Unit,
     onOpenSubscriptions: () -> Unit,
+    onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -126,7 +134,7 @@ internal fun FeedContent(
                 state.isLoading -> Unit
                 !state.hasSubscriptions -> NoSubscriptions(onOpenSubscriptions)
                 state.entries.isEmpty() -> EmptyFeed(state.filter.watched)
-                else -> VideoList(state, onWatchedChange, onLoadMore)
+                else -> VideoList(state, onWatchedChange, onLoadMore, onOpenChannel)
             }
         }
     }
@@ -203,27 +211,24 @@ private fun VideoList(
     state: FeedUiState,
     onWatchedChange: (Long, Boolean) -> Unit,
     onLoadMore: () -> Unit,
+    onOpenChannel: (String) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
-    val nearEnd by remember {
-        derivedStateOf {
-            val last =
-                listState.layoutInfo.visibleItemsInfo
-                    .lastOrNull()
-                    ?.index ?: 0
-            last >= listState.layoutInfo.totalItemsCount - LOAD_MORE_THRESHOLD
-        }
-    }
-    LaunchedEffect(nearEnd, state.entries.size) {
-        if (nearEnd && state.canLoadMore) currentOnLoadMore()
-    }
+    LoadMoreEffect(listState = listState, canLoadMore = state.canLoadMore, onLoadMore = onLoadMore)
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(state.entries, key = { it.videoId }) { entry ->
-            VideoRow(
-                entry = entry,
-                onWatchedChange = { watched -> onWatchedChange(entry.videoId, watched) },
+            VideoCard(
+                video = entry.toCardData(),
                 modifier = Modifier.animateItem(),
+                trailing = {
+                    Column {
+                        WatchedToggle(
+                            watched = entry.watched,
+                            onWatchedChange = { watched -> onWatchedChange(entry.videoId, watched) },
+                        )
+                        VideoMenuButton(video = entry.toVideoItem(), onOpenChannel = onOpenChannel)
+                    }
+                },
             )
         }
     }
@@ -283,8 +288,6 @@ private val WatchedFilter.label: Int
             WatchedFilter.WATCHED -> R.string.feed_filter_watched
         }
 
-private const val LOAD_MORE_THRESHOLD = 10
-
 @Preview(showBackground = true)
 @Composable
 private fun FeedContentPreview() {
@@ -304,6 +307,28 @@ private fun FeedContentPreview() {
             onWatchedChange = { _, _ -> },
             onLoadMore = {},
             onOpenSubscriptions = {},
+            onOpenChannel = {},
         )
     }
 }
+
+private fun previewEntry(
+    id: Long,
+    watched: Boolean = false,
+) = VideoEntry(
+    videoId = id,
+    url = "https://www.youtube.com/watch?v=preview$id",
+    title = "A video title that is long enough to wrap on two lines in the feed",
+    durationSeconds = 754,
+    uploaderName = "Channel name",
+    uploaderUrl = null,
+    thumbnailUrl = null,
+    viewCount = 123_456,
+    uploadDate = System.currentTimeMillis() - 3 * 60 * 60 * 1000,
+    isUploadDateApproximation = false,
+    isShort = false,
+    isLive = false,
+    isMembersOnly = false,
+    watched = watched,
+    positionMs = 300_000,
+)

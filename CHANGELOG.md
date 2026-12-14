@@ -8,6 +8,15 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Search screen (`feature:search`): YouTube search from the top bar, suggestions from past
+  queries and from YouTube, filters (all, videos, channels, playlists), "did you mean",
+  results loaded page by page.
+- Channel screen (`feature:channel`): banner, avatar, subscribers, description, subscribe
+  and unsubscribe (subscribing refreshes the feed), videos page by page. Subscriptions and
+  the feed's video menu open it.
+- YouTube playlist screen (`feature:playlist`): header, videos page by page, saving to the
+  library.
+- "Add to playlist" from any video's menu, with creation of a new playlist (`core:ui`).
 - Library and search data (`core:data`, ADR 0007): local playlists (create, rename, add,
   move, remove, delete), bookmarked YouTube playlists, watch history with repeat counts,
   search with a local history of queries. YouTube playlists can be read (`core:extractor`).

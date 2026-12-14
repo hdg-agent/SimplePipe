@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Rechercher sur YouTube</string>
+    <string name="search_clear">Effacer</string>
+    <string name="search_forget">Retirer de l’historique</string>
+    <string name="search_fill">Modifier cette recherche</string>
+    <string name="search_filter_all">Tout</string>
+    <string name="search_filter_videos">Vidéos</string>
+    <string name="search_filter_channels">Chaînes</string>
+    <string name="search_filter_playlists">Playlists</string>
+    <string name="search_no_results">Aucun résultat.</string>
+    <string name="search_did_you_mean">Vouliez-vous dire</string>
+    <string name="search_showing_results_for">Résultats pour</string>
+</resources>

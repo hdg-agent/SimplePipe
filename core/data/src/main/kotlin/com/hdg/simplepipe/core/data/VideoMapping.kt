@@ -5,6 +5,7 @@ import com.hdg.simplepipe.core.database.SimplePipeDatabase
 import com.hdg.simplepipe.core.database.model.SubscriptionEntity
 import com.hdg.simplepipe.core.database.model.VideoEntity
 import com.hdg.simplepipe.core.extractor.model.Availability
+import com.hdg.simplepipe.core.extractor.model.UploadDate
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 import com.hdg.simplepipe.core.extractor.model.VideoType
 
@@ -97,3 +98,19 @@ internal suspend fun SimplePipeDatabase.storeVideo(item: VideoItem): Long {
     val dao = videoDao()
     return dao.upsertByUrl(item.toEntity().mergedWith(dao.getByUrl(item.url)))
 }
+
+/** The stored video as YouTube described it, to add it to a playlist or play it. */
+fun VideoEntry.toVideoItem(): VideoItem =
+    VideoItem(
+        url = url,
+        title = title,
+        type = if (isLive) VideoType.LIVE else VideoType.VIDEO,
+        durationSeconds = durationSeconds,
+        uploaderName = uploaderName.ifBlank { null },
+        uploaderUrl = uploaderUrl,
+        thumbnailUrl = thumbnailUrl,
+        viewCount = viewCount,
+        uploadDate = uploadDate?.let { UploadDate(it, isUploadDateApproximation, null) },
+        isShort = isShort,
+        availability = if (isMembersOnly) Availability.MEMBERS_ONLY else Availability.PUBLIC,
+    )

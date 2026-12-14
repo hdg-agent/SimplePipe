@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist_bookmark">Save to library</string>
+    <string name="playlist_remove_bookmark">Remove from library</string>
+</resources>

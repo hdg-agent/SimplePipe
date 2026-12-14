@@ -10,8 +10,12 @@ import com.hdg.simplepipe.core.data.dataModule
 import com.hdg.simplepipe.core.data.work.FeedRefreshScheduler
 import com.hdg.simplepipe.core.database.databaseModule
 import com.hdg.simplepipe.core.extractor.extractorModule
+import com.hdg.simplepipe.core.ui.uiModule
 import com.hdg.simplepipe.di.appModule
+import com.hdg.simplepipe.feature.channel.channelModule
 import com.hdg.simplepipe.feature.feed.feedModule
+import com.hdg.simplepipe.feature.playlist.playlistModule
+import com.hdg.simplepipe.feature.search.searchModule
 import com.hdg.simplepipe.feature.subscriptions.subscriptionsModule
 import okhttp3.OkHttpClient
 import org.koin.android.ext.android.get
@@ -36,8 +40,12 @@ class SimplePipeApplication :
                 backupModule,
                 extractorModule,
                 dataModule,
+                uiModule,
                 feedModule,
                 subscriptionsModule,
+                searchModule,
+                channelModule,
+                playlistModule,
             )
         }
         // Keeps the existing schedule when nothing changed.
