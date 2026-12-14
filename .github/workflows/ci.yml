@@ -76,6 +76,7 @@ jobs:
             git status --porcelain --untracked-files=all -- '**/schemas/**' | cut -c4- | while read -r file; do
               echo "::group::$file"
               cat "$file"
+              echo
               echo "::endgroup::"
             done
             exit 1
