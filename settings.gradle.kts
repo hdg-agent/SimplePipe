@@ -38,6 +38,7 @@ rootProject.name = "SimplePipe"
 
 include(":app")
 include(":core:backup")
+include(":core:data")
 include(":core:database")
 include(":core:designsystem")
 include(":core:extractor")
