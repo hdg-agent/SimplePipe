@@ -24,6 +24,11 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        // NewPipe Extractor and its nanojson fork are only published on JitPack.
+        exclusiveContent {
+            forRepository { maven("https://jitpack.io") { name = "JitPack" } }
+            filter { includeGroup("com.github.TeamNewPipe") }
+        }
     }
 }
 
@@ -35,3 +40,4 @@ include(":app")
 include(":core:backup")
 include(":core:database")
 include(":core:designsystem")
+include(":core:extractor")
