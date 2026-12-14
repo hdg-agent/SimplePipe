@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,7 @@ import java.util.Locale
 /** Subscribed channels, with NewPipe import and export. */
 @Composable
 fun SubscriptionsScreen(
+    onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SubscriptionsViewModel = koinViewModel(),
 ) {
@@ -110,6 +112,7 @@ fun SubscriptionsScreen(
                 }
             },
             onUnsubscribe = viewModel::unsubscribe,
+            onOpenChannel = onOpenChannel,
         )
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
@@ -121,6 +124,7 @@ internal fun SubscriptionsContent(
     onImport: (FileKind) -> Unit,
     onExport: (FileKind) -> Unit,
     onUnsubscribe: (Long) -> Unit,
+    onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var unsubscribing by remember { mutableStateOf<Subscription?>(null) }
@@ -161,7 +165,11 @@ internal fun SubscriptionsContent(
                         )
                     }
                     items(state.subscriptions, key = { it.id }) { subscription ->
-                        SubscriptionRow(subscription, onUnsubscribe = { unsubscribing = subscription })
+                        SubscriptionRow(
+                            subscription = subscription,
+                            onClick = { onOpenChannel(subscription.url) },
+                            onUnsubscribe = { unsubscribing = subscription },
+                        )
                     }
                 }
             }
@@ -249,9 +257,11 @@ private fun FileMenuButton(
 @Composable
 private fun SubscriptionRow(
     subscription: Subscription,
+    onClick: () -> Unit,
     onUnsubscribe: () -> Unit,
 ) {
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         leadingContent = {
             AsyncImage(
                 model = subscription.avatarUrl,
@@ -367,6 +377,7 @@ private fun SubscriptionsContentPreview() {
             onImport = {},
             onExport = {},
             onUnsubscribe = {},
+            onOpenChannel = {},
         )
     }
 }

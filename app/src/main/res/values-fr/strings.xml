@@ -4,6 +4,9 @@
     <string name="destination_subscriptions">Abonnements</string>
     <string name="destination_library">Bibliothèque</string>
     <string name="destination_settings">Réglages</string>
+    <string name="destination_search">Rechercher</string>
+    <string name="destination_channel">Chaîne</string>
+    <string name="destination_playlist">Playlist</string>
     <string name="action_back">Retour</string>
 
     <string name="placeholder_library">Vos playlists et votre historique apparaîtront ici.</string>

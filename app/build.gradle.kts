@@ -68,7 +68,11 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.designsystem)
     implementation(projects.core.extractor)
+    implementation(projects.core.ui)
+    implementation(projects.feature.channel)
     implementation(projects.feature.feed)
+    implementation(projects.feature.playlist)
+    implementation(projects.feature.search)
     implementation(projects.feature.subscriptions)
 
     implementation(libs.androidx.activity.compose)

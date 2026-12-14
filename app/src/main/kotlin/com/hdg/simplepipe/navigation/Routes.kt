@@ -28,3 +28,17 @@ enum class TopLevelDestination(
     Subscriptions(SubscriptionsRoute, R.string.destination_subscriptions, R.drawable.ic_subscriptions),
     Library(LibraryRoute, R.string.destination_library, R.drawable.ic_library),
 }
+
+@Serializable
+data object SearchRoute : NavKey
+
+@Serializable
+data class ChannelRoute(
+    val url: String,
+) : NavKey
+
+/** A YouTube playlist, read from YouTube. */
+@Serializable
+data class PlaylistRoute(
+    val url: String,
+) : NavKey
