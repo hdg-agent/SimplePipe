@@ -16,6 +16,12 @@ android {
         buildConfig = true
     }
 
+    // NewPipe Extractor uses Java APIs newer than minSdk 26 (java.nio.file, recent collection
+    // and stream methods).
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+
     // Release signing is configured only when the keystore is provided, i.e. by the release
     // workflow (see docs/RELEASING.md). Other release builds stay unsigned.
     val keystoreFile = providers.environmentVariable("SIMPLEPIPE_KEYSTORE_FILE")
@@ -55,9 +61,12 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.android.desugar)
+
     implementation(projects.core.backup)
     implementation(projects.core.database)
     implementation(projects.core.designsystem)
+    implementation(projects.core.extractor)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
