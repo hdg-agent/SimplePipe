@@ -40,6 +40,7 @@ import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
 import com.hdg.simplepipe.core.ui.Loadable
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.MessageBlock
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
@@ -89,6 +90,7 @@ internal fun ChannelContent(
         is Loadable.Loaded -> {
             val listState = rememberLazyListState()
             LoadMoreEffect(listState = listState, canLoadMore = state.videos.canLoadMore, onLoadMore = onLoadMore)
+            val playback = LocalVideoPlayback.current
             LazyColumn(state = listState, modifier = modifier.fillMaxSize()) {
                 item(key = "header") {
                     Header(
@@ -103,7 +105,11 @@ internal fun ChannelContent(
                     item(key = "empty") { MessageBlock(stringResource(R.string.channel_no_videos)) }
                 }
                 items(state.videos.items, key = { it.url }) { video ->
-                    VideoCard(video = video.toCardData(), trailing = { VideoMenuButton(video = video) })
+                    VideoCard(
+                        video = video.toCardData(),
+                        onClick = { playback.play(state.videos.items, state.videos.items.indexOf(video)) },
+                        trailing = { VideoMenuButton(video = video) },
+                    )
                 }
                 loadMoreFooter(state.videos, onLoadMore)
             }

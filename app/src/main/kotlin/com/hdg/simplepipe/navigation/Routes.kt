@@ -46,6 +46,10 @@ data class PlaylistRoute(
 @Serializable
 data object HistoryRoute : NavKey
 
+/** The player: video, controls and queue. */
+@Serializable
+data object PlayerRoute : NavKey
+
 /** A playlist stored on the device. */
 @Serializable
 data class LocalPlaylistRoute(

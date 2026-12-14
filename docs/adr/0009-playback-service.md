@@ -39,9 +39,15 @@ queue may hold a whole playlist, while stream URLs expire a few hours after extr
 
 ## Consequences
 
-- Phase 5c builds the player screen on `MediaController` with Media3's Compose UI, and
-  chooses quality and audio language with track selection parameters. Background audio-only
-  playback disables the video track, so DASH loads no video.
+- The screens (`feature:player`) are built on `MediaController` and Media3's `PlayerSurface`,
+  with their own Compose controls.
+  - Quality sets equal minimum and maximum video heights, so the track selector keeps that
+    height in whichever container offers it.
+  - Audio language is a preferred language.
+  - Off the player screen, the video track type is disabled, so DASH loads audio only.
+- Lists start playback through `LocalVideoPlayback` (`core:ui`). It is an app-wide service
+  provided once at the root, like `LocalUriHandler`, and allow-listed for the Compose lint
+  rules. Feature screens do not depend on the player.
 - Subtitles are extracted (ADR 0008) but not yet side-loaded: DASH sources built from a
   manifest object do not apply `MediaItem` subtitle configurations, so this needs a merging
   source. It is left to a later change.

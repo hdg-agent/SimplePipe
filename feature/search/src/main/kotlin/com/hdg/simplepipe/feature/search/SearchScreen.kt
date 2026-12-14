@@ -42,11 +42,13 @@ import com.hdg.simplepipe.core.extractor.model.SearchFilter
 import com.hdg.simplepipe.core.extractor.model.SearchResult
 import com.hdg.simplepipe.core.ui.ChannelCard
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.MessageBlock
 import com.hdg.simplepipe.core.ui.PlaylistCard
 import com.hdg.simplepipe.core.ui.RemoteList
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
+import com.hdg.simplepipe.core.ui.VideoPlayback
 import com.hdg.simplepipe.core.ui.loadMoreFooter
 import com.hdg.simplepipe.core.ui.messageRes
 import com.hdg.simplepipe.core.ui.toCardData
@@ -212,6 +214,7 @@ private fun Results(
         is SearchOutcome.Results -> {
             val listState = rememberLazyListState()
             LoadMoreEffect(listState = listState, canLoadMore = state.results.canLoadMore, onLoadMore = onLoadMore)
+            val playback = LocalVideoPlayback.current
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 outcome.suggestion?.let { suggestion ->
                     item(key = "suggestion") { DidYouMean(suggestion, outcome.isCorrected, onSearch) }
@@ -219,7 +222,7 @@ private fun Results(
                 if (state.results.items.isEmpty()) {
                     item(key = "empty") { MessageBlock(stringResource(R.string.search_no_results)) }
                 }
-                resultItems(state.results, onOpenChannel, onOpenPlaylist)
+                resultItems(state.results, playback, onOpenChannel, onOpenPlaylist)
                 loadMoreFooter(state.results, onLoadMore)
             }
         }
@@ -228,6 +231,7 @@ private fun Results(
 
 private fun LazyListScope.resultItems(
     results: RemoteList<SearchResult>,
+    playback: VideoPlayback,
     onOpenChannel: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
 ) {
@@ -236,6 +240,7 @@ private fun LazyListScope.resultItems(
             is SearchResult.Video -> {
                 VideoCard(
                     video = result.item.toCardData(),
+                    onClick = { playback.play(listOf(result.item), 0) },
                     trailing = { VideoMenuButton(video = result.item, onOpenChannel = onOpenChannel) },
                 )
             }

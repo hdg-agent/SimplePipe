@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 
 /**
- * The "more" button of a video row: add to a playlist, open the channel when [onOpenChannel] is
+ * The "more" button of a video row: play next, add to the queue, add to a playlist, open the channel when [onOpenChannel] is
  * given, and the screen's own [extraItems], which receive a callback that closes the menu.
  */
 @Composable
@@ -30,11 +30,26 @@ fun VideoMenuButton(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var addingToPlaylist by rememberSaveable { mutableStateOf(false) }
+    val playback = LocalVideoPlayback.current
     Box(modifier = modifier) {
         IconButton(onClick = { expanded = true }) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.ui_more))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.ui_play_next)) },
+                onClick = {
+                    expanded = false
+                    playback.playNext(video)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.ui_add_to_queue)) },
+                onClick = {
+                    expanded = false
+                    playback.enqueue(video)
+                },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.ui_add_to_playlist)) },
                 onClick = {

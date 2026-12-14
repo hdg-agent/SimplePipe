@@ -73,6 +73,7 @@ dependencies {
     implementation(projects.feature.channel)
     implementation(projects.feature.feed)
     implementation(projects.feature.library)
+    implementation(projects.feature.player)
     implementation(projects.feature.playlist)
     implementation(projects.feature.search)
     implementation(projects.feature.subscriptions)
@@ -86,6 +87,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
     implementation(libs.koin.androidx.workmanager)
     implementation(libs.okhttp)
 

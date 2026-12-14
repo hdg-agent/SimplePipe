@@ -46,6 +46,7 @@ import com.hdg.simplepipe.core.data.model.WatchedFilter
 import com.hdg.simplepipe.core.data.toVideoItem
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
 import com.hdg.simplepipe.core.ui.WatchedToggle
@@ -215,11 +216,13 @@ private fun VideoList(
 ) {
     val listState = rememberLazyListState()
     LoadMoreEffect(listState = listState, canLoadMore = state.canLoadMore, onLoadMore = onLoadMore)
+    val playback = LocalVideoPlayback.current
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(state.entries, key = { it.videoId }) { entry ->
             VideoCard(
                 video = entry.toCardData(),
                 modifier = Modifier.animateItem(),
+                onClick = { playback.play(state.entries.map { it.toVideoItem() }, state.entries.indexOf(entry)) },
                 trailing = {
                     Column {
                         WatchedToggle(

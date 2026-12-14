@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Vidéo suivante</string>
+    <string name="player_previous">Vidéo précédente</string>
+    <string name="player_seek_back">Reculer de 10 secondes</string>
+    <string name="player_seek_forward">Avancer de 10 secondes</string>
+    <string name="player_settings">Paramètres de lecture</string>
+    <string name="player_picture_in_picture">Picture-in-picture</string>
+    <string name="player_quality">Qualité</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_quality_auto_current">Auto (%s)</string>
+    <string name="player_audio_language">Langue audio</string>
+    <string name="player_audio_default">Par défaut</string>
+    <string name="player_speed">Vitesse</string>
+    <string name="player_speed_normal">Normale</string>
+    <string name="player_queue">File d’attente</string>
+    <string name="player_nothing_playing">Aucune lecture en cours. Choisissez une vidéo dans votre fil, une playlist ou une recherche.</string>
+    <string name="player_error_no_stream">YouTube ne propose aucun flux lisible par SimplePipe pour cette vidéo.</string>
+    <string name="player_error_playback">La vidéo n’a pas pu être lue.</string>
+    <string name="player_error_network">La connexion a été perdue pendant la lecture.</string>
+    <string name="player_close">Arrêter et vider la file d’attente</string>
+</resources>
