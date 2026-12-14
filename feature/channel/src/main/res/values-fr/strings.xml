@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">S’abonner</string>
+    <string name="channel_subscribed">Abonné</string>
+    <string name="channel_verified">Validée</string>
+    <string name="channel_no_videos">Cette chaîne n’a aucune vidéo.</string>
+</resources>
