@@ -17,10 +17,18 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                             minorApiLevel = ProjectConfig.COMPILE_SDK_MINOR
                         }
                 }
+                val appVersion = AppVersion.parse(providers.gradleProperty("simplepipe.versionName").get())
                 defaultConfig {
                     minSdk = ProjectConfig.MIN_SDK
                     targetSdk = ProjectConfig.TARGET_SDK
+                    versionName = appVersion.name
+                    versionCode = appVersion.code
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+                }
+                // Keep the APK free of the Google-encrypted dependency metadata block (F-Droid, privacy).
+                dependenciesInfo {
+                    includeInApk = false
+                    includeInBundle = false
                 }
                 lint {
                     abortOnError = true

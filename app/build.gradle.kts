@@ -9,12 +9,28 @@ android {
 
     defaultConfig {
         applicationId = "com.hdg.simplepipe"
-        versionCode = 1
-        versionName = "0.1.0-dev"
+        // versionName and versionCode come from the simplepipe.versionName Gradle property.
     }
 
     buildFeatures {
         buildConfig = true
+    }
+
+    // Release signing is configured only when the keystore is provided, i.e. by the release
+    // workflow (see docs/RELEASING.md). Other release builds stay unsigned.
+    val keystoreFile = providers.environmentVariable("SIMPLEPIPE_KEYSTORE_FILE")
+    if (keystoreFile.isPresent) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystoreFile.get())
+                storePassword = providers.environmentVariable("SIMPLEPIPE_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("SIMPLEPIPE_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("SIMPLEPIPE_KEY_PASSWORD").get()
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -25,6 +41,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
