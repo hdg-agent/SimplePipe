@@ -15,6 +15,8 @@ dependencies {
     api(projects.core.extractor)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.koin.android)
+    implementation(libs.koin.androidx.workmanager)
+    implementation(libs.androidx.work.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -22,4 +24,5 @@ dependencies {
     testImplementation(libs.androidx.sqlite.framework)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.androidx.work.testing)
 }
