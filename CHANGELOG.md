@@ -18,3 +18,5 @@ uses [Semantic Versioning](https://semver.org/).
 - CI on GitHub Actions, pull requests only (formatting, unit tests, lint, debug and release
   builds, APK size), tuned for cost (ADR 0004),
   and monthly grouped Dependabot updates.
+- Release workflow: pushing a `vX.Y.Z` tag publishes a GitHub release with a signed APK,
+  ready for Obtainium. Version code derived from a single `simplepipe.versionName`.

@@ -16,6 +16,12 @@ subscriptions, a rich subscription feed and watched/unwatched tracking.
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) and the main decisions in
 [docs/adr](docs/adr).
 
+## Installation
+
+Signed APKs are attached to each [GitHub release](https://github.com/hdg-agent/SimplePipe/releases).
+To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium)
+(details in [docs/RELEASING.md](docs/RELEASING.md#installing-with-obtainium)).
+
 ## Building
 
 Requirements: JDK 21 and the Android SDK (compile SDK 37.1).

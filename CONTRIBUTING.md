@@ -9,7 +9,8 @@
 3. Open a pull request against `main`. CI must pass: formatting, unit tests, lint, debug and
    release builds.
 4. Update `CHANGELOG.md` under `Unreleased` for any user-visible change.
-5. Record any structural decision as an ADR in `docs/adr/` (copy the format of an existing one).
+5. Releases follow [docs/RELEASING.md](docs/RELEASING.md).
+6. Record any structural decision as an ADR in `docs/adr/` (copy the format of an existing one).
 
 ## Code style
 
