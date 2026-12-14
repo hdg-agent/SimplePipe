@@ -38,6 +38,7 @@ Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 | Module | Role |
 | --- | --- |
 | `app` | Application shell: activity, navigation, dependency injection |
+| `core:backup` | NewPipe backup and subscriptions import and export |
 | `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
 | `core:designsystem` | Material 3 theme and shared UI components |
 | `build-logic` | Gradle convention plugins shared by all modules |
