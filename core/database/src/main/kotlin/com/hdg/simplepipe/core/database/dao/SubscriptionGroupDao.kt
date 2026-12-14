@@ -32,6 +32,9 @@ interface SubscriptionGroupDao {
     @Query("SELECT * FROM subscription_group_members")
     suspend fun getAllMembers(): List<SubscriptionGroupMemberEntity>
 
+    @Query("SELECT * FROM subscription_group_members")
+    fun observeAllMembers(): Flow<List<SubscriptionGroupMemberEntity>>
+
     @Query("SELECT subscription_id FROM subscription_group_members WHERE group_id = :groupId")
     fun observeMemberIds(groupId: Long): Flow<List<Long>>
 }

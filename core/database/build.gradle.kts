@@ -31,4 +31,5 @@ dependencies {
     testImplementation(libs.androidx.sqlite.framework)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotlinx.serialization.json)
 }

@@ -14,4 +14,5 @@ val databaseModule =
         factory { get<SimplePipeDatabase>().playlistDao() }
         factory { get<SimplePipeDatabase>().remotePlaylistDao() }
         factory { get<SimplePipeDatabase>().searchHistoryDao() }
+        factory { get<SimplePipeDatabase>().feedDao() }
     }

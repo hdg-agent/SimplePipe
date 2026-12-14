@@ -45,4 +45,17 @@ data class VideoEntity(
     /** Upload date as displayed by YouTube, kept when no exact date is available. */
     @ColumnInfo(name = "textual_upload_date")
     val textualUploadDate: String? = null,
-)
+    /** Vertical short video (YouTube Shorts). Added in schema 2. */
+    @ColumnInfo(name = "is_short", defaultValue = "0")
+    val isShort: Boolean = false,
+    /** Who can watch it: one of the `AVAILABILITY_` constants. Added in schema 2. */
+    @ColumnInfo(name = "availability", defaultValue = "'$AVAILABILITY_PUBLIC'")
+    val availability: String = AVAILABILITY_PUBLIC,
+) {
+    companion object {
+        const val AVAILABILITY_PUBLIC = "PUBLIC"
+        const val AVAILABILITY_MEMBERS_ONLY = "MEMBERS_ONLY"
+        const val AVAILABILITY_PAID = "PAID"
+        const val AVAILABILITY_UPCOMING = "UPCOMING"
+    }
+}

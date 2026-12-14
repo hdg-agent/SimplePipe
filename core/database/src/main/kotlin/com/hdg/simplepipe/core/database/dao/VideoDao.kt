@@ -19,6 +19,10 @@ abstract class VideoDao {
     @Query("SELECT * FROM videos")
     abstract suspend fun getAll(): List<VideoEntity>
 
+    /** Videos with one of [urls]; callers keep lists under SQLite's variable limit. */
+    @Query("SELECT * FROM videos WHERE url IN (:urls)")
+    abstract suspend fun getByUrls(urls: List<String>): List<VideoEntity>
+
     /** Deletes a video together with its state, history entries and playlist items. */
     @Query("DELETE FROM videos WHERE id = :id")
     abstract suspend fun delete(id: Long)
