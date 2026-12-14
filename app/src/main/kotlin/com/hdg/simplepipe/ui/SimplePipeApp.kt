@@ -104,8 +104,8 @@ fun SimplePipeApp(modifier: Modifier = Modifier) {
             onBack = { backStack.removeLastOrNull() },
             entryProvider =
                 entryProvider {
-                    val openChannel = { url: String -> backStack.add(ChannelRoute(url)) }
-                    val openPlaylist = { url: String -> backStack.add(PlaylistRoute(url)) }
+                    val openChannel: (String) -> Unit = { url -> backStack.add(ChannelRoute(url)) }
+                    val openPlaylist: (String) -> Unit = { url -> backStack.add(PlaylistRoute(url)) }
                     entry<FeedRoute> {
                         FeedScreen(
                             onOpenSubscriptions = { backStack.selectTopLevel(TopLevelDestination.Subscriptions) },
