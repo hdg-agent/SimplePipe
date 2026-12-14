@@ -71,6 +71,7 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.feature.channel)
     implementation(projects.feature.feed)
+    implementation(projects.feature.library)
     implementation(projects.feature.playlist)
     implementation(projects.feature.search)
     implementation(projects.feature.subscriptions)

@@ -9,8 +9,8 @@
     <string name="destination_search">Search</string>
     <string name="destination_channel">Channel</string>
     <string name="destination_playlist">Playlist</string>
+    <string name="destination_history">History</string>
     <string name="action_back">Back</string>
 
-    <string name="placeholder_library">Your playlists and watch history will appear here.</string>
     <string name="placeholder_settings">Settings are coming soon.</string>
 </resources>

@@ -42,6 +42,6 @@ fun PlaceholderScreen(
 @Composable
 private fun PlaceholderScreenPreview() {
     SimplePipeTheme(dynamicColor = false) {
-        PlaceholderScreen(R.string.placeholder_library)
+        PlaceholderScreen(R.string.placeholder_settings)
     }
 }

@@ -20,12 +20,17 @@ import androidx.navigation3.ui.NavDisplay
 import com.hdg.simplepipe.R
 import com.hdg.simplepipe.feature.channel.ChannelScreen
 import com.hdg.simplepipe.feature.feed.FeedScreen
+import com.hdg.simplepipe.feature.library.HistoryScreen
+import com.hdg.simplepipe.feature.library.LibraryScreen
+import com.hdg.simplepipe.feature.library.LocalPlaylistScreen
 import com.hdg.simplepipe.feature.playlist.PlaylistScreen
 import com.hdg.simplepipe.feature.search.SearchScreen
 import com.hdg.simplepipe.feature.subscriptions.SubscriptionsScreen
 import com.hdg.simplepipe.navigation.ChannelRoute
 import com.hdg.simplepipe.navigation.FeedRoute
+import com.hdg.simplepipe.navigation.HistoryRoute
 import com.hdg.simplepipe.navigation.LibraryRoute
+import com.hdg.simplepipe.navigation.LocalPlaylistRoute
 import com.hdg.simplepipe.navigation.PlaylistRoute
 import com.hdg.simplepipe.navigation.SearchRoute
 import com.hdg.simplepipe.navigation.SettingsRoute
@@ -105,7 +110,17 @@ fun SimplePipeApp(modifier: Modifier = Modifier) {
                         )
                     }
                     entry<SubscriptionsRoute> { SubscriptionsScreen() }
-                    entry<LibraryRoute> { PlaceholderScreen(R.string.placeholder_library) }
+                    entry<LibraryRoute> {
+                        LibraryScreen(
+                            onOpenHistory = { backStack.add(HistoryRoute) },
+                            onOpenLocalPlaylist = { id -> backStack.add(LocalPlaylistRoute(id)) },
+                            onOpenPlaylist = openPlaylist,
+                        )
+                    }
+                    entry<HistoryRoute> { HistoryScreen(onOpenChannel = openChannel) }
+                    entry<LocalPlaylistRoute> { route ->
+                        LocalPlaylistScreen(id = route.id, onOpenChannel = openChannel)
+                    }
                     entry<SettingsRoute> { PlaceholderScreen(R.string.placeholder_settings) }
                 },
         )
@@ -119,6 +134,7 @@ private fun titleFor(key: NavKey?): Int =
         SettingsRoute -> R.string.destination_settings
         SearchRoute -> R.string.destination_search
         is ChannelRoute -> R.string.destination_channel
-        is PlaylistRoute -> R.string.destination_playlist
+        is PlaylistRoute, is LocalPlaylistRoute -> R.string.destination_playlist
+        HistoryRoute -> R.string.destination_history
         else -> R.string.destination_feed
     }
