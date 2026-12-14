@@ -139,3 +139,15 @@ data class VideoDetails(
     /** Related videos only; related playlists and channels are left out. */
     val relatedVideos: List<VideoItem>,
 )
+
+/** A YouTube playlist and the first page of its videos. */
+data class PlaylistDetails(
+    val url: String,
+    val name: String,
+    val thumbnailUrl: String?,
+    val uploaderName: String?,
+    val uploaderUrl: String?,
+    /** Number of videos YouTube reports, or null when unknown. */
+    val videoCount: Long?,
+    val videos: ListPage<VideoItem>,
+)
