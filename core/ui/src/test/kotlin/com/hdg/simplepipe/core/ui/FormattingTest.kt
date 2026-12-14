@@ -1,4 +1,4 @@
-package com.hdg.simplepipe.feature.feed
+package com.hdg.simplepipe.core.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

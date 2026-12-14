@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_mark_watched">Mark as watched</string>
+    <string name="ui_mark_unwatched">Mark as unwatched</string>
+    <string name="ui_badge_live">LIVE</string>
+    <string name="ui_badge_short">SHORT</string>
+    <string name="ui_members_only">Members only</string>
+    <string name="ui_more">More options</string>
+    <string name="ui_open_channel">Go to channel</string>
+    <string name="ui_add_to_playlist">Add to playlist</string>
+    <string name="ui_already_in_playlist">Already in this playlist</string>
+    <string name="ui_new_playlist">New playlist</string>
+    <string name="ui_create">Create</string>
+    <string name="ui_retry">Retry</string>
+    <string name="ui_error_network">No connection to YouTube. Check your network and retry.</string>
+    <string name="ui_error_blocked">YouTube is blocking requests for now. Retry later.</string>
+    <string name="ui_error_unavailable">This content is not available: it may be private, deleted or terminated.</string>
+    <string name="ui_error_age_restricted">This content is age-restricted.</string>
+    <string name="ui_error_not_in_country">This content is not available in your country.</string>
+    <string name="ui_error_paid">This content is for members or paying viewers only.</string>
+    <string name="ui_error_unsupported_url">This link is not a YouTube link that SimplePipe can open.</string>
+    <string name="ui_error_parsing">YouTube answered in a way SimplePipe does not understand. An update may fix it.</string>
+    <plurals name="ui_views">
+        <item quantity="one">%s view</item>
+        <item quantity="other">%s views</item>
+    </plurals>
+    <plurals name="ui_videos">
+        <item quantity="one">%s video</item>
+        <item quantity="other">%s videos</item>
+    </plurals>
+    <plurals name="ui_subscribers">
+        <item quantity="one">%s subscriber</item>
+        <item quantity="other">%s subscribers</item>
+    </plurals>
+</resources>

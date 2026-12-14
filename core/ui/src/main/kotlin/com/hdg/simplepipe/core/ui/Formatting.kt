@@ -1,11 +1,11 @@
-package com.hdg.simplepipe.feature.feed
+package com.hdg.simplepipe.core.ui
 
 import android.icu.text.CompactDecimalFormat
 import android.text.format.DateUtils
 import java.util.Locale
 
 /** `m:ss` or `h:mm:ss`. */
-internal fun formatDuration(seconds: Long): String {
+fun formatDuration(seconds: Long): String {
     val hours = seconds / SECONDS_PER_HOUR
     val minutes = seconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE
     val rest = seconds % SECONDS_PER_MINUTE
@@ -17,13 +17,13 @@ internal fun formatDuration(seconds: Long): String {
 }
 
 /** Short count such as "1.2K" or "3,4 M", in the user's locale. */
-internal fun formatCount(
+fun formatCount(
     count: Long,
     locale: Locale = Locale.getDefault(),
 ): String = CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT).format(count)
 
 /** "3 hours ago", "2 days ago", in the user's language. */
-internal fun formatRelativeDate(
+fun formatRelativeDate(
     epochMillis: Long,
     now: Long = System.currentTimeMillis(),
 ): String =

@@ -5,19 +5,10 @@
     <string name="feed_filter_watched">Watched</string>
     <string name="feed_filter_shorts">Shorts</string>
     <string name="feed_filter_all_groups">All channels</string>
-    <string name="feed_mark_watched">Mark as watched</string>
-    <string name="feed_mark_unwatched">Mark as unwatched</string>
-    <string name="feed_badge_live">LIVE</string>
-    <string name="feed_badge_short">SHORT</string>
-    <string name="feed_members_only">Members only</string>
     <string name="feed_no_subscriptions">Subscribe to channels, or import your NewPipe subscriptions, to build your feed.</string>
     <string name="feed_open_subscriptions">Go to subscriptions</string>
     <string name="feed_empty">No videos yet. Pull down to refresh.</string>
     <string name="feed_empty_unwatched">You are all caught up.</string>
-    <plurals name="feed_views">
-        <item quantity="one">%s view</item>
-        <item quantity="other">%s views</item>
-    </plurals>
     <plurals name="feed_refresh_new_videos">
         <item quantity="one">%d new video</item>
         <item quantity="other">%d new videos</item>

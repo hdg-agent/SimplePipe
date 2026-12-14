@@ -1,6 +1,7 @@
-package com.hdg.simplepipe.feature.feed
+package com.hdg.simplepipe.core.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -32,62 +34,130 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.data.model.VideoEntry
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
+import com.hdg.simplepipe.core.extractor.model.Availability
+import com.hdg.simplepipe.core.extractor.model.VideoItem
+import com.hdg.simplepipe.core.extractor.model.VideoType
 
-/** A feed video: thumbnail with duration and progress, title, channel and metadata. */
+/** What a video row shows, whether the video comes from the database or from YouTube. */
+@Immutable
+data class VideoCardData(
+    val url: String,
+    val title: String,
+    val uploaderName: String?,
+    val thumbnailUrl: String?,
+    /** Null when unknown or live. */
+    val durationSeconds: Long?,
+    val viewCount: Long?,
+    /** Epoch milliseconds. */
+    val uploadDate: Long?,
+    val isLive: Boolean,
+    val isShort: Boolean,
+    val isMembersOnly: Boolean,
+    val watched: Boolean = false,
+    val positionMs: Long = 0,
+)
+
+fun VideoEntry.toCardData() =
+    VideoCardData(
+        url = url,
+        title = title,
+        uploaderName = uploaderName.ifBlank { null },
+        thumbnailUrl = thumbnailUrl,
+        durationSeconds = durationSeconds,
+        viewCount = viewCount,
+        uploadDate = uploadDate,
+        isLive = isLive,
+        isShort = isShort,
+        isMembersOnly = isMembersOnly,
+        watched = watched,
+        positionMs = positionMs,
+    )
+
+fun VideoItem.toCardData() =
+    VideoCardData(
+        url = url,
+        title = title,
+        uploaderName = uploaderName,
+        thumbnailUrl = thumbnailUrl,
+        durationSeconds = durationSeconds?.takeIf { it > 0 },
+        viewCount = viewCount,
+        uploadDate = uploadDate?.epochMillis,
+        isLive = type == VideoType.LIVE,
+        isShort = isShort,
+        isMembersOnly = availability == Availability.MEMBERS_ONLY,
+    )
+
+/**
+ * A video: thumbnail with duration and progress, title, channel and metadata. [trailing] holds
+ * the row's actions, such as the watched toggle or a menu.
+ */
 @Composable
-internal fun VideoRow(
-    entry: VideoEntry,
-    onWatchedChange: (Boolean) -> Unit,
+fun VideoCard(
+    video: VideoCardData,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable () -> Unit = {},
 ) {
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Thumbnail(
-            entry = entry,
+            video = video,
             modifier =
                 Modifier
                     .width(160.dp)
-                    .alpha(if (entry.watched) WATCHED_ALPHA else 1f),
+                    .alpha(if (video.watched) WATCHED_ALPHA else 1f),
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = entry.title,
+                text = video.title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            video.uploaderName?.let { uploader ->
+                Text(
+                    text = uploader,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Text(
-                text = entry.uploaderName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = metadata(entry),
+                text = metadata(video),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
         }
-        IconToggleButton(checked = entry.watched, onCheckedChange = onWatchedChange) {
-            Icon(
-                painter = painterResource(if (entry.watched) R.drawable.ic_check_circle else R.drawable.ic_circle),
-                contentDescription =
-                    stringResource(if (entry.watched) R.string.feed_mark_unwatched else R.string.feed_mark_watched),
-            )
-        }
+        trailing()
+    }
+}
+
+/** Toggles a video between watched and unwatched. */
+@Composable
+fun WatchedToggle(
+    watched: Boolean,
+    onWatchedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconToggleButton(checked = watched, onCheckedChange = onWatchedChange, modifier = modifier) {
+        Icon(
+            painter = painterResource(if (watched) R.drawable.ic_check_circle else R.drawable.ic_circle),
+            contentDescription = stringResource(if (watched) R.string.ui_mark_unwatched else R.string.ui_mark_watched),
+        )
     }
 }
 
 @Composable
 private fun Thumbnail(
-    entry: VideoEntry,
+    video: VideoCardData,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -98,17 +168,17 @@ private fun Thumbnail(
                 .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         AsyncImage(
-            model = entry.thumbnailUrl,
+            model = video.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),
         )
-        val durationSeconds = entry.durationSeconds
+        val durationSeconds = video.durationSeconds
         val badge =
             when {
-                entry.isLive -> stringResource(R.string.feed_badge_live)
+                video.isLive -> stringResource(R.string.ui_badge_live)
                 durationSeconds != null -> formatDuration(durationSeconds)
-                entry.isShort -> stringResource(R.string.feed_badge_short)
+                video.isShort -> stringResource(R.string.ui_badge_short)
                 else -> null
             }
         if (badge != null) {
@@ -128,9 +198,9 @@ private fun Thumbnail(
                 )
             }
         }
-        if (!entry.watched && durationSeconds != null && entry.positionMs > 0) {
+        if (!video.watched && durationSeconds != null && video.positionMs > 0) {
             LinearProgressIndicator(
-                progress = { (entry.positionMs / (durationSeconds * MILLIS_PER_SECOND.toFloat())).coerceIn(0f, 1f) },
+                progress = { (video.positionMs / (durationSeconds * MILLIS_PER_SECOND.toFloat())).coerceIn(0f, 1f) },
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
@@ -144,20 +214,20 @@ private fun Thumbnail(
 }
 
 @Composable
-private fun metadata(entry: VideoEntry): String {
+private fun metadata(video: VideoCardData): String {
     val parts =
         buildList {
-            entry.viewCount?.let {
+            video.viewCount?.let {
                 add(
                     pluralStringResource(
-                        R.plurals.feed_views,
+                        R.plurals.ui_views,
                         it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         formatCount(it),
                     ),
                 )
             }
-            entry.uploadDate?.let { add(formatRelativeDate(it)) }
-            if (entry.isMembersOnly) add(stringResource(R.string.feed_members_only))
+            video.uploadDate?.let { add(formatRelativeDate(it)) }
+            if (video.isMembersOnly) add(stringResource(R.string.ui_members_only))
         }
     return parts.joinToString(" · ")
 }
@@ -168,28 +238,26 @@ private const val MILLIS_PER_SECOND = 1000L
 
 @Preview(showBackground = true)
 @Composable
-private fun VideoRowPreview() {
+private fun VideoCardPreview() {
     SimplePipeTheme(dynamicColor = false) {
-        VideoRow(entry = previewEntry(), onWatchedChange = {})
+        VideoCard(video = previewVideo(), trailing = { WatchedToggle(watched = false, onWatchedChange = {}) })
     }
 }
 
-internal fun previewEntry(
+/** Sample data for previews. */
+fun previewVideo(
     id: Long = 1,
     watched: Boolean = false,
-) = VideoEntry(
-    videoId = id,
+) = VideoCardData(
     url = "https://www.youtube.com/watch?v=preview$id",
-    title = "A video title that is long enough to wrap on two lines in the feed",
-    durationSeconds = 754,
+    title = "A video title that is long enough to wrap on two lines in the list",
     uploaderName = "Channel name",
-    uploaderUrl = null,
     thumbnailUrl = null,
+    durationSeconds = 754,
     viewCount = 123_456,
     uploadDate = System.currentTimeMillis() - 3 * 60 * 60 * 1000,
-    isUploadDateApproximation = false,
-    isShort = false,
     isLive = false,
+    isShort = false,
     isMembersOnly = false,
     watched = watched,
     positionMs = 300_000,

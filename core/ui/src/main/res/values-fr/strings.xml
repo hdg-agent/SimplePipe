@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_mark_watched">Marquer comme vue</string>
+    <string name="ui_mark_unwatched">Marquer comme non vue</string>
+    <string name="ui_badge_live">DIRECT</string>
+    <string name="ui_badge_short">SHORT</string>
+    <string name="ui_members_only">Réservé aux membres</string>
+    <string name="ui_more">Plus d’options</string>
+    <string name="ui_open_channel">Aller à la chaîne</string>
+    <string name="ui_add_to_playlist">Ajouter à une playlist</string>
+    <string name="ui_already_in_playlist">Déjà dans cette playlist</string>
+    <string name="ui_new_playlist">Nouvelle playlist</string>
+    <string name="ui_create">Créer</string>
+    <string name="ui_retry">Réessayer</string>
+    <string name="ui_error_network">Pas de connexion à YouTube. Vérifiez votre réseau et réessayez.</string>
+    <string name="ui_error_blocked">YouTube bloque les requêtes pour le moment. Réessayez plus tard.</string>
+    <string name="ui_error_unavailable">Ce contenu n’est pas disponible : il est peut-être privé, supprimé ou fermé.</string>
+    <string name="ui_error_age_restricted">Ce contenu est soumis à une limite d’âge.</string>
+    <string name="ui_error_not_in_country">Ce contenu n’est pas disponible dans votre pays.</string>
+    <string name="ui_error_paid">Ce contenu est réservé aux membres ou payant.</string>
+    <string name="ui_error_unsupported_url">Ce lien n’est pas un lien YouTube que SimplePipe sait ouvrir.</string>
+    <string name="ui_error_parsing">YouTube a répondu d’une façon que SimplePipe ne comprend pas. Une mise à jour peut corriger le problème.</string>
+    <plurals name="ui_views">
+        <item quantity="one">%s vue</item>
+        <item quantity="many">%s vues</item>
+        <item quantity="other">%s vues</item>
+    </plurals>
+    <plurals name="ui_videos">
+        <item quantity="one">%s vidéo</item>
+        <item quantity="many">%s vidéos</item>
+        <item quantity="other">%s vidéos</item>
+    </plurals>
+    <plurals name="ui_subscribers">
+        <item quantity="one">%s abonné</item>
+        <item quantity="many">%s abonnés</item>
+        <item quantity="other">%s abonnés</item>
+    </plurals>
+</resources>
