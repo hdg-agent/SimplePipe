@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
   <!-- SimplePipe launcher icon. Adaptive icon canvas 108 x 108; keep content in the 66 circle. -->
-  <rect width="108" height="108" fill="#4453B6"/>
+  <rect width="108" height="108" fill="#FF0033"/>
   <!-- A play sign drawn as a pipe, open at its tip... -->
   <path d="M59,48.3 L38,35 L38,73 L59,59.7" fill="none" stroke="#FFFFFF" stroke-width="7"
       stroke-linecap="round" stroke-linejoin="round"/>
   <!-- ...and what flows out of it. -->
-  <circle cx="70.5" cy="54" r="4.5" fill="#FFB4AA"/>
+  <circle cx="70.5" cy="54" r="4.5" fill="#FFFFFF"/>
 </svg>
