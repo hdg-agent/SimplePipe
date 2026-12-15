@@ -84,6 +84,7 @@ class VideoDetailsViewModelTest {
             )
 
             viewModel.toggleReplies(withReplies)
+            advanceUntilIdle()
             assertTrue(
                 viewModel.uiState.value.replies
                     .isEmpty(),
