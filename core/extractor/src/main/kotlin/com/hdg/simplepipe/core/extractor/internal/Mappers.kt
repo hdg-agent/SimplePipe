@@ -2,7 +2,9 @@ package com.hdg.simplepipe.core.extractor.internal
 
 import com.hdg.simplepipe.core.extractor.model.Availability
 import com.hdg.simplepipe.core.extractor.model.ChannelItem
+import com.hdg.simplepipe.core.extractor.model.Comment
 import com.hdg.simplepipe.core.extractor.model.Description
+import com.hdg.simplepipe.core.extractor.model.PageCursor
 import com.hdg.simplepipe.core.extractor.model.PlaylistItem
 import com.hdg.simplepipe.core.extractor.model.SearchResult
 import com.hdg.simplepipe.core.extractor.model.UploadDate
@@ -13,6 +15,7 @@ import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.channel.ChannelInfoItem
+import org.schabi.newpipe.extractor.comments.CommentsInfoItem
 import org.schabi.newpipe.extractor.exceptions.ParsingException
 import org.schabi.newpipe.extractor.localization.DateWrapper
 import org.schabi.newpipe.extractor.playlist.PlaylistInfoItem
@@ -160,6 +163,25 @@ internal fun StreamInfo.toVideoDetails(): VideoDetails =
         playback = toPlayback(),
     )
 
+internal fun CommentsInfoItem.toComment(replies: PageCursor<Comment>?): Comment =
+    Comment(
+        id = commentId,
+        text = commentText.toDescription(),
+        authorName = uploaderName.orEmpty(),
+        authorUrl = uploaderUrl?.takeIf(String::isNotBlank),
+        authorAvatarUrl = uploaderAvatars.preferredUrl(COMMENT_AVATAR_MIN_HEIGHT),
+        isAuthorVerified = isUploaderVerified,
+        isByUploader = isChannelOwner,
+        likeCount = likeCount.toLong().orNullIfUnknown(),
+        uploadDate = uploadDate.toUploadDate(textualUploadDate),
+        isPinned = isPinned,
+        isHeartedByUploader = isHeartedByUploader,
+        isEdited = isEdited,
+        replyCount = replyCount.toLong().takeIf { it > 0 },
+        replies = replies,
+    )
+
 /** Thumbnails are shown at most about 360 px high in lists. */
 private const val THUMBNAIL_MIN_HEIGHT = 360
 private const val AVATAR_MIN_HEIGHT = 176
+private const val COMMENT_AVATAR_MIN_HEIGHT = 88

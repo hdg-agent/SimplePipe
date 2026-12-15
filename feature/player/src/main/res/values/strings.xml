@@ -29,4 +29,27 @@
     <string name="player_hide_controls">Hide controls</string>
     <string name="player_position">Playback position</string>
     <string name="player_position_state">%1$s of %2$s</string>
+    <string name="player_related">Related</string>
+    <string name="player_related_empty">YouTube suggests no related videos.</string>
+    <string name="player_comments">Comments</string>
+    <string name="player_comments_count">Comments · %s</string>
+    <string name="player_comments_disabled">Comments are turned off for this video.</string>
+    <string name="player_comments_empty">No comments yet.</string>
+    <string name="player_comment_pinned">Pinned</string>
+    <string name="player_comment_hearted">Hearted by the creator</string>
+    <string name="player_comment_edited">(edited)</string>
+    <string name="player_show_more">Show more</string>
+    <string name="player_show_less">Show less</string>
+    <string name="player_show_replies">Show replies</string>
+    <string name="player_hide_replies">Hide replies</string>
+    <string name="player_more_replies">More replies</string>
+    <string name="player_verified">Verified</string>
+    <plurals name="player_replies">
+        <item quantity="one">%s reply</item>
+        <item quantity="other">%s replies</item>
+    </plurals>
+    <plurals name="player_likes">
+        <item quantity="one">%s like</item>
+        <item quantity="other">%s likes</item>
+    </plurals>
 </resources>

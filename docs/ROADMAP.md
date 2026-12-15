@@ -10,3 +10,4 @@
 | 5. Player | Media3, background playback, picture-in-picture, queue | Parity with NewPipe on YouTube |
 | 6. Settings and polish | Settings, subtitles, accessibility, final logo. No downloads (decision D7) | |
 | 7. Release | Signing, reproducible builds, Baseline Profiles, Macrobenchmark, F-Droid | First public release |
+| 8. Completion | Video details panel (description, related videos, comments), theme in the logo's red, media disk cache, NewPipe preferences import, Compose UI tests | |
