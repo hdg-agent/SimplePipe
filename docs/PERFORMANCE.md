@@ -38,6 +38,20 @@ meaningful; absolute numbers need a physical device:
 Results are written as JSON in
 `baselineprofile/build/outputs/connected_android_test_additional_output/`.
 
+### Latest results
+
+Performance run 49517903369 (2026-12-15, `main` at 7b2f503, emulator `pixel6Api34`). Medians
+over 10 iterations:
+
+| Benchmark | Result |
+| --- | --- |
+| Cold startup, no compilation | 842 ms to initial display |
+| Cold startup, Baseline Profile mode | 864 ms to initial display |
+| Browsing the tabs | 132 frames, CPU time per frame P50 83.6 ms, P90 107.1 ms |
+
+On this emulator the two startup modes are within noise. The profile's gain has to be
+measured on a physical device with the command above.
+
 ## Cost
 
 Both workflows are manual (`workflow_dispatch`): an emulator run takes about 20 minutes,
