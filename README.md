@@ -16,7 +16,8 @@
 </p>
 
 > **Status: alpha.** Every planned feature is implemented (phases 0 to 8 of the
-> [roadmap](docs/ROADMAP.md)). The first signed release, `0.1.0-alpha.1`, is being prepared.
+> [roadmap](docs/ROADMAP.md)). First release: `0.1.0-alpha.1`. Expect rough edges and report
+> them in [issues](https://github.com/hdg-agent/SimplePipe/issues).
 
 ## Features
 
