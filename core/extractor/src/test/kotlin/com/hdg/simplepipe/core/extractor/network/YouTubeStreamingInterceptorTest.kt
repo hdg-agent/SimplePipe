@@ -27,6 +27,7 @@ class YouTubeStreamingInterceptorTest {
         assertEquals("0", first.url.queryParameter("rn"))
         assertEquals("1", second.url.queryParameter("rn"))
         assertEquals("bytes=0-631", first.header("Range"))
+        assertEquals("2", first.header("Content-Length"))
         assertTrue(first.header("User-Agent")!!.startsWith("com.google.visionos.youtube/"))
     }
 

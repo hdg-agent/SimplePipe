@@ -38,6 +38,9 @@ internal fun StreamInfo.toPlayback(): Playback {
     return Playback(
         source = source,
         subtitles = if (isLive) emptyList() else subtitles.orEmpty().mapNotNull { it.toSubtitleTrack() },
+        // The extractor records why it left streams out (for instance a URL it could not
+        // decode) instead of failing: keep the reasons for the error report.
+        problems = errors.orEmpty().take(MAX_PROBLEMS).map { "${it.javaClass.simpleName}: ${it.message}" },
     )
 }
 
@@ -152,3 +155,4 @@ private fun SubtitlesStream.toSubtitleTrack(): SubtitleTrack? {
 }
 
 private const val MILLIS_PER_SECOND = 1000L
+private const val MAX_PROBLEMS = 5

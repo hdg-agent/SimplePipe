@@ -55,7 +55,11 @@ class YouTubeStreamingInterceptor : Interceptor {
                 .newBuilder()
                 .url(newUrl)
                 .header(USER_AGENT, userAgent)
-        if (request.method == GET) builder.post(POST_BODY.toRequestBody())
+        if (request.method == GET) {
+            // Set by hand: in a network interceptor, OkHttp has already computed the headers
+            // of the original GET, which has no body.
+            builder.post(POST_BODY.toRequestBody()).header(CONTENT_LENGTH, POST_BODY.size.toString())
+        }
         return builder.build()
     }
 
@@ -64,6 +68,7 @@ class YouTubeStreamingInterceptor : Interceptor {
         const val VIDEOPLAYBACK_PATH = "/videoplayback"
         const val REQUEST_NUMBER = "rn"
         const val USER_AGENT = "User-Agent"
+        const val CONTENT_LENGTH = "Content-Length"
         const val GET = "GET"
 
         /** Body of YouTube clients' media requests (protobuf field 15 set to 0). */

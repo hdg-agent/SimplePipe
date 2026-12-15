@@ -84,6 +84,23 @@ jobs:
             exit 1
           fi
 
+      # NewPipe Extractor loads Rhino and other classes by name: without these rules, release
+      # builds alone cannot play anything (debug builds are not shrunk).
+      - name: Check that R8 keeps the extractor's runtime classes
+        run: |
+          config=app/build/outputs/mapping/release/configuration.txt
+          for rule in 'org.mozilla.javascript.**' 'org.schabi.newpipe.extractor.timeago.patterns.**'; do
+            if ! grep -qF -- "-keep class $rule" "$config"; then
+              echo "::error::The release R8 configuration has no -keep rule for $rule"
+              exit 1
+            fi
+          done
+          if grep -qF 'simplepipe-core-extractor.pro' "$config"; then
+            echo "R8 reads core:extractor's META-INF/proguard rules."
+          else
+            echo "::notice::R8 does not read core:extractor's META-INF/proguard rules; app/proguard-rules.pro covers them."
+          fi
+
       - name: Report APK size
         if: success()
         run: |

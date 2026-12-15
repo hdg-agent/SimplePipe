@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -193,8 +194,9 @@ private fun Thumbnail(
             }
         if (badge != null) {
             Surface(
-                color = MaterialTheme.colorScheme.scrim.copy(alpha = BADGE_ALPHA),
-                contentColor = MaterialTheme.colorScheme.surface,
+                // Always light on a dark badge: the thumbnail behind it has no theme.
+                color = Color.Black.copy(alpha = BADGE_ALPHA),
+                contentColor = Color.White,
                 shape = RoundedCornerShape(4.dp),
                 modifier =
                     Modifier

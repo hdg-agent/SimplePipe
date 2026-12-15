@@ -22,6 +22,8 @@
     <string name="player_nothing_playing">Aucune lecture en cours. Choisissez une vidéo dans votre fil, une playlist ou une recherche.</string>
     <string name="player_error_no_stream">YouTube ne propose aucun flux lisible par SimplePipe pour cette vidéo.</string>
     <string name="player_error_playback">La vidéo n’a pas pu être lue.</string>
+    <string name="player_minimize">Réduire le lecteur</string>
+    <string name="player_error_copy">Copier les détails</string>
     <string name="player_error_network">La connexion a été perdue pendant la lecture.</string>
     <string name="player_close">Arrêter et vider la file d’attente</string>
     <string name="player_open">Ouvrir le lecteur</string>

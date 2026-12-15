@@ -55,9 +55,13 @@ import com.hdg.simplepipe.core.ui.toCardData
 import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
 
-/** YouTube search, with suggestions while typing and results by kind. */
+/**
+ * YouTube search, with suggestions while typing and results by kind. The search field is the
+ * screen's top bar: it holds the back button.
+ */
 @Composable
 fun SearchScreen(
+    onBack: () -> Unit,
     onOpenChannel: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -71,6 +75,7 @@ fun SearchScreen(
         onForget = viewModel::forget,
         onFilterChange = viewModel::setFilter,
         onLoadMore = viewModel::loadMore,
+        onBack = onBack,
         onOpenChannel = onOpenChannel,
         onOpenPlaylist = onOpenPlaylist,
         modifier = modifier,
@@ -86,6 +91,7 @@ internal fun SearchContent(
     onForget: (String) -> Unit,
     onFilterChange: (SearchFilter) -> Unit,
     onLoadMore: () -> Unit,
+    onBack: () -> Unit,
     onOpenChannel: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -106,7 +112,11 @@ internal fun SearchContent(
                     expanded = expanded,
                     onExpandedChange = { expanded = it },
                     placeholder = { Text(stringResource(R.string.search_hint)) },
-                    leadingIcon = { Icon(painterResource(UiR.drawable.ic_search), contentDescription = null) },
+                    leadingIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(painterResource(UiR.drawable.ic_arrow_back), stringResource(R.string.search_back))
+                        }
+                    },
                     trailingIcon = {
                         if (state.query.isNotEmpty()) {
                             IconButton(onClick = { onQueryChange("") }) {
@@ -121,7 +131,8 @@ internal fun SearchContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    // The app's Scaffold already pads below the status bar.
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
             Suggestions(state.suggestions, onPick = submit, onFill = onQueryChange, onForget = onForget)
         }
@@ -310,6 +321,7 @@ private fun SearchContentPreview() {
             onForget = {},
             onFilterChange = {},
             onLoadMore = {},
+            onBack = {},
             onOpenChannel = {},
             onOpenPlaylist = {},
         )

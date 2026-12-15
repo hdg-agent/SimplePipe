@@ -1,6 +1,7 @@
 package com.hdg.simplepipe.feature.player
 
 import android.Manifest
+import android.content.ClipData
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.LocalActivity
@@ -8,10 +9,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +32,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -40,24 +46,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -83,6 +99,7 @@ import com.hdg.simplepipe.core.ui.formatDuration
 import com.hdg.simplepipe.core.ui.messageRes
 import com.hdg.simplepipe.core.ui.toCardData
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
 
@@ -90,11 +107,13 @@ import com.hdg.simplepipe.core.ui.R as UiR
  * The player: the video with its controls, then its details (description, counts, uploader)
  * and tabs for the queue, the related videos and the comments. In landscape and in
  * picture-in-picture the video fills the screen. Leaving the screen keeps playing the audio
- * only (no video is downloaded) until the user comes back.
+ * only (no video is downloaded) until the user comes back. Swiping the video down calls
+ * [onMinimize], which returns to the previous screen with the mini player.
  */
 @Composable
 fun PlayerScreen(
     onOpenChannel: (String) -> Unit,
+    onMinimize: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel = koinViewModel(),
     detailsViewModel: VideoDetailsViewModel = koinViewModel(),
@@ -138,6 +157,7 @@ fun PlayerScreen(
             details = details,
             actions = actions,
             onShowVideo = detailsViewModel::show,
+            onMinimize = onMinimize,
             modifier = modifier,
         )
     }
@@ -162,6 +182,7 @@ private fun PlayerContent(
     details: VideoDetailsUiState,
     actions: DetailsActions,
     onShowVideo: (String) -> Unit,
+    onMinimize: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberPlayerState(player)
@@ -194,27 +215,80 @@ private fun PlayerContent(
         }
 
         isLandscape -> {
-            VideoArea(
-                state = state,
-                modifier = modifier.fillMaxSize().background(Color.Black),
-                onOpenSettings = { settingsOpen = true },
-            )
+            SwipeDownToMinimize(onMinimize = onMinimize, modifier = modifier.fillMaxSize()) { drag ->
+                VideoArea(
+                    state = state,
+                    modifier = drag.fillMaxSize().background(Color.Black),
+                    onOpenSettings = { settingsOpen = true },
+                )
+            }
         }
 
         else -> {
-            Column(modifier.fillMaxSize()) {
-                VideoArea(
-                    state = state,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
-                    onOpenSettings = { settingsOpen = true },
-                )
-                DetailsList(state = state, details = details, actions = actions, modifier = Modifier.weight(1f))
+            SwipeDownToMinimize(onMinimize = onMinimize, modifier = modifier.fillMaxSize()) { drag ->
+                Column(Modifier.fillMaxSize()) {
+                    VideoArea(
+                        state = state,
+                        modifier = drag.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
+                        onOpenSettings = { settingsOpen = true },
+                    )
+                    DetailsList(state = state, details = details, actions = actions, modifier = Modifier.weight(1f))
+                }
             }
         }
     }
 
     if (settingsOpen) {
         PlaybackSettingsSheet(state = state, onDismiss = { settingsOpen = false })
+    }
+}
+
+/**
+ * Follows a downward drag on the video: the screen slides down with the finger and fades, and
+ * past [MINIMIZE_DISTANCE] (or after a fling) [onMinimize] runs; otherwise it slides back.
+ * [content] receives the modifier that makes its video draggable, so that the details list
+ * keeps its own scrolling. Accessibility services get a "minimize" action instead.
+ */
+@Composable
+private fun SwipeDownToMinimize(
+    onMinimize: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (drag: Modifier) -> Unit,
+) {
+    val distance = with(LocalDensity.current) { MINIMIZE_DISTANCE.toPx() }
+    var offset by remember { mutableFloatStateOf(0f) }
+    val currentOnMinimize by rememberUpdatedState(onMinimize)
+    val minimizeLabel = stringResource(R.string.player_minimize)
+    val dragState = rememberDraggableState { delta -> offset = (offset + delta).coerceAtLeast(0f) }
+    val drag =
+        Modifier.draggable(
+            state = dragState,
+            orientation = Orientation.Vertical,
+            onDragStopped = { velocity ->
+                if (offset >= distance || velocity >= MINIMIZE_FLING_VELOCITY) {
+                    currentOnMinimize()
+                } else {
+                    animate(initialValue = offset, targetValue = 0f) { value, _ -> offset = value }
+                }
+            },
+        )
+    Box(
+        modifier =
+            modifier
+                .graphicsLayer {
+                    translationY = offset
+                    alpha = 1f - (offset / distance * MINIMIZE_FADE).coerceIn(0f, MINIMIZE_FADE)
+                }.semantics {
+                    customActions =
+                        listOf(
+                            CustomAccessibilityAction(minimizeLabel) {
+                                currentOnMinimize()
+                                true
+                            },
+                        )
+                },
+    ) {
+        content(drag)
     }
 }
 
@@ -456,20 +530,68 @@ private fun SeekBar(
     }
 }
 
+/**
+ * A playback failure: what happened in plain words, then the technical reason (selectable and
+ * copyable, for bug reports) and a retry button.
+ */
 @Composable
 private fun ErrorOverlay(
     error: PlaybackException,
     onRetry: () -> Unit,
 ) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val details = error.details()
     Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = ERROR_SCRIM_ALPHA)).padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = ERROR_SCRIM_ALPHA))
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(error.messageRes()), color = Color.White, style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = onRetry) { Text(stringResource(UiR.string.ui_retry)) }
+        Text(
+            stringResource(error.messageRes()),
+            color = Color.White,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+        SelectionContainer {
+            Text(
+                details,
+                color = Color.White.copy(alpha = ERROR_DETAILS_ALPHA),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                maxLines = ERROR_DETAILS_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        Row {
+            TextButton(onClick = onRetry) { Text(stringResource(UiR.string.ui_retry)) }
+            TextButton(
+                onClick = {
+                    scope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(ERROR_CLIP_LABEL, details)))
+                    }
+                },
+            ) { Text(stringResource(R.string.player_error_copy)) }
+        }
     }
 }
+
+/**
+ * The technical reason of a failure: the error code and the cause's message. The player runs in
+ * the playback service, and the session only passes on the outermost cause's message, which
+ * names the whole chain (`ResolutionException`).
+ */
+private fun PlaybackException.details(): String =
+    buildString {
+        append(errorCodeName).append(" (").append(errorCode).append(')')
+        val reason = cause?.message?.takeIf(String::isNotBlank) ?: message?.takeIf(String::isNotBlank)
+        if (reason != null) append('\n').append(reason)
+    }
 
 @Composable
 private fun DetailsList(
@@ -547,11 +669,17 @@ private fun LazyListScope.queue(state: PlayerState) {
     }
 }
 
-/** A message for a playback failure, as specific as the cause allows. */
+/**
+ * A message for a playback failure, as specific as the cause allows. Causes that crossed the
+ * media session are rebuilt without their own causes, so their message, which names the whole
+ * chain, is searched too.
+ */
 private fun PlaybackException.messageRes(): Int {
     val causes = generateSequence<Throwable>(cause) { it.cause }.toList()
     causes.firstNotNullOfOrNull { it as? ExtractionException }?.let { return it.messageRes() }
     if (causes.any { it is NoPlayableStreamException }) return R.string.player_error_no_stream
+    val text = causes.joinToString(" ") { it.message.orEmpty() }
+    NAMED_CAUSES.entries.firstOrNull { (name, _) -> text.contains("$name:") }?.let { return it.value }
     return when (errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
@@ -566,5 +694,28 @@ private const val CONTROLS_TIMEOUT_MS = 3_000L
 private val SUBTITLES_BOTTOM_PADDING = 24.dp
 private const val SCRIM_ALPHA = 0.4f
 private const val ERROR_SCRIM_ALPHA = 0.7f
+private val MINIMIZE_DISTANCE = 120.dp
+
+/** Pixels per second; a quick flick minimizes even if the finger moved little. */
+private const val MINIMIZE_FLING_VELOCITY = 2_000f
+
+/** Opacity lost once the drag reaches [MINIMIZE_DISTANCE]. */
+private const val MINIMIZE_FADE = 0.5f
+private const val ERROR_DETAILS_ALPHA = 0.8f
+private const val ERROR_DETAILS_MAX_LINES = 4
+private const val ERROR_CLIP_LABEL = "SimplePipe playback error"
+
+/** Causes recognized by the names `describeChain` writes, most specific first. */
+private val NAMED_CAUSES =
+    linkedMapOf(
+        "NoPlayableStreamException" to R.string.player_error_no_stream,
+        "BlockedByYouTube" to UiR.string.ui_error_blocked,
+        "AgeRestricted" to UiR.string.ui_error_age_restricted,
+        "NotInCountry" to UiR.string.ui_error_not_in_country,
+        "PaidOrMembersOnly" to UiR.string.ui_error_paid,
+        "Unavailable" to UiR.string.ui_error_unavailable,
+        "Parsing" to UiR.string.ui_error_parsing,
+        "Network" to UiR.string.ui_error_network,
+    )
 private const val MILLIS_PER_SECOND = 1000L
 private val PLAY_BUTTON_SIZE = 56.dp
