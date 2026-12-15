@@ -12,12 +12,13 @@ import androidx.compose.ui.platform.LocalContext
  * SimplePipe Material 3 theme.
  *
  * @param darkTheme whether to use the dark color scheme.
- * @param dynamicColor whether to use the wallpaper-based palette on Android 12+.
+ * @param dynamicColor whether to use the wallpaper-based palette on Android 12+ instead of
+ *   SimplePipe's red.
  */
 @Composable
 fun SimplePipeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme =
