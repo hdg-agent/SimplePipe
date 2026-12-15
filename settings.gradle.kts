@@ -37,6 +37,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "SimplePipe"
 
 include(":app")
+include(":baselineprofile")
 include(":core:backup")
 include(":core:data")
 include(":core:database")

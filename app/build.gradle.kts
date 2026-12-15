@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.simplepipe.android.application)
     alias(libs.plugins.simplepipe.android.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -60,8 +61,31 @@ android {
     }
 }
 
+// The Baseline Profile plugin derives benchmarkRelease and nonMinifiedRelease from release,
+// with its signing config. Without a release key (CI, local builds) they would be unsigned,
+// so they could not be installed to generate profiles or run benchmarks: use the debug key.
+androidComponents {
+    finalizeDsl { extension ->
+        if (extension.signingConfigs.findByName("release") == null) {
+            val debug = extension.signingConfigs.getByName("debug")
+            listOf("benchmarkRelease", "nonMinifiedRelease").forEach { name ->
+                extension.buildTypes.findByName(name)?.signingConfig = debug
+            }
+        }
+    }
+}
+
+baselineProfile {
+    // Profiles are generated on demand (.github/workflows/performance.yml) and committed
+    // under src/release/generated/baselineProfiles, never during a normal build.
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+    dexLayoutOptimization = true
+}
+
 dependencies {
     coreLibraryDesugaring(libs.android.desugar)
+    baselineProfile(projects.baselineprofile)
 
     implementation(projects.core.backup)
     implementation(projects.core.data)
@@ -81,6 +105,7 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
