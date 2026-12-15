@@ -1,0 +1,1 @@
+First preview: subscriptions and a deep feed, NewPipe import and export, library, search, channel and playlist screens, a player with background playback, picture-in-picture and subtitles, and settings.

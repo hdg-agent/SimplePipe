@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Release engineering (ADR 0011):
+  - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
+    the manual Performance workflow on a Gradle managed emulator;
+  - a manual Reproducibility workflow that builds the release twice and compares the
+    bytes;
+  - F-Droid/IzzyOnDroid store metadata in English and French (`fastlane/`).
 - New logo (decision D9): a play sign drawn as an open pipe, with adaptive and themed
   (monochrome) launcher icons. Sources in `docs/brand/`.
 - Subtitles in the player: YouTube's written subtitles and automatic captions, chosen in

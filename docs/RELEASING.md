@@ -37,8 +37,14 @@ key. Keep the keystore and its passwords in a password manager and an offline ba
 
 ## Publishing a release
 
-1. In a pull request: set `simplepipe.versionName`, rename the `Unreleased` section of
-   `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `Unreleased` section.
+1. In a pull request:
+   - set `simplepipe.versionName`;
+   - rename the `Unreleased` section of `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` and add
+     a new empty `Unreleased` section;
+   - add `fastlane/metadata/android/{en-US,fr-FR}/changelogs/<versionCode>.txt`
+     (DISTRIBUTION.md);
+   - run the **Performance** workflow on the branch and commit the Baseline Profile it
+     produces (PERFORMANCE.md), then run **Reproducibility**, which must pass.
 2. Merge it once CI is green.
 3. Tag the merge commit on `main` and push the tag:
 

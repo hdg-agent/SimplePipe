@@ -1,0 +1,57 @@
+name: Reproducibility
+
+# Builds the unsigned release APK twice from scratch, in two directories, and checks that both are identical,
+# which is what F-Droid and IzzyOnDroid verify. Manual only, run before a release.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Build twice and compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # No Gradle cache: each build must start from the sources alone.
+      - name: First build
+        run: |
+          ./gradlew --no-build-cache --no-configuration-cache :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/first.apk"
+
+      # A fresh clone in another directory: absolute paths must not leak into the APK.
+      - name: Second build, from a fresh clone elsewhere
+        run: |
+          git clone --quiet "$GITHUB_WORKSPACE" "$RUNNER_TEMP/clone"
+          cd "$RUNNER_TEMP/clone"
+          ./gradlew --no-build-cache --no-configuration-cache :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/second.apk"
+
+      - name: Compare
+        run: |
+          cd "$RUNNER_TEMP"
+          sha256sum first.apk second.apk
+          if ! cmp -s first.apk second.apk; then
+            echo "::error::The two release builds differ"
+            exit 1
+          fi
+          echo "The release build is reproducible."
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reproducibility-${{ github.run_number }}
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/first.apk
+            ${{ runner.temp }}/second.apk
