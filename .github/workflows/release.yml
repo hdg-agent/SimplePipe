@@ -1,14 +1,17 @@
 name: Release
 
-# Publishes a GitHub release with a signed production APK when a version tag is pushed.
+# Publishes a GitHub release with a signed production APK when a version tag is pushed, or
+# when started by hand on main (Actions > Release > Run workflow): the run then tags the
+# commit with the version of gradle.properties itself.
 # Process and required secrets: docs/RELEASING.md.
 
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"]
+  workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 permissions:
@@ -23,17 +26,31 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Check that the tag matches the app version
+      - name: Resolve the tag
         run: |
           version="$(sed -n 's/^simplepipe\.versionName=//p' gradle.properties)"
-          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match simplepipe.versionName=${version}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Run the Release workflow on main"
+              exit 1
+            fi
+            tag="v${version}"
+            if git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null; then
+              echo "::error::Tag ${tag} already exists"
+              exit 1
+            fi
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
+          if [ "v${version}" != "$tag" ]; then
+            echo "::error::Tag ${tag} does not match simplepipe.versionName=${version}"
             exit 1
           fi
+          echo "TAG=${tag}" >> "$GITHUB_ENV"
 
       - name: Check that the changelog has an entry for this version
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${TAG#v}"
           awk -v v="$version" '
             $0 ~ "^## \\[" v "\\]" { found = 1; next }
             found && /^## \[/ { exit }
@@ -77,7 +94,7 @@ jobs:
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
           "$apksigner" verify --min-sdk-version 26 --print-certs "$apk"
           mkdir dist
-          cp "$apk" "dist/SimplePipe-${GITHUB_REF_NAME}.apk"
+          cp "$apk" "dist/SimplePipe-${TAG}.apk"
           (cd dist && sha256sum -- *.apk > SHA256SUMS.txt)
           {
             echo
@@ -94,14 +111,26 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
 
+      - name: Tag the commit (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" > /dev/null; then
+            echo "::error::Tag ${TAG} already exists"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "SimplePipe ${TAG}"
+          git push origin "refs/tags/${TAG}"
+
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           prerelease=""
-          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* \
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" dist/* \
             --verify-tag \
-            --title "SimplePipe ${GITHUB_REF_NAME}" \
+            --title "SimplePipe ${TAG}" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             $prerelease
