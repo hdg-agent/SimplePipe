@@ -89,17 +89,24 @@ fun PlayerScreen(
     viewModel: PlayerViewModel = koinViewModel(),
 ) {
     val player by viewModel.player.collectAsStateWithLifecycle()
+    val autoPictureInPicture by viewModel.autoPictureInPicture.collectAsStateWithLifecycle()
     val connected = player
     if (connected == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else {
-        PlayerContent(player = connected, onOpenChannel = onOpenChannel, modifier = modifier)
+        PlayerContent(
+            player = connected,
+            autoPictureInPicture = autoPictureInPicture,
+            onOpenChannel = onOpenChannel,
+            modifier = modifier,
+        )
     }
 }
 
 @Composable
 private fun PlayerContent(
     player: Player,
+    autoPictureInPicture: Boolean,
     onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -112,7 +119,10 @@ private fun PlayerContent(
     VideoWhileVisibleEffect(player, isInPictureInPicture)
     ImmersiveEffect(enabled = isLandscape && state.queue.isNotEmpty())
     NotificationPermissionEffect()
-    PictureInPictureEffect(enabled = state.isPlaying && state.aspectRatio != null, aspectRatio = state.aspectRatio)
+    PictureInPictureEffect(
+        enabled = autoPictureInPicture && state.isPlaying && state.aspectRatio != null,
+        aspectRatio = state.aspectRatio,
+    )
 
     when {
         isInPictureInPicture -> {

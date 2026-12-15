@@ -3,6 +3,9 @@ package com.hdg.simplepipe.core.player
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.OptIn
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -18,12 +21,14 @@ import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.hdg.simplepipe.core.data.PlaybackRepository
+import com.hdg.simplepipe.core.data.settings.SettingsRepository
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.network.YouTubeStreamingInterceptor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.koin.android.ext.android.inject
 
@@ -39,10 +44,22 @@ class PlaybackService : MediaSessionService() {
     private val youtube: YouTubeRepository by inject()
     private val playbackRepository: PlaybackRepository by inject()
     private val httpClient: OkHttpClient by inject()
+    private val settings: SettingsRepository by inject()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
     private var tracker: PlaybackTracker? = null
+
+    /**
+     * Pauses when the app goes to the background (no activity visible, picture-in-picture
+     * included) if the user turned background playback off.
+     */
+    private val backgroundObserver =
+        object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                scope.launch { if (!settings.current().backgroundPlayback) session?.player?.pause() }
+            }
+        }
 
     override fun onCreate() {
         super.onCreate()
@@ -50,6 +67,10 @@ class PlaybackService : MediaSessionService() {
         val tracker = PlaybackTracker(player, playbackRepository, scope)
         player.addListener(tracker)
         player.addListener(ExpiredStreamRetry(player))
+        val capper = VideoHeightCapper(player)
+        player.addListener(capper)
+        scope.launch { videoHeightCap(this@PlaybackService, settings).collect(capper::update) }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(backgroundObserver)
         this.tracker = tracker
         session =
             MediaSession
@@ -71,6 +92,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(backgroundObserver)
         tracker?.saveNow()
         session?.run {
             player.release()
