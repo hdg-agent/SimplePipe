@@ -1,6 +1,7 @@
 package com.hdg.simplepipe.core.extractor
 
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
+import com.hdg.simplepipe.core.extractor.model.Comments
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
 import com.hdg.simplepipe.core.extractor.model.PageCursor
@@ -33,6 +34,9 @@ interface YouTubeRepository {
     suspend fun channelFeed(url: String): List<VideoItem>
 
     suspend fun video(url: String): VideoDetails
+
+    /** First page of a video's comments. Live streams have a live chat instead: no comments. */
+    suspend fun comments(videoUrl: String): Comments
 
     /** Playlist header and the first page of its videos. */
     suspend fun playlist(url: String): PlaylistDetails

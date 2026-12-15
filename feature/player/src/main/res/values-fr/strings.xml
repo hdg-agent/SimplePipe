@@ -29,4 +29,29 @@
     <string name="player_hide_controls">Masquer les commandes</string>
     <string name="player_position">Position de lecture</string>
     <string name="player_position_state">%1$s sur %2$s</string>
+    <string name="player_related">Vidéos liées</string>
+    <string name="player_related_empty">YouTube ne propose aucune vidéo liée.</string>
+    <string name="player_comments">Commentaires</string>
+    <string name="player_comments_count">Commentaires · %s</string>
+    <string name="player_comments_disabled">Les commentaires sont désactivés pour cette vidéo.</string>
+    <string name="player_comments_empty">Aucun commentaire pour l’instant.</string>
+    <string name="player_comment_pinned">Épinglé</string>
+    <string name="player_comment_hearted">Le créateur a mis un cœur</string>
+    <string name="player_comment_edited">(modifié)</string>
+    <string name="player_show_more">Afficher plus</string>
+    <string name="player_show_less">Afficher moins</string>
+    <string name="player_show_replies">Afficher les réponses</string>
+    <string name="player_hide_replies">Masquer les réponses</string>
+    <string name="player_more_replies">Plus de réponses</string>
+    <string name="player_verified">Vérifié</string>
+    <plurals name="player_replies">
+        <item quantity="one">%s réponse</item>
+        <item quantity="many">%s réponses</item>
+        <item quantity="other">%s réponses</item>
+    </plurals>
+    <plurals name="player_likes">
+        <item quantity="one">%s j’aime</item>
+        <item quantity="many">%s j’aime</item>
+        <item quantity="other">%s j’aime</item>
+    </plurals>
 </resources>
