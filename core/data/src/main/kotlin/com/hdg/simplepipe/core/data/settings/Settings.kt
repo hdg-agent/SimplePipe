@@ -6,8 +6,8 @@ import kotlin.time.Duration.Companion.hours
 /** The user's settings, with SimplePipe's defaults. */
 data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
-    /** Wallpaper-based colors on Android 12+. */
-    val dynamicColor: Boolean = true,
+    /** Wallpaper-based colors on Android 12+; off by default for the brand's red. */
+    val dynamicColor: Boolean = false,
     /** How far back the feed goes, in days. */
     val feedHorizonDays: Int = 180,
     val feedRefreshInterval: RefreshInterval = RefreshInterval.SIX_HOURS,
