@@ -1,12 +1,14 @@
 package com.hdg.simplepipe.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -18,14 +20,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hdg.simplepipe.R
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 import com.hdg.simplepipe.core.player.PlayerConnection
+import com.hdg.simplepipe.core.ui.LocalTopBarActions
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
+import com.hdg.simplepipe.core.ui.TopBarActionsHolder
 import com.hdg.simplepipe.core.ui.VideoPlayback
 import com.hdg.simplepipe.feature.channel.ChannelScreen
 import com.hdg.simplepipe.feature.feed.FeedScreen
@@ -86,8 +92,9 @@ fun SimplePipeApp(
     }
     val scope = rememberCoroutineScope()
     val playback = remember(playerConnection, scope) { AppVideoPlayback(playerConnection, scope, openPlayer) }
+    val topBarActions = remember { TopBarActionsHolder() }
 
-    CompositionLocalProvider(LocalVideoPlayback provides playback) {
+    CompositionLocalProvider(LocalVideoPlayback provides playback, LocalTopBarActions provides topBarActions) {
         Scaffold(
             modifier = modifier,
             topBar = {
@@ -105,6 +112,7 @@ fun SimplePipeApp(
                             }
                         },
                         actions = {
+                            topBarActions.actions?.invoke(this)
                             if (isTopLevel) {
                                 IconButton(onClick = { backStack.add(SearchRoute) }) {
                                     Icon(
@@ -127,16 +135,10 @@ fun SimplePipeApp(
                 Column {
                     if (!isPlayer && !isInPictureInPicture) MiniPlayer(onOpen = openPlayer)
                     if (isTopLevel) {
-                        NavigationBar {
-                            TopLevelDestination.entries.forEach { destination ->
-                                NavigationBarItem(
-                                    selected = destination == currentTopLevel,
-                                    onClick = { backStack.selectTopLevel(destination) },
-                                    icon = { Icon(painterResource(destination.icon), contentDescription = null) },
-                                    label = { Text(stringResource(destination.label)) },
-                                )
-                            }
-                        }
+                        CompactNavigationBar(
+                            selected = currentTopLevel,
+                            onSelect = { backStack.selectTopLevel(it) },
+                        )
                     }
                 }
             },
@@ -145,45 +147,74 @@ fun SimplePipeApp(
                 backStack = backStack,
                 modifier = Modifier.padding(innerPadding),
                 onBack = { backStack.removeLastOrNull() },
+                entryDecorators =
+                    listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        // Each screen gets its own ViewModels, cleared when it leaves the back stack.
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
                 entryProvider =
                     entryProvider {
                         val openChannel: (String) -> Unit = { url -> backStack.add(ChannelRoute(url)) }
                         val openPlaylist: (String) -> Unit = { url -> backStack.add(PlaylistRoute(url)) }
                         entry<FeedRoute> {
-                            FeedScreen(
-                                onOpenSubscriptions = { backStack.selectTopLevel(TopLevelDestination.Subscriptions) },
-                                onOpenChannel = openChannel,
-                            )
+                            Opaque {
+                                FeedScreen(
+                                    onOpenSubscriptions = {
+                                        backStack.selectTopLevel(
+                                            TopLevelDestination.Subscriptions,
+                                        )
+                                    },
+                                    onOpenChannel = openChannel,
+                                )
+                            }
                         }
-                        entry<SubscriptionsRoute> { SubscriptionsScreen(onOpenChannel = openChannel) }
+                        entry<SubscriptionsRoute> { Opaque { SubscriptionsScreen(onOpenChannel = openChannel) } }
                         entry<SearchRoute> {
-                            SearchScreen(
-                                onBack = { backStack.removeLastOrNull() },
-                                onOpenChannel = openChannel,
-                                onOpenPlaylist = openPlaylist,
-                            )
+                            Opaque {
+                                SearchScreen(
+                                    onBack = { backStack.removeLastOrNull() },
+                                    onOpenChannel = openChannel,
+                                    onOpenPlaylist = openPlaylist,
+                                )
+                            }
                         }
-                        entry<ChannelRoute> { route -> ChannelScreen(url = route.url) }
-                        entry<PlaylistRoute> { route -> PlaylistScreen(url = route.url, onOpenChannel = openChannel) }
+                        entry<ChannelRoute> { route -> Opaque { ChannelScreen(url = route.url) } }
+                        entry<PlaylistRoute> { route ->
+                            Opaque { PlaylistScreen(url = route.url, onOpenChannel = openChannel) }
+                        }
                         entry<LibraryRoute> {
-                            LibraryScreen(
-                                onOpenHistory = { backStack.add(HistoryRoute) },
-                                onOpenLocalPlaylist = { id -> backStack.add(LocalPlaylistRoute(id)) },
-                                onOpenPlaylist = openPlaylist,
-                            )
+                            Opaque {
+                                LibraryScreen(
+                                    onOpenHistory = { backStack.add(HistoryRoute) },
+                                    onOpenLocalPlaylist = { id -> backStack.add(LocalPlaylistRoute(id)) },
+                                    onOpenPlaylist = openPlaylist,
+                                )
+                            }
                         }
-                        entry<HistoryRoute> { HistoryScreen(onOpenChannel = openChannel) }
+                        entry<HistoryRoute> { Opaque { HistoryScreen(onOpenChannel = openChannel) } }
                         entry<LocalPlaylistRoute> { route ->
-                            LocalPlaylistScreen(id = route.id, onOpenChannel = openChannel)
+                            Opaque { LocalPlaylistScreen(id = route.id, onOpenChannel = openChannel) }
                         }
                         entry<PlayerRoute> {
-                            PlayerScreen(onOpenChannel = openChannel, onMinimize = { backStack.removeLastOrNull() })
+                            Opaque {
+                                PlayerScreen(onOpenChannel = openChannel, onMinimize = { backStack.removeLastOrNull() })
+                            }
                         }
-                        entry<SettingsRoute> { SettingsScreen() }
+                        entry<SettingsRoute> { Opaque { SettingsScreen() } }
                     },
             )
         }
     }
+}
+
+/**
+ * Paints the screen's background behind [content]: during the predictive back gesture the
+ * previous screen is drawn underneath, and must not show through rows without a background.
+ */
+@Composable
+private fun Opaque(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
 }
 
 private fun titleFor(key: NavKey?): Int =

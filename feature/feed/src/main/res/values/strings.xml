@@ -3,8 +3,8 @@
     <string name="feed_filter_unwatched">Unwatched</string>
     <string name="feed_filter_all">All</string>
     <string name="feed_filter_watched">Watched</string>
-    <string name="feed_filter_shorts">Shorts</string>
     <string name="feed_filter_all_groups">All channels</string>
+    <string name="feed_filter_menu">Show videos: %1$s</string>
     <string name="feed_no_subscriptions">Subscribe to channels, or import your NewPipe subscriptions, to build your feed.</string>
     <string name="feed_open_subscriptions">Go to subscriptions</string>
     <string name="feed_empty">No videos yet. Pull down to refresh.</string>

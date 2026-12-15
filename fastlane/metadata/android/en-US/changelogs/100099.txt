@@ -1,0 +1,7 @@
+First stable release.
+- Fullscreen button in the player.
+- Watched filter as an eye icon in the top bar.
+- "Show Shorts" setting.
+- Compact bottom bar without labels.
+- Fixes see-through areas during the back gesture from settings.
+- Lower memory use: screens free their data when closed; bounded thumbnail caches.

@@ -196,6 +196,7 @@ private fun PlayerContent(
     val windowSize = LocalWindowInfo.current.containerSize
     val isLandscape = windowSize.width > windowSize.height
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    val onToggleFullscreen = rememberFullscreenToggle(isFullscreen = isLandscape)
 
     VideoWhileVisibleEffect(player, isInPictureInPicture)
     ImmersiveEffect(enabled = isLandscape && state.queue.isNotEmpty())
@@ -222,6 +223,7 @@ private fun PlayerContent(
                     state = state,
                     modifier = drag.fillMaxSize().background(Color.Black),
                     onOpenSettings = { settingsOpen = true },
+                    fullscreen = FullscreenButton(isFullscreen = true, onToggle = onToggleFullscreen),
                 )
             }
         }
@@ -233,6 +235,7 @@ private fun PlayerContent(
                         state = state,
                         modifier = drag.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
                         onOpenSettings = { settingsOpen = true },
+                        fullscreen = FullscreenButton(isFullscreen = false, onToggle = onToggleFullscreen),
                     )
                     DetailsList(state = state, details = details, actions = actions, modifier = Modifier.weight(1f))
                 }
@@ -352,6 +355,7 @@ private fun VideoArea(
     modifier: Modifier = Modifier,
     showControls: Boolean = true,
     onOpenSettings: () -> Unit = {},
+    fullscreen: FullscreenButton? = null,
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     // Controls hide after a few seconds of playback.
@@ -401,7 +405,7 @@ private fun VideoArea(
 
             showControls -> {
                 AnimatedVisibility(visible = controlsVisible || !state.isPlaying, enter = fadeIn(), exit = fadeOut()) {
-                    Controls(state = state, onOpenSettings = onOpenSettings)
+                    Controls(state = state, onOpenSettings = onOpenSettings, fullscreen = fullscreen)
                 }
                 if (state.isBuffering && !controlsVisible) CircularProgressIndicator(color = Color.White)
             }
@@ -413,6 +417,7 @@ private fun VideoArea(
 private fun Controls(
     state: PlayerState,
     onOpenSettings: () -> Unit,
+    fullscreen: FullscreenButton?,
 ) {
     val player = state.player
     val activity = LocalActivity.current
@@ -463,11 +468,31 @@ private fun Controls(
                 enabled = state.hasNext,
             ) { player.seekToNextMediaItem() }
         }
-        if (!state.isLive) {
-            SeekBar(state = state, modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp))
+        Row(
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The seek bar is absent for live streams and until the duration is known.
+            Box(Modifier.weight(1f)) {
+                if (!state.isLive) SeekBar(state = state)
+            }
+            if (fullscreen?.onToggle != null) {
+                ControlButton(
+                    icon = if (fullscreen.isFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
+                    description =
+                        if (fullscreen.isFullscreen) R.string.player_exit_fullscreen else R.string.player_fullscreen,
+                    onClick = fullscreen.onToggle,
+                )
+            }
         }
     }
 }
+
+/** The fullscreen button's state; [onToggle] is null where the orientation cannot be changed. */
+private class FullscreenButton(
+    val isFullscreen: Boolean,
+    val onToggle: (() -> Unit)?,
+)
 
 @Composable
 private fun ControlButton(

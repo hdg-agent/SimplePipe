@@ -35,6 +35,8 @@ class SettingsViewModel(
 
     fun setFeedRefreshUnmeteredOnly(enabled: Boolean) = launch { repository.setFeedRefreshUnmeteredOnly(enabled) }
 
+    fun setFeedShowShorts(enabled: Boolean) = launch { repository.setFeedShowShorts(enabled) }
+
     fun setMaxVideoHeight(
         metered: Boolean,
         height: Int?,

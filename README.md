@@ -15,9 +15,9 @@
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 </p>
 
-> **Status: alpha.** Every planned feature is implemented (phases 0 to 8 of the
-> [roadmap](docs/ROADMAP.md)). First release: `0.1.0-alpha.1`. Expect rough edges and report
-> them in [issues](https://github.com/hdg-agent/SimplePipe/issues).
+> **Status: early release.** Every planned feature is implemented (phases 0 to 8 of the
+> [roadmap](docs/ROADMAP.md)). First stable release: `0.1.0`. Report problems in
+> [issues](https://github.com/hdg-agent/SimplePipe/issues).
 
 ## Features
 

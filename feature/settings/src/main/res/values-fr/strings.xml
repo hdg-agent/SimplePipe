@@ -23,6 +23,8 @@
     <string name="settings_refresh_daily">Une fois par jour</string>
     <string name="settings_feed_unmetered_only">Actualiser en Wi-Fi uniquement</string>
     <string name="settings_feed_unmetered_only_summary">Les actualisations en arrière-plan n’utilisent pas les données mobiles</string>
+    <string name="settings_feed_show_shorts">Afficher les Shorts</string>
+    <string name="settings_feed_show_shorts_summary">Lister les Shorts YouTube dans le fil</string>
 
     <string name="settings_player">Lecteur</string>
     <string name="settings_max_height_metered">Qualité maximale en données mobiles</string>

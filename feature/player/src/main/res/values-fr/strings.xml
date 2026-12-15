@@ -8,6 +8,8 @@
     <string name="player_seek_forward">Avancer de 10 secondes</string>
     <string name="player_settings">Paramètres de lecture</string>
     <string name="player_picture_in_picture">Picture-in-picture</string>
+    <string name="player_fullscreen">Plein écran</string>
+    <string name="player_exit_fullscreen">Quitter le plein écran</string>
     <string name="player_quality">Qualité</string>
     <string name="player_quality_auto">Auto</string>
     <string name="player_quality_auto_current">Auto (%s)</string>

@@ -22,6 +22,8 @@
     <string name="settings_refresh_daily">Once a day</string>
     <string name="settings_feed_unmetered_only">Refresh on Wi-Fi only</string>
     <string name="settings_feed_unmetered_only_summary">Background refreshes skip mobile data</string>
+    <string name="settings_feed_show_shorts">Show Shorts</string>
+    <string name="settings_feed_show_shorts_summary">List YouTube Shorts in the feed</string>
 
     <string name="settings_player">Player</string>
     <string name="settings_max_height_metered">Maximum quality on mobile data</string>
