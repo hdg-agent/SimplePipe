@@ -10,15 +10,16 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- Playback in release builds: R8 removed classes that NewPipe Extractor's JavaScript engine
-  (Rhino) loads by name, so stream URLs could not be decoded. CI now checks the release R8
-  configuration.
 - Video durations were black on black in the dark theme.
+- Media requests rewritten from GET to POST now send their `Content-Length`.
 
 ### Changed
 
 - Playback errors say what happened and show the technical reason (error code and causes),
-  selectable and copyable for bug reports; the full stack trace goes to logcat.
+  selectable and copyable for bug reports; the full stack trace goes to logcat. Playback
+  still fails on some devices: this report is meant to find out why.
+- The app's R8 rules repeat NewPipe Extractor's (Rhino, time-ago patterns), and CI checks
+  that the release R8 configuration keeps them.
 - Swiping the video down minimizes the player and returns to the previous screen.
 - The search field replaces the app bar on the search screen, with its back button.
 
