@@ -37,6 +37,8 @@ class SettingsViewModel(
 
     fun setFeedShowShorts(enabled: Boolean) = launch { repository.setFeedShowShorts(enabled) }
 
+    fun setSubtitleLanguage(language: String?) = launch { repository.setSubtitleLanguage(language) }
+
     fun setMaxVideoHeight(
         metered: Boolean,
         height: Int?,

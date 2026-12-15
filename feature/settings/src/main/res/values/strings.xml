@@ -28,6 +28,8 @@
     <string name="settings_player">Player</string>
     <string name="settings_max_height_metered">Maximum quality on mobile data</string>
     <string name="settings_max_height_unmetered">Maximum quality on Wi-Fi</string>
+    <string name="settings_subtitle_language">Subtitle language</string>
+    <string name="settings_subtitle_language_none">None</string>
     <string name="settings_no_limit">No limit</string>
     <string name="settings_height">%1$dp</string>
     <string name="settings_background_playback">Background playback</string>

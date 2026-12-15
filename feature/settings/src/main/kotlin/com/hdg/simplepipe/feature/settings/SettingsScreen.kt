@@ -39,6 +39,8 @@ import com.hdg.simplepipe.core.data.model.AppVersion
 import com.hdg.simplepipe.core.data.settings.RefreshInterval
 import com.hdg.simplepipe.core.data.settings.Settings
 import com.hdg.simplepipe.core.data.settings.ThemeMode
+import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
+import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -64,6 +66,7 @@ fun SettingsScreen(
                 onFeedRefreshInterval = viewModel::setFeedRefreshInterval,
                 onFeedRefreshUnmeteredOnly = viewModel::setFeedRefreshUnmeteredOnly,
                 onFeedShowShorts = viewModel::setFeedShowShorts,
+                onSubtitleLanguage = viewModel::setSubtitleLanguage,
                 onMaxVideoHeight = viewModel::setMaxVideoHeight,
                 onBackgroundPlayback = viewModel::setBackgroundPlayback,
                 onAutoPictureInPicture = viewModel::setAutoPictureInPicture,
@@ -85,6 +88,7 @@ internal class SettingsActions(
     val onFeedRefreshInterval: (RefreshInterval) -> Unit = {},
     val onFeedRefreshUnmeteredOnly: (Boolean) -> Unit = {},
     val onFeedShowShorts: (Boolean) -> Unit = {},
+    val onSubtitleLanguage: (String?) -> Unit = {},
     val onMaxVideoHeight: (metered: Boolean, height: Int?) -> Unit = { _, _ -> },
     val onBackgroundPlayback: (Boolean) -> Unit = {},
     val onAutoPictureInPicture: (Boolean) -> Unit = {},
@@ -102,6 +106,7 @@ private enum class SettingsDialog {
     FEED_REFRESH,
     MAX_HEIGHT_METERED,
     MAX_HEIGHT_UNMETERED,
+    SUBTITLE_LANGUAGE,
     CLEAR_WATCH_HISTORY,
     CLEAR_SEARCH_HISTORY,
 }
@@ -209,6 +214,13 @@ private fun LazyListScope.playerSection(
             title = stringResource(R.string.settings_max_height_unmetered),
             value = heightLabel(settings.maxVideoHeightUnmetered),
             onClick = { open(SettingsDialog.MAX_HEIGHT_UNMETERED) },
+        )
+    }
+    item(key = "subtitle-language") {
+        ChoiceRow(
+            title = stringResource(R.string.settings_subtitle_language),
+            value = subtitleLanguageName(settings.subtitleLanguage),
+            onClick = { open(SettingsDialog.SUBTITLE_LANGUAGE) },
         )
     }
     item(key = "background") {
@@ -350,6 +362,17 @@ private fun SettingsDialogs(
                 selected = if (metered) settings.maxVideoHeightMetered else settings.maxVideoHeightUnmetered,
                 label = { heightLabel(it) },
                 onSelect = { actions.onMaxVideoHeight(metered, it) },
+                onDismiss = onDismiss,
+            )
+        }
+
+        SettingsDialog.SUBTITLE_LANGUAGE -> {
+            ChoiceDialog(
+                title = stringResource(R.string.settings_subtitle_language),
+                options = listOf<String?>(null) + subtitleLanguageChoices().map { it.tag },
+                selected = settings.subtitleLanguage,
+                label = { subtitleLanguageName(it) },
+                onSelect = actions.onSubtitleLanguage,
                 onDismiss = onDismiss,
             )
         }
@@ -509,6 +532,10 @@ private fun ConfirmDialog(
         },
     )
 }
+
+@Composable
+private fun subtitleLanguageName(tag: String?): String =
+    tag?.let { subtitleLanguageLabel(it) } ?: stringResource(R.string.settings_subtitle_language_none)
 
 @Composable
 private fun daysLabel(days: Int): String = pluralStringResource(R.plurals.settings_days, days, days)
