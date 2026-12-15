@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0-alpha.2] - 2026-12-15
+
+### Fixed
+
+- Playback in release builds: R8 removed classes that NewPipe Extractor's JavaScript engine
+  (Rhino) loads by name, so stream URLs could not be decoded. CI now checks the release R8
+  configuration.
+- Video durations were black on black in the dark theme.
+
+### Changed
+
+- Playback errors say what happened and show the technical reason (error code and causes),
+  selectable and copyable for bug reports; the full stack trace goes to logcat.
+- Swiping the video down minimizes the player and returns to the previous screen.
+- The search field replaces the app bar on the search screen, with its back button.
+
 ## [0.1.0-alpha.1] - 2026-12-15
 
 ### Added
