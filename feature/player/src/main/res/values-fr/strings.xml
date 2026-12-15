@@ -18,6 +18,11 @@
     <string name="player_subtitles">Sous-titres</string>
     <string name="player_subtitles_off">Désactivés</string>
     <string name="player_subtitles_auto">%s (générés automatiquement)</string>
+    <string name="player_subtitles_translated">%s (traduits automatiquement)</string>
+    <string name="player_subtitle_language">Langue des sous-titres par défaut</string>
+    <string name="player_subtitle_language_none">Aucune</string>
+    <string name="player_subtitle_language_show">afficher les langues</string>
+    <string name="player_subtitle_language_hide">masquer les langues</string>
     <string name="player_speed">Vitesse</string>
     <string name="player_speed_normal">Normale</string>
     <string name="player_queue">File d’attente</string>

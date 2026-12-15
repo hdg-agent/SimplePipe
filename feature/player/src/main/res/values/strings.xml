@@ -18,6 +18,11 @@
     <string name="player_subtitles">Subtitles</string>
     <string name="player_subtitles_off">Off</string>
     <string name="player_subtitles_auto">%s (auto-generated)</string>
+    <string name="player_subtitles_translated">%s (auto-translated)</string>
+    <string name="player_subtitle_language">Default subtitle language</string>
+    <string name="player_subtitle_language_none">None</string>
+    <string name="player_subtitle_language_show">show the languages</string>
+    <string name="player_subtitle_language_hide">hide the languages</string>
     <string name="player_speed">Speed</string>
     <string name="player_speed_normal">Normal</string>
     <string name="player_queue">Queue</string>

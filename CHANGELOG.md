@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A default subtitle language, in *Settings > Player* and in the player's settings sheet
+  (none by default). Subtitles in that language show on every video; a video without them
+  gets YouTube's automatic translation of its captions (ADR 0014).
+
+### Changed
+
+- Documentation: README features, roadmap (0.1.0 and next candidates), ADRs 0009 and 0010
+  point to ADR 0014.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

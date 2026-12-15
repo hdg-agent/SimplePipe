@@ -10,11 +10,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Gives the player screens the app's [Player], once connected to the playback service. */
 class PlayerViewModel(
     connection: PlayerConnection,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
     val player: StateFlow<Player?> =
         flow<Player?> { emit(connection.controller()) }
@@ -25,6 +26,16 @@ class PlayerViewModel(
         settings.settings
             .map { it.autoPictureInPicture }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = false)
+
+    /** The subtitle language of the settings, shown by default and translated to when missing. */
+    val subtitleLanguage: StateFlow<String?> =
+        settings.settings
+            .map { it.subtitleLanguage }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = null)
+
+    fun setSubtitleLanguage(language: String?) {
+        viewModelScope.launch { settings.setSubtitleLanguage(language) }
+    }
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

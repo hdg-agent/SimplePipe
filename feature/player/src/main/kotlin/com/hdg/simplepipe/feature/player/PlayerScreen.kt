@@ -122,6 +122,7 @@ fun PlayerScreen(
 ) {
     val player by viewModel.player.collectAsStateWithLifecycle()
     val autoPictureInPicture by viewModel.autoPictureInPicture.collectAsStateWithLifecycle()
+    val subtitleLanguage by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
     val details by detailsViewModel.uiState.collectAsStateWithLifecycle()
     val connected = player
     if (connected == null) {
@@ -156,6 +157,8 @@ fun PlayerScreen(
         PlayerContent(
             player = connected,
             autoPictureInPicture = autoPictureInPicture,
+            subtitleLanguage = subtitleLanguage,
+            onSubtitleLanguage = viewModel::setSubtitleLanguage,
             details = details,
             actions = actions,
             onShowVideo = detailsViewModel::show,
@@ -181,6 +184,8 @@ private fun openOutside(
 private fun PlayerContent(
     player: Player,
     autoPictureInPicture: Boolean,
+    subtitleLanguage: String?,
+    onSubtitleLanguage: (String?) -> Unit,
     details: VideoDetailsUiState,
     actions: DetailsActions,
     onShowVideo: (String) -> Unit,
@@ -244,7 +249,12 @@ private fun PlayerContent(
     }
 
     if (settingsOpen) {
-        PlaybackSettingsSheet(state = state, onDismiss = { settingsOpen = false })
+        PlaybackSettingsSheet(
+            state = state,
+            subtitleLanguage = subtitleLanguage,
+            onSubtitleLanguage = onSubtitleLanguage,
+            onDismiss = { settingsOpen = false },
+        )
     }
 }
 

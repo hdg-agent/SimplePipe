@@ -32,6 +32,8 @@ the repositories (history, searches).
     not, from `ConnectivityManager`). A quality fixed by the user in the player stays
     fixed. When background playback is off, it pauses once the app is no longer visible
     (`ProcessLifecycleOwner`, so picture-in-picture still counts as visible).
+  - The playback service applies the subtitle language as the preferred text language
+    and adds a translated track when a video lacks it (ADR 0014).
   - `MainActivity` applies the theme and dynamic colors. It draws nothing until the
     settings are read (a few milliseconds), rather than a frame in the wrong theme.
 - **`feature:settings`**: one screen in sections (appearance, feed, player, privacy,
