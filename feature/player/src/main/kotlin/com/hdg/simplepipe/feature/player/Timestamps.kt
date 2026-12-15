@@ -49,7 +49,8 @@ private fun queryOf(url: String): Map<String, String>? {
         .orEmpty()
 }
 
-private fun decode(value: String): String = URLDecoder.decode(value, Charsets.UTF_8)
+// The Charset overload needs API 33.
+private fun decode(value: String): String = URLDecoder.decode(value, "UTF-8")
 
 private val TIME = Regex("""(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?""")
 private const val SECONDS_PER_MINUTE = 60L
