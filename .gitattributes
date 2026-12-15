@@ -3,3 +3,5 @@
 *.jar binary
 *.png binary
 *.webp binary
+# Generated Baseline Profiles: collapsed in diffs, not counted in language stats.
+app/src/release/generated/** linguist-generated=true
