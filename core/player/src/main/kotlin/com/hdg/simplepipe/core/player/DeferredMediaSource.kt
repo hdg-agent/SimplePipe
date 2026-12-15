@@ -60,7 +60,8 @@ internal class DeferredMediaSource(
                     throw cancelled
                 } catch (exception: Exception) {
                     playbackThread.post {
-                        if (resolution === self) error = exception as? IOException ?: ResolutionException(exception)
+                        // Always wrapped: its message names the whole chain of causes.
+                        if (resolution === self) error = ResolutionException(exception)
                     }
                 }
             }
@@ -122,7 +123,21 @@ internal class DeferredMediaSource(
     }
 }
 
-/** The video could not be prepared for playback; [cause] tells why (often an extraction error). */
+/**
+ * The video could not be prepared for playback; [cause] tells why (often an extraction error).
+ * The message names every cause, because only the message reaches the app's screens: the
+ * session sends errors to them without their causes.
+ */
 class ResolutionException(
     cause: Throwable,
-) : IOException(cause.message, cause)
+) : IOException(cause.describeChain(), cause)
+
+/** `Name: message ← Name: message …` for this throwable and its causes, innermost last. */
+fun Throwable.describeChain(): String =
+    generateSequence(this) { it.cause }
+        .take(MAX_CHAIN)
+        .joinToString(separator = " ← ") { throwable ->
+            listOfNotNull(throwable.javaClass.simpleName, throwable.message).joinToString(": ")
+        }
+
+private const val MAX_CHAIN = 4

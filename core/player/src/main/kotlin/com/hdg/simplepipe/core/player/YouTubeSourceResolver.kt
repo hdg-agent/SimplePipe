@@ -36,7 +36,7 @@ internal class YouTubeSourceResolver(
     /** The video's source, merged with its side-loaded subtitles when it has any. */
     suspend fun resolve(mediaItem: MediaItem): MediaSource {
         val playback = youtube.video(mediaItem.mediaId).playback
-        val main = mainSource(mediaItem, playback.source)
+        val main = mainSource(mediaItem, playback.source, playback.problems)
         val subtitles = subtitleSources.create(playback.subtitles)
         return if (subtitles.isEmpty()) main else MergingMediaSource(main, *subtitles.toTypedArray())
     }
@@ -44,6 +44,7 @@ internal class YouTubeSourceResolver(
     private suspend fun mainSource(
         mediaItem: MediaItem,
         source: PlaybackSource?,
+        problems: List<String>,
     ): MediaSource =
         when (source) {
             is PlaybackSource.Dash -> {
@@ -76,12 +77,21 @@ internal class YouTubeSourceResolver(
             }
 
             null -> {
-                throw NoPlayableStreamException(mediaItem.mediaId)
+                throw NoPlayableStreamException(mediaItem.mediaId, problems)
             }
         }
 }
 
-/** YouTube offered no stream SimplePipe can play for the video at [url]. */
+/**
+ * YouTube offered no stream SimplePipe can play for the video at [url]; [problems] are the
+ * extractor's reasons, if it gave any.
+ */
 class NoPlayableStreamException(
     val url: String,
-) : IOException("No playable stream for $url")
+    val problems: List<String> = emptyList(),
+) : IOException(
+        buildString {
+            append("No playable stream for ").append(url)
+            if (problems.isNotEmpty()) problems.joinTo(this, separator = "; ", prefix = ". ")
+        },
+    )

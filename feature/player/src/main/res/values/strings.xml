@@ -22,6 +22,8 @@
     <string name="player_nothing_playing">Nothing is playing. Pick a video in your feed, a playlist or a search.</string>
     <string name="player_error_no_stream">YouTube offers no stream SimplePipe can play for this video.</string>
     <string name="player_error_playback">The video could not be played.</string>
+    <string name="player_minimize">Minimize the player</string>
+    <string name="player_error_copy">Copy details</string>
     <string name="player_error_network">The connection was lost while playing.</string>
     <string name="player_close">Stop and clear the queue</string>
     <string name="player_open">Open the player</string>

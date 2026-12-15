@@ -2,6 +2,7 @@ package com.hdg.simplepipe.core.player
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -69,6 +70,7 @@ class PlaybackService : MediaSessionService() {
         val tracker = PlaybackTracker(player, playbackRepository, scope)
         player.addListener(tracker)
         player.addListener(ExpiredStreamRetry(player))
+        player.addListener(ErrorLogger)
         val capper = VideoHeightCapper(player)
         player.addListener(capper)
         scope.launch { videoHeightCap(this@PlaybackService, settings).collect(capper::update) }
@@ -193,7 +195,15 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    /** Full stack traces in logcat (`adb logcat -s SimplePipe`): screens only get messages. */
+    private object ErrorLogger : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            Log.w(LOG_TAG, "Playback failed: ${error.errorCodeName}", error)
+        }
+    }
+
     private companion object {
         const val SEEK_INCREMENT_MS = 10_000L
+        const val LOG_TAG = "SimplePipe"
     }
 }

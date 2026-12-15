@@ -168,7 +168,9 @@ fun SimplePipeApp(
                         entry<LocalPlaylistRoute> { route ->
                             LocalPlaylistScreen(id = route.id, onOpenChannel = openChannel)
                         }
-                        entry<PlayerRoute> { PlayerScreen(onOpenChannel = openChannel) }
+                        entry<PlayerRoute> {
+                            PlayerScreen(onOpenChannel = openChannel, onMinimize = { backStack.removeLastOrNull() })
+                        }
                         entry<SettingsRoute> { SettingsScreen() }
                     },
             )

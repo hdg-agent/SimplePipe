@@ -7,10 +7,13 @@ package com.hdg.simplepipe.core.extractor.model
  * @property source how to load the audio and video, or null when YouTube offered nothing
  *   SimplePipe can play.
  * @property subtitles side-loaded subtitle tracks; empty for live streams.
+ * @property problems why streams were left out, as `ExceptionName: message`, for error
+ *   reports; mostly useful when [source] is null.
  */
 data class Playback(
     val source: PlaybackSource?,
     val subtitles: List<SubtitleTrack>,
+    val problems: List<String> = emptyList(),
 )
 
 /** Where the player loads media from, in SimplePipe's order of preference. */
