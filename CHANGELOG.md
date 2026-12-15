@@ -17,6 +17,9 @@ uses [Semantic Versioning](https://semver.org/).
   with pinned, hearted, edited and uploader markers, and replies shown per comment.
 - Opening a video extracts it once for both the player and the details panel (a
   five-minute in-memory cache of video details).
+- Media disk cache (512 MB, least recently used first): seeking back, replaying and
+  resuming a video reuse the bytes already loaded, even after its stream URLs expired.
+  Live streams are not cached. Not a download: nothing plays offline.
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;
