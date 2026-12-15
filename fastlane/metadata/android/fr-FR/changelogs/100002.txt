@@ -1,1 +1,1 @@
-Corrige la lecture (les builds release ne décodaient pas les URL de flux YouTube) et les durées des vidéos en thème sombre. Les erreurs de lecture expliquent ce qui s'est passé, avec des détails copiables. Glissez la vidéo vers le bas pour réduire le lecteur. Écran de recherche plus compact.
+Les erreurs de lecture expliquent ce qui s'est passé, avec des détails techniques copiables. Les durées des vidéos sont lisibles en thème sombre. Glissez la vidéo vers le bas pour réduire le lecteur. Écran de recherche plus compact.

@@ -2,8 +2,8 @@
 
 # NewPipe Extractor and its dependencies (from NewPipe's app/proguard-rules.pro,
 # GPL-3.0-or-later, NewPipe contributors). core:extractor ships the same rules in
-# META-INF/proguard; they are repeated here because R8 may not read that file from a project
-# module, and losing them breaks playback in release builds only. CI checks that they apply.
+# META-INF/proguard, which R8 reads; they are repeated here as a safeguard, since losing them
+# would break playback in release builds only. CI checks that they apply.
 
 # Time-ago patterns are loaded by class name, one per language.
 -keep class org.schabi.newpipe.extractor.timeago.patterns.** { *; }

@@ -1,1 +1,1 @@
-Fixes playback (release builds could not decode YouTube's stream URLs) and video durations in the dark theme. Playback errors now explain what happened, with copyable details. Swipe the video down to minimize the player. A more compact search screen.
+Playback errors now explain what happened, with copyable technical details. Video durations are readable in the dark theme. Swipe the video down to minimize the player. A more compact search screen.
