@@ -2,11 +2,14 @@ package com.hdg.simplepipe.core.extractor
 
 import com.hdg.simplepipe.core.extractor.internal.largestUrl
 import com.hdg.simplepipe.core.extractor.internal.preferredUrl
+import com.hdg.simplepipe.core.extractor.internal.toComment
 import com.hdg.simplepipe.core.extractor.internal.toExtractionException
 import com.hdg.simplepipe.core.extractor.internal.toSearchResult
 import com.hdg.simplepipe.core.extractor.internal.toVideoDetails
 import com.hdg.simplepipe.core.extractor.internal.toVideoItem
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
+import com.hdg.simplepipe.core.extractor.model.Comment
+import com.hdg.simplepipe.core.extractor.model.Comments
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
 import com.hdg.simplepipe.core.extractor.model.PageCursor
@@ -26,6 +29,8 @@ import org.schabi.newpipe.extractor.StreamingService.LinkType
 import org.schabi.newpipe.extractor.channel.ChannelInfo
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs
+import org.schabi.newpipe.extractor.comments.CommentsInfo
+import org.schabi.newpipe.extractor.comments.CommentsInfoItem
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler
 import org.schabi.newpipe.extractor.linkhandler.SearchQueryHandler
 import org.schabi.newpipe.extractor.playlist.PlaylistInfo
@@ -90,6 +95,18 @@ internal class NewPipeYouTubeRepository(
         extract {
             requireLinkType(url, LinkType.STREAM)
             StreamInfo.getInfo(youtube, url).toVideoDetails()
+        }
+
+    override suspend fun comments(videoUrl: String): Comments =
+        extract {
+            requireLinkType(videoUrl, LinkType.STREAM)
+            val info = CommentsInfo.getInfo(youtube, videoUrl)
+            Comments(
+                count = info.commentsCount.toLong().takeIf { it >= 0 },
+                // A live stream has a live chat instead, which SimplePipe does not show.
+                isDisabled = info.isCommentsDisabled || info.isLiveChat,
+                page = commentsPage(info.url, info.relatedItems, info.nextPage),
+            )
         }
 
     override suspend fun playlist(url: String): PlaylistDetails =
@@ -161,6 +178,33 @@ internal class NewPipeYouTubeRepository(
                     }
                 },
         )
+
+    /** Comments and replies share one paginated endpoint; a reply page is just another page. */
+    private fun commentsPage(
+        videoUrl: String,
+        items: List<CommentsInfoItem>,
+        next: Page?,
+    ): ListPage<Comment> =
+        ListPage(
+            items =
+                items.map { item ->
+                    item.toComment(
+                        replies =
+                            item.replies.ifHasNext { page ->
+                                PageCursor { loadComments(videoUrl, page) }
+                            },
+                    )
+                },
+            next = next.ifHasNext { page -> PageCursor { loadComments(videoUrl, page) } },
+        )
+
+    private fun loadComments(
+        videoUrl: String,
+        page: Page,
+    ): ListPage<Comment> {
+        val more = CommentsInfo.getMoreItems(youtube, videoUrl, page)
+        return commentsPage(videoUrl, more.items, more.nextPage)
+    }
 
     private fun requireLinkType(
         url: String,

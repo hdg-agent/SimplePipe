@@ -9,6 +9,7 @@ changed (minified).
 | Folder | Source |
 | --- | --- |
 | `channel-kurzgesagt` | `youtubechannelextractor/kurzgesagt` |
+| `comments-replies` | `youtubecommentsextractor/replies` |
 | `feed-kurzgesagt` | `youtubefeedextractor/kurzgesagt` |
 | `feed-terminated` | `youtubefeedextractor/notavailable` |
 | `playlist-short` | `youtubeplaylistextractor/continuationss` (mocks 0, 4 and 5: playlist without continuation) |
