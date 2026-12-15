@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Compose UI tests on Robolectric, run with the unit tests in CI (no emulator): settings
+  dialogs and switch rows, feed empty states, filters and watched toggle, video row
+  accessibility (ADR 0004).
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;

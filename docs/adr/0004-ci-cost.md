@@ -26,7 +26,11 @@ minutes a month on the Free plan).
 - Artifacts: the debug APK on success and the reports on failure only, kept 3 days.
 - Dependabot: monthly, one grouped pull request per ecosystem.
 - No emulator tests in CI until they are needed; they will then run on demand
-  (`workflow_dispatch` or a label), not on every push.
+  (`workflow_dispatch` or a label), not on every push. Compose UI tests run on Robolectric
+  as local unit tests (`createComposeRule`, set up by the `simplepipe.android.compose`
+  convention plugin), inside the existing `testDebugUnitTest`: they need no emulator and
+  no extra job. Only what needs a real device (Baseline Profiles, Macrobenchmark) uses the
+  manual Performance workflow's managed emulator (ADR 0011).
 
 ## Consequences
 
