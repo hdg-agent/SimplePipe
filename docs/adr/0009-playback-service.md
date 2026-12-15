@@ -26,7 +26,15 @@ queue may hold a whole playlist, while stream URLs expire a few hours after extr
   extracted again, and resumes at the same position. This is done once per entry to avoid
   loops.
 - **Network**: media requests use the app's OkHttp client, plus
-  `YouTubeStreamingInterceptor` as a network interceptor. There is no disk cache yet.
+  `YouTubeStreamingInterceptor` as a network interceptor.
+- **Media disk cache** (phase 8): stream bytes go through a 512 MB `SimpleCache` in the app's
+  cache folder, evicted least recently used first; the system may clear it at any time. It
+  is not a download (decision D7): nothing plays offline. Stream URLs change at each
+  extraction (expiry, signature, IP), so the cache key keeps only the video id, `itag`,
+  `xtags` (audio track) and `lmt` (version): seeking back, replaying, and resuming after a
+  403 re-extraction read the bytes already loaded. Only `googlevideo.com/videoplayback`
+  requests of non-live streams use the cache; manifests, live playlists (which change at
+  each read), subtitles and live segments are read directly.
 - **Library**: `PlaybackTracker` listens to the player.
   - When a video starts, it records it in the history and seeks to its saved position.
   - It saves the position every 5 seconds while playing, on pause, and when moving to
