@@ -60,6 +60,17 @@ class SettingsRepository(
 
     suspend fun setAutoPictureInPicture(enabled: Boolean) = set { it[AUTO_PICTURE_IN_PICTURE] = enabled }
 
+    /** Shows subtitles in [languageTag] automatically, or none when null. */
+    suspend fun setSubtitleLanguage(languageTag: String?) =
+        set { preferences ->
+            if (languageTag.isNullOrBlank()) {
+                preferences.remove(SUBTITLE_LANGUAGE)
+            } else {
+                preferences[SUBTITLE_LANGUAGE] =
+                    languageTag
+            }
+        }
+
     suspend fun setResumePlayback(enabled: Boolean) = set { it[RESUME_PLAYBACK] = enabled }
 
     suspend fun setRecordWatchHistory(enabled: Boolean) = set { it[RECORD_WATCH_HISTORY] = enabled }
@@ -83,6 +94,7 @@ class SettingsRepository(
             maxVideoHeightUnmetered = heightOrDefault(this[MAX_HEIGHT_UNMETERED], defaults.maxVideoHeightUnmetered),
             backgroundPlayback = this[BACKGROUND_PLAYBACK] ?: defaults.backgroundPlayback,
             autoPictureInPicture = this[AUTO_PICTURE_IN_PICTURE] ?: defaults.autoPictureInPicture,
+            subtitleLanguage = this[SUBTITLE_LANGUAGE]?.takeIf(String::isNotBlank) ?: defaults.subtitleLanguage,
             resumePlayback = this[RESUME_PLAYBACK] ?: defaults.resumePlayback,
             recordWatchHistory = this[RECORD_WATCH_HISTORY] ?: defaults.recordWatchHistory,
             rememberSearches = this[REMEMBER_SEARCHES] ?: defaults.rememberSearches,
@@ -117,6 +129,7 @@ class SettingsRepository(
         val MAX_HEIGHT_UNMETERED = intPreferencesKey("max_video_height_unmetered")
         val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         val AUTO_PICTURE_IN_PICTURE = booleanPreferencesKey("auto_picture_in_picture")
+        val SUBTITLE_LANGUAGE = stringPreferencesKey("subtitle_language")
         val RESUME_PLAYBACK = booleanPreferencesKey("resume_playback")
         val RECORD_WATCH_HISTORY = booleanPreferencesKey("record_watch_history")
         val REMEMBER_SEARCHES = booleanPreferencesKey("remember_searches")

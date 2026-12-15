@@ -23,6 +23,11 @@ data class Settings(
     val backgroundPlayback: Boolean = true,
     /** Leaving the app while a video plays shrinks it to picture-in-picture. */
     val autoPictureInPicture: Boolean = true,
+    /**
+     * Subtitles shown automatically, as an IETF BCP 47 language tag (e.g. `fr`), or null for
+     * none. A video without subtitles in that language gets YouTube's translation into it.
+     */
+    val subtitleLanguage: String? = null,
     /** Videos start where they were left. */
     val resumePlayback: Boolean = true,
     val recordWatchHistory: Boolean = true,
@@ -31,6 +36,34 @@ data class Settings(
     companion object {
         val FEED_HORIZON_CHOICES = listOf(30, 90, 180, 365)
         val VIDEO_HEIGHT_CHOICES = listOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
+
+        /** Languages offered for subtitles: the most common ones on YouTube; the device's is added. */
+        val SUBTITLE_LANGUAGE_CHOICES =
+            listOf(
+                "ar",
+                "bn",
+                "de",
+                "en",
+                "es",
+                "fa",
+                "fr",
+                "hi",
+                "id",
+                "it",
+                "ja",
+                "ko",
+                "nl",
+                "pl",
+                "pt",
+                "ru",
+                "sv",
+                "th",
+                "tr",
+                "uk",
+                "vi",
+                "zh-Hans",
+                "zh-Hant",
+            )
     }
 }
 

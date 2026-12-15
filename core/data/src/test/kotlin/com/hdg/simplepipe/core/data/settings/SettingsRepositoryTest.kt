@@ -65,12 +65,25 @@ class SettingsRepositoryTest {
         }
 
     @Test
+    fun theSubtitleLanguageCanBeSetAndCleared() =
+        runTest {
+            assertNull(repository.current().subtitleLanguage)
+
+            repository.setSubtitleLanguage("pt-BR")
+            assertEquals("pt-BR", repository.current().subtitleLanguage)
+
+            repository.setSubtitleLanguage(null)
+            assertNull(repository.current().subtitleLanguage)
+        }
+
+    @Test
     fun invalidStoredValuesFallBackToTheDefaults() =
         runTest {
             dataStore.edit {
                 it[stringPreferencesKey("theme")] = "SEPIA"
                 it[intPreferencesKey("feed_horizon_days")] = -3
                 it[intPreferencesKey("max_video_height_metered")] = -1
+                it[stringPreferencesKey("subtitle_language")] = " "
             }
 
             assertEquals(Settings(), repository.current())
