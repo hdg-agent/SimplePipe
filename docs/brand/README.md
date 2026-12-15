@@ -15,3 +15,11 @@ paths: the cut is geometry (two clipped halves), not a red stroke, so it stays e
 gradient and transparent in the monochrome icon. The canvas is 108 × 108 and the content stays inside the 66 dp safe circle, so
 every launcher mask (circle, squircle, rounded square) keeps it whole. The red tells at a
 glance that the app plays YouTube; the shape stays SimplePipe's own (no YouTube logo).
+
+## Colors
+
+The app's color schemes (light and dark, `core/designsystem/.../theme/Color.kt`) derive from
+the logo's red `#FF0033` with Material Color Utilities; `color-scheme.mjs` prints them. The
+primary roles keep the brand's red, while surfaces stay near-neutral so that thumbnails stand
+out. Dynamic colors (wallpaper-based, Android 12+) stay available in the settings, off by
+default.

@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Color theme in the logo's red (light and dark), generated with Material Color Utilities
+  (`docs/brand/color-scheme.mjs`). Dynamic colors are now off by default and stay
+  available in the settings.
 - Video details panel in the player (ADR 0012): view and like counts, uploader with
   avatar and subscribers, expandable description with working links (timestamps seek the
   player), and tabs for the queue, related videos and comments. Comments load on demand,
