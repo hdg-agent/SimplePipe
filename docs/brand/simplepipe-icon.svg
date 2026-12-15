@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
   <!-- SimplePipe launcher icon. Adaptive icon canvas 108 x 108; keep content in the 66 circle. -->
-  <rect width="108" height="108" fill="#FF0033"/>
-  <!-- A play sign drawn as a pipe, open at its tip... -->
-  <path d="M59,48.3 L38,35 L38,73 L59,59.7" fill="none" stroke="#FFFFFF" stroke-width="7"
-      stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- ...and what flows out of it. -->
-  <circle cx="70.5" cy="54" r="4.5" fill="#FFFFFF"/>
+  <defs>
+    <linearGradient id="red" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="90" y2="90"><stop offset="0" stop-color="#FF2A4D"/><stop offset="1" stop-color="#D9001F"/></linearGradient>
+    <clipPath id="left"><path d="M0,0 L58.95,0 L40.33,108 L0,108 Z"/></clipPath>
+    <clipPath id="right"><path d="M64.02,0 L108,0 L108,108 L45.4,108 Z"/></clipPath>
+    <path id="play" d="M41,35 L41,73 L75,54 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  </defs>
+  <rect width="108" height="108" fill="url(#red)"/>
+  <!-- A rounded play sign, cut by a diagonal slash. -->
+  <use href="#play" clip-path="url(#left)"/>
+  <use href="#play" clip-path="url(#right)"/>
 </svg>
