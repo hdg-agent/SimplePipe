@@ -6,6 +6,28 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A fullscreen button in the player, next to the seek bar, which turns the screen to
+  landscape and back, like NewPipe. With auto-rotate on, turning the device afterwards
+  enters or leaves fullscreen again.
+- A "Show Shorts" setting in the feed section of the settings (on by default).
+
+### Changed
+
+- The feed's watched filter (unwatched, all, watched) is an eye icon in the top bar, crossed
+  out while only unwatched videos are shown. The Shorts chip left the feed for the
+  settings; group chips appear only when groups exist.
+- The bottom bar shows icons only and is 56 dp high (ADR 0013).
+- ViewModels belong to their screen in the back stack and are cleared when it is closed,
+  instead of living as long as the activity (ADR 0013).
+- Thumbnail caches have explicit bounds: 25 % of the app's memory and 256 MB on disk.
+
+### Fixed
+
+- The previous screen showed through transparent areas of the settings (around section
+  titles such as About) during the back gesture.
+
 ## [0.1.0-alpha.3] - 2026-12-15
 
 ### Fixed
