@@ -8,6 +8,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- New logo (decision D9): a play sign drawn as an open pipe, with adaptive and themed
+  (monochrome) launcher icons. Sources in `docs/brand/`.
 - Subtitles in the player: YouTube's written subtitles and automatic captions, chosen in
   the playback settings; the chosen language carries over to the next videos. Their size
   follows the system caption preferences.
