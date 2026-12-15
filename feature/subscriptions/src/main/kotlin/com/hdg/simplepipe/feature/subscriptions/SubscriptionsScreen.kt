@@ -26,8 +26,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,7 +70,16 @@ fun SubscriptionsScreen(
     val resources = LocalResources.current
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
-            snackbarHostState.showSnackbar(message.text(resources))
+            // A backup's settings are only applied if the user asks, as NewPipe does.
+            val settings = (message as? SubscriptionsMessage.Imported)?.report?.settings
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = message.text(resources),
+                    actionLabel = settings?.let { resources.getString(R.string.subscriptions_apply_settings) },
+                    withDismissAction = settings != null,
+                    duration = if (settings != null) SnackbarDuration.Long else SnackbarDuration.Short,
+                )
+            if (settings != null && result == SnackbarResult.ActionPerformed) viewModel.applyNewPipeSettings(settings)
         }
     }
 
@@ -322,6 +333,10 @@ private fun SubscriptionsMessage.text(resources: android.content.res.Resources):
 
         SubscriptionsMessage.Exported -> {
             resources.getString(R.string.subscriptions_exported)
+        }
+
+        SubscriptionsMessage.SettingsApplied -> {
+            resources.getString(R.string.subscriptions_settings_applied)
         }
 
         is SubscriptionsMessage.Failed -> {

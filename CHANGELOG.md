@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- NewPipe backup import reads NewPipe's settings (`preferences.json`) and offers to apply
+  those SimplePipe has: theme, resolutions, watch and search history, resume playback,
+  background playback and picture-in-picture (ADR 0003).
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;

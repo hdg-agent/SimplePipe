@@ -7,9 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.hdg.simplepipe.core.backup.BackupException
 import com.hdg.simplepipe.core.backup.ImportReport
 import com.hdg.simplepipe.core.backup.NewPipeBackupManager
+import com.hdg.simplepipe.core.backup.NewPipeSettings
 import com.hdg.simplepipe.core.data.SubscriptionRepository
 import com.hdg.simplepipe.core.data.model.AppVersion
 import com.hdg.simplepipe.core.data.model.Subscription
+import com.hdg.simplepipe.core.data.settings.SettingsRepository
 import com.hdg.simplepipe.core.data.work.FeedRefreshScheduler
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +42,9 @@ sealed interface SubscriptionsMessage {
 
     data object Exported : SubscriptionsMessage
 
+    /** The settings of a NewPipe backup were applied. */
+    data object SettingsApplied : SubscriptionsMessage
+
     data class Failed(
         val reason: Reason,
     ) : SubscriptionsMessage
@@ -55,6 +60,7 @@ class SubscriptionsViewModel(
     private val subscriptionRepository: SubscriptionRepository,
     private val backupManager: NewPipeBackupManager,
     private val refreshScheduler: FeedRefreshScheduler,
+    private val settingsRepository: SettingsRepository,
     private val contentResolver: ContentResolver,
     private val appVersion: AppVersion,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -97,6 +103,14 @@ class SubscriptionsViewModel(
             }
         } ?: throw FileNotFoundException(uri.toString())
         SubscriptionsMessage.Exported
+    }
+
+    /** Applies the settings found in a NewPipe backup, once the user agreed. */
+    fun applyNewPipeSettings(settings: NewPipeSettings) {
+        viewModelScope.launch {
+            settingsRepository.apply(settings)
+            messageChannel.send(SubscriptionsMessage.SettingsApplied)
+        }
     }
 
     fun unsubscribe(id: Long) {

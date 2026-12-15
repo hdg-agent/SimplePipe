@@ -90,6 +90,7 @@ class NewPipeBackupManagerTest {
             assertEquals(listOf(YOUTUBE_PLAYLIST), database.remotePlaylistDao().getAll().map { it.url })
             // NewPipe's migration 7 -> 8 trims searches.
             assertEquals(listOf("cats"), database.searchHistoryDao().getAll().map { it.query })
+            assertEquals(NewPipeSettings(theme = NewPipeSettings.Theme.DARK), report.settings)
         }
 
     @Test

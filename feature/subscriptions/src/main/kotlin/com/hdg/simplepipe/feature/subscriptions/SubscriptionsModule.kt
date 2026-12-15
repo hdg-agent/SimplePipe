@@ -11,6 +11,7 @@ val subscriptionsModule =
                 subscriptionRepository = get(),
                 backupManager = get(),
                 refreshScheduler = get(),
+                settingsRepository = get(),
                 contentResolver = androidContext().contentResolver,
                 appVersion = get(),
             )

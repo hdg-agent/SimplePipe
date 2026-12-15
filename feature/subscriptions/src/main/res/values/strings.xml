@@ -22,4 +22,6 @@
         <item quantity="one">%1$s subscriber</item>
         <item quantity="other">%1$s subscribers</item>
     </plurals>
+    <string name="subscriptions_apply_settings">Apply its settings</string>
+    <string name="subscriptions_settings_applied">NewPipe settings applied</string>
 </resources>
