@@ -174,6 +174,33 @@ class NewPipeYouTubeRepositoryTest {
         }
 
     @Test
+    fun commentsComeWithTheirRepliesAndPaginate() =
+        runRecorded("comments-replies") {
+            val comments = repository.comments("https://www.youtube.com/watch?v=xaQJbozY_Is")
+
+            assertFalse(comments.isDisabled)
+            assertTrue(checkNotNull(comments.count) > 18_800)
+            assertNotNull(comments.page.next)
+            val pinned = comments.page.items.first()
+            assertTrue(pinned.isPinned)
+            assertTrue(pinned.id.isNotBlank())
+            assertTrue(pinned.authorName.isNotBlank())
+            assertNotNull(pinned.authorUrl)
+            assertNotNull(pinned.authorAvatarUrl)
+            assertNotNull(pinned.uploadDate)
+            assertTrue(checkNotNull(pinned.replyCount) > 300)
+            comments.page.items.forEach { assertTrue(it.text.text.isNotBlank()) }
+
+            val replies = repository.nextPage(checkNotNull(pinned.replies))
+            assertEquals(
+                "First",
+                replies.items
+                    .first()
+                    .text.text,
+            )
+        }
+
+    @Test
     fun rejectsAUrlOfTheWrongKind() =
         runRecorded("feed-kurzgesagt") {
             assertThrows<ExtractionException.UnsupportedUrl> {
@@ -181,6 +208,9 @@ class NewPipeYouTubeRepositoryTest {
             }
             assertThrows<ExtractionException.UnsupportedUrl> {
                 repository.channel("https://example.com/channel/x")
+            }
+            assertThrows<ExtractionException.UnsupportedUrl> {
+                repository.comments("https://www.youtube.com/user/Kurzgesagt")
             }
             assertThrows<ExtractionException.UnsupportedUrl> {
                 repository.playlist("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
