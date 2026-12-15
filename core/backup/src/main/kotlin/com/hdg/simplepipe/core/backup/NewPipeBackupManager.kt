@@ -7,6 +7,7 @@ import com.hdg.simplepipe.core.backup.newpipe.NewPipeDatabaseReader
 import com.hdg.simplepipe.core.backup.newpipe.NewPipeDatabaseWriter
 import com.hdg.simplepipe.core.backup.newpipe.NewPipeExporter
 import com.hdg.simplepipe.core.backup.newpipe.NewPipeImporter
+import com.hdg.simplepipe.core.backup.newpipe.NewPipePreferencesJson
 import com.hdg.simplepipe.core.backup.newpipe.NewPipeSubscriptionsJson
 import com.hdg.simplepipe.core.database.SimplePipeDatabase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,7 +20,7 @@ import java.io.OutputStream
 /**
  * Imports and exports NewPipe's two backup formats (ADR 0003):
  * - the backup zip (Settings > Backup and restore), whose `newpipe.db` may come from any NewPipe
- *   schema version from 1 to 9;
+ *   schema version from 1 to 9, and whose `preferences.json` gives [NewPipeSettings];
  * - the subscriptions JSON export.
  *
  * Imports merge into the existing data and can be repeated safely. Exports target NewPipe's
@@ -37,19 +38,25 @@ class NewPipeBackupManager(
     private val importer = NewPipeImporter(database, now)
     private val exporter = NewPipeExporter(database)
 
-    /** Imports a NewPipe backup zip. Throws [BackupException] when it cannot be read. */
+    /**
+     * Imports a NewPipe backup zip. Throws [BackupException] when it cannot be read. The
+     * report carries the backup's settings that SimplePipe can map, which are not applied:
+     * the user chooses whether to.
+     */
     suspend fun importBackup(input: InputStream): ImportReport {
-        val data =
+        val (data, preferences) =
             withContext(ioDispatcher) {
                 withTempDatabase { file ->
-                    NewPipeBackupArchive.extractDatabase(input, file)
-                    driver.open(file.path).use { connection ->
-                        NewPipeDatabaseReader.upgrade(connection)
-                        NewPipeDatabaseReader.read(connection)
-                    }
+                    val preferences = NewPipeBackupArchive.extract(input, file)
+                    val data =
+                        driver.open(file.path).use { connection ->
+                            NewPipeDatabaseReader.upgrade(connection)
+                            NewPipeDatabaseReader.read(connection)
+                        }
+                    data to preferences?.let(NewPipePreferencesJson::read)
                 }
             }
-        return importer.import(data)
+        return importer.import(data).copy(settings = preferences?.takeUnless { it.isEmpty })
     }
 
     /** Imports NewPipe's subscriptions JSON. Throws [BackupException] when it is invalid. */

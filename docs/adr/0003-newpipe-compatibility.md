@@ -13,7 +13,7 @@ the SimplePipe data model:
 | Subscriptions JSON | YouTube entries kept, others reported | Same format |
 | YouTube Takeout | Supported through NewPipe Extractor (phase 2) | Not applicable |
 | Backup zip, `newpipe.db` (schema v1 to v9) | Raw SQLite on a temporary copy, upgraded with NewPipe's own migrations, then merged into the SimplePipe schema in one transaction | "NewPipe format" export producing a v9 database |
-| Backup zip, `preferences.json` | Ignored until SimplePipe has settings to map; then explicit key mapping, unknown keys ignored | Not written, so that NewPipe keeps its own settings on restore |
+| Backup zip, `preferences.json` | Explicit key mapping (theme, default and mobile-data resolutions, watch and search history, resume playback, minimize on app switch); unknown keys and values ignored; applied only when the user accepts after the import | Not written, so that NewPipe keeps its own settings on restore |
 | Backup zip, `newpipe.settings` (Java serialization) | Never read | Never written |
 
 Watched state is explicit in SimplePipe. On import, a video is watched if NewPipe
@@ -35,3 +35,7 @@ counted and skipped.
 
 - 2026-12-14: implementation details (temporary copy and migrations, `preferences.json`
   deferred, merge rules) recorded with the first version of `core:backup`.
+- 2026-12-15: `preferences.json` mapped to SimplePipe's settings (phase 8). NewPipe's "minimize
+  on app switch" maps to background playback and picture-in-picture: none stops playback,
+  background keeps the audio, popup becomes picture-in-picture. Resolutions SimplePipe does
+  not offer round down to the next choice.

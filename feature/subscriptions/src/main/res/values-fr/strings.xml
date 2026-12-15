@@ -24,4 +24,6 @@
         <item quantity="many">%1$s abonnés</item>
         <item quantity="other">%1$s abonnés</item>
     </plurals>
+    <string name="subscriptions_apply_settings">Appliquer ses réglages</string>
+    <string name="subscriptions_settings_applied">Réglages de NewPipe appliqués</string>
 </resources>

@@ -31,10 +31,11 @@ internal object NewPipeFixtures {
         }
     }
 
-    /** Zips [database] as NewPipe's backup does, with a settings entry SimplePipe must ignore. */
+    /** Zips [database] as NewPipe's backup does, with its settings ([preferences]). */
     fun backupZip(
         database: File,
         includeDatabase: Boolean = true,
+        preferences: String = """{"theme":"dark_theme"}""",
     ): ByteArray {
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use { zip ->
@@ -44,7 +45,7 @@ internal object NewPipeFixtures {
                 zip.closeEntry()
             }
             zip.putNextEntry(ZipEntry("preferences.json"))
-            zip.write("""{"theme":"dark_theme"}""".toByteArray())
+            zip.write(preferences.toByteArray())
             zip.closeEntry()
         }
         return bytes.toByteArray()
