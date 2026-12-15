@@ -31,7 +31,7 @@ class FeedRepositoryTest {
     private val youtube = FakeYouTubeRepository()
     private val policy =
         FeedRefreshPolicy(horizon = 30.days, fullRefreshInterval = 7.days, maxPages = 3, concurrency = 2)
-    private val feed = FeedRepository(database, youtube, policy, now = { now })
+    private val feed = FeedRepository(database, youtube, { policy }, now = { now })
 
     @After
     fun tearDown() {
@@ -205,7 +205,7 @@ class FeedRepositoryTest {
             database.feedDao().upsertRefreshState(
                 SubscriptionRefreshEntity(b, refreshedAt = now - 2, fullRefreshedAt = now),
             )
-            val sequential = FeedRepository(database, youtube, policy.copy(concurrency = 1), now = { now })
+            val sequential = FeedRepository(database, youtube, { policy.copy(concurrency = 1) }, now = { now })
 
             sequential.refresh()
 

@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Settings (`feature:settings`, `core:data`, ADR 0010), stored with Preferences DataStore:
+  - Appearance: theme (system, light, dark) and dynamic colors.
+  - Feed: how far back the feed goes, background refresh interval (or off), Wi-Fi only.
+  - Player: maximum automatic quality on mobile data (720p by default) and on Wi-Fi,
+    background playback, automatic picture-in-picture, resume playback.
+  - Privacy: watch history and search history on or off, clearing either.
+  - About: version, licence, source code, NewPipe attribution.
 - Player (`feature:player`).
   - Tapping a video in any list plays it, with the rest of that list as the queue.
   - "Play next" and "Add to queue" in every video menu.

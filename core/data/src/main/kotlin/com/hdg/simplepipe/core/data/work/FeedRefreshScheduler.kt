@@ -7,6 +7,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.hdg.simplepipe.core.data.settings.Settings
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.toJavaDuration
@@ -43,6 +47,19 @@ class FeedRefreshScheduler(
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
         workManager.enqueueUniqueWork(ONE_TIME_WORK_NAME, ExistingWorkPolicy.KEEP, request)
+    }
+
+    /**
+     * Keeps the periodic refresh in line with [settings] until cancelled: scheduled with the
+     * chosen interval and network, or cancelled when the user turned it off.
+     */
+    suspend fun follow(settings: Flow<Settings>) {
+        settings
+            .map { it.feedRefreshInterval.duration to it.feedRefreshUnmeteredOnly }
+            .distinctUntilChanged()
+            .collect { (interval, unmeteredOnly) ->
+                if (interval == null) cancel() else schedule(interval, unmeteredOnly)
+            }
     }
 
     fun cancel() {

@@ -12,11 +12,13 @@ import kotlinx.coroutines.flow.map
 class SearchRepository(
     private val database: SimplePipeDatabase,
     private val youtube: YouTubeRepository,
+    /** Whether new queries are stored. */
+    private val rememberQueries: suspend () -> Boolean = { true },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val dao = database.searchHistoryDao()
 
-    /** Searches YouTube and remembers [query]. */
+    /** Searches YouTube and remembers [query], unless disabled. */
     suspend fun search(
         query: String,
         filter: SearchFilter,
@@ -43,7 +45,7 @@ class SearchRepository(
     suspend fun clearHistory() = dao.clear()
 
     private suspend fun remember(query: String) {
-        if (query.isEmpty()) return
+        if (query.isEmpty() || !rememberQueries()) return
         val searchedAt = now()
         if (dao.insert(SearchHistoryEntity(query = query, searchedAt = searchedAt)) == -1L) dao.touch(query, searchedAt)
     }

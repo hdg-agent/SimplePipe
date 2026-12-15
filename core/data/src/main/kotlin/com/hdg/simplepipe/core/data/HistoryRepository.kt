@@ -23,8 +23,9 @@ class HistoryRepository(
     /**
      * Records that [video] starts playing. Playing the same video again right after counts as a
      * repeat of the latest entry, as in NewPipe, so that the history keeps one row per session.
+     * Returns the stored video's id.
      */
-    suspend fun record(video: VideoItem) {
+    suspend fun record(video: VideoItem): Long =
         database.withWriteTransaction {
             val videoId = database.storeVideo(video)
             val latest = dao.getLatest()
@@ -34,8 +35,8 @@ class HistoryRepository(
             } else {
                 dao.insert(WatchHistoryEntity(videoId = videoId, watchedAt = now()))
             }
+            videoId
         }
-    }
 
     /** Removes every entry of the video; its watched state and position are kept. */
     suspend fun remove(videoId: Long) = dao.deleteVideo(videoId)

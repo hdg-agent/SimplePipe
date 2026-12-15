@@ -51,6 +51,7 @@ Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
 | `feature:player` | Player screen, mini player, picture-in-picture, quality, audio language and speed |
 | `feature:playlist` | YouTube playlist screen, with saving to the library |
 | `feature:search` | Search screen: suggestions, history, filters, results |
+| `feature:settings` | Settings screen: theme, feed, player, privacy, about |
 | `feature:subscriptions` | Subscriptions screen: list, unsubscribe, NewPipe import and export |
 | `build-logic` | Gradle convention plugins shared by all modules |
 

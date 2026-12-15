@@ -16,7 +16,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -47,7 +46,7 @@ internal class PlayerState(
         private set
     var tracks by mutableStateOf(Tracks.EMPTY)
         private set
-    var parameters by mutableStateOf(TrackSelectionParameters.DEFAULT)
+    var parameters by mutableStateOf(player.trackSelectionParameters)
         private set
     var error by mutableStateOf<PlaybackException?>(null)
         private set
