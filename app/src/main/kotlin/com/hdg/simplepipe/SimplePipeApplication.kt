@@ -4,6 +4,8 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.hdg.simplepipe.core.backup.backupModule
 import com.hdg.simplepipe.core.data.dataModule
@@ -25,6 +27,7 @@ import com.hdg.simplepipe.feature.subscriptions.subscriptionsModule
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -67,10 +70,27 @@ class SimplePipeApplication :
         applicationScope.launch { get<FeedRefreshScheduler>().follow(get<SettingsRepository>().settings) }
     }
 
-    /** Thumbnails and avatars share the extractor's OkHttp client: one connection pool, one cache policy. */
+    /**
+     * Thumbnails and avatars share the extractor's OkHttp client: one connection pool. Their
+     * caches have explicit bounds: a quarter of the app's memory, and a disk cache that the
+     * system may clear when storage runs low.
+     */
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader
             .Builder(context)
             .components { add(OkHttpNetworkFetcherFactory(callFactory = { get<OkHttpClient>() })) }
-            .build()
+            .memoryCache { MemoryCache.Builder().maxSizePercent(context, IMAGE_MEMORY_CACHE_PERCENT).build() }
+            .diskCache {
+                DiskCache
+                    .Builder()
+                    .directory(cacheDir.resolve(IMAGE_DISK_CACHE_DIRECTORY).toOkioPath())
+                    .maxSizeBytes(IMAGE_DISK_CACHE_BYTES)
+                    .build()
+            }.build()
+
+    private companion object {
+        const val IMAGE_MEMORY_CACHE_PERCENT = 0.25
+        const val IMAGE_DISK_CACHE_DIRECTORY = "images"
+        const val IMAGE_DISK_CACHE_BYTES = 256L * 1024 * 1024
+    }
 }
