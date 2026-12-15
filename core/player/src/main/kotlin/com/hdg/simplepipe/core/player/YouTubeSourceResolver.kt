@@ -27,17 +27,19 @@ internal class YouTubeSourceResolver(
     private val youtube: YouTubeRepository,
     dataSourceFactory: DataSource.Factory,
     private val parsingDispatcher: CoroutineDispatcher,
+    /** The subtitle language chosen in the settings, translated to when a video lacks it. */
+    private val subtitleLanguage: suspend () -> String?,
 ) {
     private val dashFactory = DashMediaSource.Factory(dataSourceFactory)
     private val hlsFactory = HlsMediaSource.Factory(dataSourceFactory)
     private val progressiveFactory = ProgressiveMediaSource.Factory(dataSourceFactory)
     private val subtitleSources = SubtitleSources(dataSourceFactory)
 
-    /** The video's source, merged with its side-loaded subtitles when it has any. */
+    /** The video's source, merged with its side-loaded subtitles (and translation) when it has any. */
     suspend fun resolve(mediaItem: MediaItem): MediaSource {
         val playback = youtube.video(mediaItem.mediaId).playback
         val main = mainSource(mediaItem, playback.source, playback.problems)
-        val subtitles = subtitleSources.create(playback.subtitles)
+        val subtitles = subtitleSources.create(playback.subtitles, translateTo = subtitleLanguage())
         return if (subtitles.isEmpty()) main else MergingMediaSource(main, *subtitles.toTypedArray())
     }
 

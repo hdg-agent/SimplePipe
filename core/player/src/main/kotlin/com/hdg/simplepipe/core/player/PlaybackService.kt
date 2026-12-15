@@ -30,6 +30,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.koin.android.ext.android.inject
@@ -74,6 +76,13 @@ class PlaybackService : MediaSessionService() {
         val capper = VideoHeightCapper(player)
         player.addListener(capper)
         scope.launch { videoHeightCap(this@PlaybackService, settings).collect(capper::update) }
+        val subtitles = SubtitleLanguagePreference(player)
+        scope.launch {
+            settings.settings
+                .map { it.subtitleLanguage }
+                .distinctUntilChanged()
+                .collect(subtitles::update)
+        }
         ProcessLifecycleOwner.get().lifecycle.addObserver(backgroundObserver)
         this.tracker = tracker
         session =
@@ -116,7 +125,10 @@ class PlaybackService : MediaSessionService() {
                 .build()
         val dataSourceFactory =
             MediaCacheDataSourceFactory(mediaCache, DefaultDataSource.Factory(this, OkHttpDataSource.Factory(client)))
-        val resolver = YouTubeSourceResolver(youtube, dataSourceFactory, Dispatchers.Default)
+        val resolver =
+            YouTubeSourceResolver(youtube, dataSourceFactory, Dispatchers.Default) {
+                settings.current().subtitleLanguage
+            }
         return ExoPlayer
             .Builder(this)
             .setMediaSourceFactory(DeferredMediaSource.Factory(scope, resolver::resolve))
