@@ -1,18 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SimplePipe logo: a play sign drawn as a pipe, open at its tip, and what flows out of it.
+<!-- SimplePipe logo: a play sign cut by a slash, white on the red gradient background.
      Source: docs/brand/simplepipe-icon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M59,48.3 L38,35 L38,73 L59,59.7"
-        android:strokeWidth="7"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M70.5,54 m-4.5,0 a4.5,4.5 0,1 1,9 0 a4.5,4.5 0,1 1,-9 0" />
+    <!-- A rounded play sign, cut by a diagonal slash: left piece, then right piece. -->
+    <group android:name="left">
+        <clip-path android:pathData="M0,0 L58.95,0 L40.33,108 L0,108 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M41,35 L41,73 L75,54 Z"
+            android:strokeWidth="8"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineJoin="round" />
+    </group>
+    <group android:name="right">
+        <clip-path android:pathData="M64.02,0 L108,0 L108,108 L45.4,108 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M41,35 L41,73 L75,54 Z"
+            android:strokeWidth="8"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>
