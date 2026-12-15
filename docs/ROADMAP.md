@@ -8,5 +8,5 @@
 | 3. Subscriptions and feed | Subscriptions, deep feed (RSS + paginated Videos tab), watched filters, groups, background refresh | Daily use of the feed possible |
 | 4. Library | Local and remote playlists, history, search and channel screens | |
 | 5. Player | Media3, background playback, picture-in-picture, queue | Parity with NewPipe on YouTube |
-| 6. Settings and polish | Settings, accessibility, final logo, downloads (to be confirmed) | |
+| 6. Settings and polish | Settings, subtitles, accessibility, final logo. No downloads (decision D7) | |
 | 7. Release | Signing, reproducible builds, Baseline Profiles, Macrobenchmark, F-Droid | First public release |
