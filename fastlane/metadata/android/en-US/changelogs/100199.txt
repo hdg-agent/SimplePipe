@@ -1,0 +1,1 @@
+- Default subtitle language, in Settings > Player or in the player's settings. Videos without subtitles in that language get YouTube's automatic translation.
