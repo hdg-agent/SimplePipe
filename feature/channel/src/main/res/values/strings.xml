@@ -4,4 +4,6 @@
     <string name="channel_subscribed">Subscribed</string>
     <string name="channel_verified">Verified</string>
     <string name="channel_no_videos">This channel has no videos.</string>
+    <string name="channel_show_more">Show the whole description</string>
+    <string name="channel_show_less">Shorten the description</string>
 </resources>

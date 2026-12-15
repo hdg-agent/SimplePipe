@@ -54,7 +54,13 @@ fun MiniPlayer(
                 )
             }
             Row(
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            onClickLabel = stringResource(R.string.player_open),
+                            onClick = onOpen,
+                        ).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(

@@ -10,6 +10,7 @@ import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.dash.manifest.DashManifestParser
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.PlaybackSource
@@ -30,10 +31,21 @@ internal class YouTubeSourceResolver(
     private val dashFactory = DashMediaSource.Factory(dataSourceFactory)
     private val hlsFactory = HlsMediaSource.Factory(dataSourceFactory)
     private val progressiveFactory = ProgressiveMediaSource.Factory(dataSourceFactory)
+    private val subtitleSources = SubtitleSources(dataSourceFactory)
 
+    /** The video's source, merged with its side-loaded subtitles when it has any. */
     suspend fun resolve(mediaItem: MediaItem): MediaSource {
-        val details = youtube.video(mediaItem.mediaId)
-        return when (val source = details.playback.source) {
+        val playback = youtube.video(mediaItem.mediaId).playback
+        val main = mainSource(mediaItem, playback.source)
+        val subtitles = subtitleSources.create(playback.subtitles)
+        return if (subtitles.isEmpty()) main else MergingMediaSource(main, *subtitles.toTypedArray())
+    }
+
+    private suspend fun mainSource(
+        mediaItem: MediaItem,
+        source: PlaybackSource?,
+    ): MediaSource =
+        when (source) {
             is PlaybackSource.Dash -> {
                 // The manifest is written by SimplePipe with absolute URLs: no base URI needed.
                 val manifest =
@@ -67,7 +79,6 @@ internal class YouTubeSourceResolver(
                 throw NoPlayableStreamException(mediaItem.mediaId)
             }
         }
-    }
 }
 
 /** YouTube offered no stream SimplePipe can play for the video at [url]. */

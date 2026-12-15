@@ -4,4 +4,6 @@
     <string name="channel_subscribed">Abonné</string>
     <string name="channel_verified">Validée</string>
     <string name="channel_no_videos">Cette chaîne n’a aucune vidéo.</string>
+    <string name="channel_show_more">Afficher toute la description</string>
+    <string name="channel_show_less">Réduire la description</string>
 </resources>

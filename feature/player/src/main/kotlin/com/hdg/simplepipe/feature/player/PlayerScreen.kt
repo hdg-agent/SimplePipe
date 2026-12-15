@@ -51,6 +51,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -228,7 +232,14 @@ private fun VideoArea(
         }
     }
     Box(
-        modifier = modifier.clickable(enabled = showControls) { controlsVisible = !controlsVisible },
+        modifier =
+            modifier.clickable(
+                enabled = showControls,
+                onClickLabel =
+                    stringResource(
+                        if (controlsVisible) R.string.player_hide_controls else R.string.player_show_controls,
+                    ),
+            ) { controlsVisible = !controlsVisible },
         contentAlignment = Alignment.Center,
     ) {
         val ratio = state.aspectRatio
@@ -247,6 +258,10 @@ private fun VideoArea(
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        Subtitles(
+            cues = state.cues,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = SUBTITLES_BOTTOM_PADDING),
+        )
         val error = state.error
         when {
             error != null -> {
@@ -355,6 +370,13 @@ private fun SeekBar(
             color = Color.White,
             style = MaterialTheme.typography.labelMedium,
         )
+        val positionLabel = stringResource(R.string.player_position)
+        val positionState =
+            stringResource(
+                R.string.player_position_state,
+                formatDuration(shownMs.coerceIn(0, durationMs) / MILLIS_PER_SECOND),
+                formatDuration(durationMs / MILLIS_PER_SECOND),
+            )
         Slider(
             value = shownMs.coerceIn(0, durationMs).toFloat(),
             onValueChange = { dragMs = it.toLong() },
@@ -363,7 +385,14 @@ private fun SeekBar(
                 dragMs = null
             },
             valueRange = 0f..durationMs.toFloat(),
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
+                    .semantics {
+                        contentDescription = positionLabel
+                        stateDescription = positionState
+                    },
         )
         Text(
             formatDuration(durationMs / MILLIS_PER_SECOND),
@@ -420,7 +449,11 @@ private fun QueueList(
                         modifier =
                             Modifier
                                 .padding(top = 4.dp)
-                                .clickable(enabled = uploaderUrl != null) { uploaderUrl?.let(onOpenChannel) },
+                                .clickable(
+                                    enabled = uploaderUrl != null,
+                                    onClickLabel = stringResource(UiR.string.ui_open_channel),
+                                    role = Role.Button,
+                                ) { uploaderUrl?.let(onOpenChannel) },
                     )
                 }
             }
@@ -471,6 +504,7 @@ private fun PlaybackException.messageRes(): Int {
 
 private const val VIDEO_AREA_RATIO = 16f / 9f
 private const val CONTROLS_TIMEOUT_MS = 3_000L
+private val SUBTITLES_BOTTOM_PADDING = 24.dp
 private const val SCRIM_ALPHA = 0.4f
 private const val ERROR_SCRIM_ALPHA = 0.7f
 private const val MILLIS_PER_SECOND = 1000L

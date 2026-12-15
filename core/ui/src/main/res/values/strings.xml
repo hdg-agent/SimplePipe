@@ -34,4 +34,8 @@
     </plurals>
     <string name="ui_play_next">Play next</string>
     <string name="ui_add_to_queue">Add to queue</string>
+    <string name="ui_play">Play</string>
+    <string name="ui_state_watched">Watched</string>
+    <string name="ui_state_progress">%d%% watched</string>
+    <string name="ui_open_channel">Open channel</string>
 </resources>
