@@ -165,7 +165,8 @@ private fun LazyListScope.subtitleLanguages(
     onSelect: (String?) -> Unit,
 ) {
     item(key = "subtitle-language") {
-        val current = selected?.let { subtitleLanguageLabel(it) } ?: stringResource(R.string.player_subtitle_language_none)
+        val current =
+            selected?.let { subtitleLanguageLabel(it) } ?: stringResource(R.string.player_subtitle_language_none)
         val icon = if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more
         val actionLabel =
             stringResource(
