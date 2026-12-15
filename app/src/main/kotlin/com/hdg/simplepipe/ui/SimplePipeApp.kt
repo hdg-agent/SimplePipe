@@ -76,6 +76,8 @@ fun SimplePipeApp(
     val isInPictureInPicture = rememberIsInPictureInPicture()
     val windowSize = LocalWindowInfo.current.containerSize
     val isFullScreenPlayer = isPlayer && (isInPictureInPicture || windowSize.width > windowSize.height)
+    // The search screen puts its own back button in its search field, in place of the app bar.
+    val showTopBar = !isFullScreenPlayer && currentKey != SearchRoute
     val openPlayer = {
         // The player appears once in the back stack, on top.
         backStack.remove(PlayerRoute)
@@ -89,14 +91,14 @@ fun SimplePipeApp(
         Scaffold(
             modifier = modifier,
             topBar = {
-                if (!isFullScreenPlayer) {
+                if (showTopBar) {
                     TopAppBar(
                         title = { Text(stringResource(titleFor(currentKey))) },
                         navigationIcon = {
                             if (!isTopLevel) {
                                 IconButton(onClick = { backStack.removeLastOrNull() }) {
                                     Icon(
-                                        painter = painterResource(R.drawable.ic_arrow_back),
+                                        painter = painterResource(UiR.drawable.ic_arrow_back),
                                         contentDescription = stringResource(R.string.action_back),
                                     )
                                 }
@@ -154,7 +156,13 @@ fun SimplePipeApp(
                             )
                         }
                         entry<SubscriptionsRoute> { SubscriptionsScreen(onOpenChannel = openChannel) }
-                        entry<SearchRoute> { SearchScreen(onOpenChannel = openChannel, onOpenPlaylist = openPlaylist) }
+                        entry<SearchRoute> {
+                            SearchScreen(
+                                onBack = { backStack.removeLastOrNull() },
+                                onOpenChannel = openChannel,
+                                onOpenPlaylist = openPlaylist,
+                            )
+                        }
                         entry<ChannelRoute> { route -> ChannelScreen(url = route.url) }
                         entry<PlaylistRoute> { route -> PlaylistScreen(url = route.url, onOpenChannel = openChannel) }
                         entry<LibraryRoute> {
