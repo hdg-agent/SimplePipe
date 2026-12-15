@@ -1,0 +1,1 @@
+Fixes the player showing only the thumbnail while the sound plays.

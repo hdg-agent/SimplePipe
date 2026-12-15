@@ -1,0 +1,1 @@
+Corrige le lecteur qui n'affichait que la miniature pendant que le son jouait.
