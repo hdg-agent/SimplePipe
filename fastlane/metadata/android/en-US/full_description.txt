@@ -16,7 +16,7 @@
 <p><b>A modern player</b></p>
 <ul>
 <li>Background playback, picture-in-picture, a queue, every quality and audio language.</li>
-<li>Subtitles, playback speed, and a quality limit on mobile data.</li>
+<li>Subtitles in your language, with YouTube's automatic translation when a video lacks them, playback speed, fullscreen, and a quality limit on mobile data.</li>
 <li>Video details: description with clickable timestamps, related videos, and comments with their replies.</li>
 </ul>
 

@@ -25,8 +25,8 @@
 - Local subscriptions, organised in groups, refreshed in the background (interval and Wi-Fi
   only are configurable).
 - A deep feed: months of videos per channel, not only the 15 latest of the RSS feed.
-- Watched and unwatched state on every video, with filters, a Shorts toggle and resume
-  positions.
+- Watched and unwatched state on every video, with resume positions. The eye in the top bar
+  switches between unwatched, all and watched videos; Shorts can be hidden in the settings.
 
 **Library and search**
 - Local playlists, playlists saved from YouTube, and a watch history you can pause or clear.
@@ -35,8 +35,10 @@
 
 **Player**
 - Background playback with system media controls, picture-in-picture, a queue, "Play next".
-- Every quality and audio language, playback speed, subtitles and automatic captions, a
-  quality limit on mobile data.
+- Fullscreen button, every quality and audio language, playback speed, and a quality limit
+  on mobile data.
+- Subtitles and automatic captions, with a default language for every video. A video without
+  subtitles in that language gets YouTube's automatic translation.
 - A details panel: description with working timestamps, related videos and comments with
   their replies.
 - A 512 MB media cache, so seeking back and replaying do not download the same bytes again.
@@ -49,7 +51,7 @@
 
 **Interface**
 - Material 3 and Jetpack Compose, in the logo's red, light and dark, with optional dynamic
-  colors.
+  colors. One compact top bar and an icon-only bottom bar.
 - English and French. TalkBack support across lists, player and settings.
 
 What SimplePipe deliberately leaves out: other services than YouTube, trending and
@@ -96,12 +98,12 @@ WorkManager, Coil and OkHttp. YouTube is reached through
 | `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
 | `core:designsystem` | Material 3 theme, colors and shared UI components |
 | `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM), playback sources, comments |
-| `core:player` | Media3 playback service: queue, background playback, notification, media cache, resume |
-| `core:ui` | UI shared by features: video, channel and playlist rows, paging, errors, "Add to playlist" |
+| `core:player` | Media3 playback service: queue, background playback, notification, media cache, resume, subtitle language and translation |
+| `core:ui` | UI shared by features: video, channel and playlist rows, paging, errors, "Add to playlist", top-bar actions |
 | `feature:channel` | Channel screen: header, subscribe, videos |
-| `feature:feed` | Feed screen: watched filter, groups, Shorts, pull to refresh |
+| `feature:feed` | Feed screen: watched filter (top-bar eye), groups, pull to refresh |
 | `feature:library` | Library tab: local playlists, saved playlists, history |
-| `feature:player` | Player screen, mini player, picture-in-picture, details panel, quality, audio, speed |
+| `feature:player` | Player screen, mini player, fullscreen, picture-in-picture, details panel, quality, audio, subtitles, speed |
 | `feature:playlist` | YouTube playlist screen, with saving to the library |
 | `feature:search` | Search screen: suggestions, history, filters, results |
 | `feature:settings` | Settings screen: appearance, feed, player, privacy, about |

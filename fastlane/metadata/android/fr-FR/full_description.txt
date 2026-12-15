@@ -16,7 +16,7 @@
 <p><b>Un lecteur moderne</b></p>
 <ul>
 <li>Lecture en arrière-plan, picture-in-picture, file d'attente, toutes les qualités et langues audio.</li>
-<li>Sous-titres, vitesse de lecture, et limite de qualité en données mobiles.</li>
+<li>Sous-titres dans votre langue, avec la traduction automatique de YouTube quand une vidéo n’en a pas, vitesse de lecture, plein écran, et limite de qualité en données mobiles.</li>
 <li>Détails de la vidéo : description avec horodatages cliquables, vidéos similaires, et commentaires avec leurs réponses.</li>
 </ul>
 

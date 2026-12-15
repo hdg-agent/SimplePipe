@@ -61,5 +61,6 @@ queue may hold a whole playlist, while stream URLs expire a few hours after extr
   its own progressive source, parsed while loading by a `SubtitleExtractor`, and is merged
   with the video in a `MergingMediaSource`, as `DefaultMediaSourceFactory` does. Written
   subtitles come before automatic captions. Subtitles are off by default; choosing a track
-  also sets the preferred text language, so the next videos keep it. The player screen
+  also sets the preferred text language, so the next videos keep it. A default subtitle
+  language, with YouTube's translation when a video lacks it, came later (ADR 0014). The player screen
   draws the cues itself, at the size set in the system caption preferences.
