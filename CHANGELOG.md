@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Color theme in the logo's red (light and dark), generated with Material Color Utilities
+  (`docs/brand/color-scheme.mjs`). Dynamic colors are now off by default and stay
+  available in the settings.
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;
