@@ -227,7 +227,12 @@ private fun Description(text: String) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable { expanded = !expanded }
+                .clickable(
+                    onClickLabel =
+                        stringResource(
+                            if (expanded) R.string.channel_show_less else R.string.channel_show_more,
+                        ),
+                ) { expanded = !expanded }
                 .animateContentSize()
                 .padding(16.dp),
     )

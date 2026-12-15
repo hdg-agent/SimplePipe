@@ -28,6 +28,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -98,11 +100,19 @@ fun VideoCard(
     onClick: (() -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
 ) {
+    // The watched state and progress are only visual (faded thumbnail, bar): say them too.
+    val state = watchState(video)
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .then(
+                    if (onClick != null) {
+                        Modifier.clickable(onClickLabel = stringResource(R.string.ui_play), onClick = onClick)
+                    } else {
+                        Modifier
+                    },
+                ).semantics { if (state != null) stateDescription = state }
                 .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -214,6 +224,25 @@ private fun Thumbnail(
 }
 
 @Composable
+private fun watchState(video: VideoCardData): String? {
+    val durationSeconds = video.durationSeconds
+    return when {
+        video.watched -> {
+            stringResource(R.string.ui_state_watched)
+        }
+
+        durationSeconds != null && durationSeconds > 0 && video.positionMs > 0 -> {
+            val percent = (video.positionMs * PERCENT / (durationSeconds * MILLIS_PER_SECOND)).coerceIn(1L, PERCENT)
+            stringResource(R.string.ui_state_progress, percent.toInt())
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+@Composable
 private fun metadata(video: VideoCardData): String {
     val parts =
         buildList {
@@ -235,6 +264,7 @@ private fun metadata(video: VideoCardData): String {
 private const val WATCHED_ALPHA = 0.5f
 private const val BADGE_ALPHA = 0.75f
 private const val MILLIS_PER_SECOND = 1000L
+private const val PERCENT = 100L
 
 @Preview(showBackground = true)
 @Composable

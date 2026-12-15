@@ -48,6 +48,10 @@ queue may hold a whole playlist, while stream URLs expire a few hours after extr
 - Lists start playback through `LocalVideoPlayback` (`core:ui`). It is an app-wide service
   provided once at the root, like `LocalUriHandler`, and allow-listed for the Compose lint
   rules. Feature screens do not depend on the player.
-- Subtitles are extracted (ADR 0008) but not yet side-loaded: DASH sources built from a
-  manifest object do not apply `MediaItem` subtitle configurations, so this needs a merging
-  source. It is left to a later change.
+- Subtitles (ADR 0008) are side-loaded by `YouTubeSourceResolver`. DASH sources built from a
+  manifest object ignore `MediaItem` subtitle configurations, so each subtitle file becomes
+  its own progressive source, parsed while loading by a `SubtitleExtractor`, and is merged
+  with the video in a `MergingMediaSource`, as `DefaultMediaSourceFactory` does. Written
+  subtitles come before automatic captions. Subtitles are off by default; choosing a track
+  also sets the preferred text language, so the next videos keep it. The player screen
+  draws the cues itself, at the size set in the system caption preferences.

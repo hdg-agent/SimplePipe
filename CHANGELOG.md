@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Subtitles in the player: YouTube's written subtitles and automatic captions, chosen in
+  the playback settings; the chosen language carries over to the next videos. Their size
+  follows the system caption preferences.
+- Accessibility: TalkBack announces the watched state and progress of videos, the action
+  of every tappable row (play, open channel, open player, show controls), and the playback
+  position as "1:23 of 10:00". Settings use switch, radio and heading semantics.
 - Settings (`feature:settings`, `core:data`, ADR 0010), stored with Preferences DataStore:
   - Appearance: theme (system, light, dark) and dynamic colors.
   - Feed: how far back the feed goes, background refresh interval (or off), Wi-Fi only.

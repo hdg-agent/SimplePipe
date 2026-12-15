@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -137,7 +138,14 @@ private fun Header(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier =
-                            if (uploaderUrl != null) Modifier.clickable { onOpenChannel(uploaderUrl) } else Modifier,
+                            if (uploaderUrl != null) {
+                                Modifier.clickable(
+                                    onClickLabel = stringResource(UiR.string.ui_open_channel),
+                                    role = Role.Button,
+                                ) { onOpenChannel(uploaderUrl) }
+                            } else {
+                                Modifier
+                            },
                     )
                 }
                 playlist.videoCount?.let { count ->

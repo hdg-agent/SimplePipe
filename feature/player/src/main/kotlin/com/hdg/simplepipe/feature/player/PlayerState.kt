@@ -17,6 +17,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
+import androidx.media3.common.text.Cue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -47,6 +48,10 @@ internal class PlayerState(
     var tracks by mutableStateOf(Tracks.EMPTY)
         private set
     var parameters by mutableStateOf(player.trackSelectionParameters)
+        private set
+
+    /** Subtitle lines to show now. */
+    var cues by mutableStateOf<List<Cue>>(emptyList())
         private set
     var error by mutableStateOf<PlaybackException?>(null)
         private set
@@ -88,6 +93,7 @@ internal class PlayerState(
         tracks = player.currentTracks
         parameters = player.trackSelectionParameters
         error = player.playerError
+        cues = player.currentCues.cues
         speed = player.playbackParameters.speed
         durationMs = player.duration
         isLive = player.isCurrentMediaItemLive

@@ -13,6 +13,9 @@
     <string name="player_quality_auto_current">Auto (%s)</string>
     <string name="player_audio_language">Audio language</string>
     <string name="player_audio_default">Default</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_subtitles_off">Off</string>
+    <string name="player_subtitles_auto">%s (auto-generated)</string>
     <string name="player_speed">Speed</string>
     <string name="player_speed_normal">Normal</string>
     <string name="player_queue">Queue</string>
@@ -21,4 +24,9 @@
     <string name="player_error_playback">The video could not be played.</string>
     <string name="player_error_network">The connection was lost while playing.</string>
     <string name="player_close">Stop and clear the queue</string>
+    <string name="player_open">Open the player</string>
+    <string name="player_show_controls">Show controls</string>
+    <string name="player_hide_controls">Hide controls</string>
+    <string name="player_position">Playback position</string>
+    <string name="player_position_state">%1$s of %2$s</string>
 </resources>
