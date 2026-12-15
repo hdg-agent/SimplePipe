@@ -1,0 +1,22 @@
+<p>SimplePipe est un client YouTube léger et respectueux de la vie privée. Il ne demande aucun compte Google et garde tout sur votre appareil.</p>
+
+<p><b>Vos abonnements, votre fil</b></p>
+<ul>
+<li>Abonnez-vous aux chaînes en local, rangez-les en groupes, et importez vos abonnements depuis NewPipe.</li>
+<li>Un fil d'abonnements profond, qui remonte sur plusieurs mois et s'actualise en arrière-plan.</li>
+<li>Vidéos vues et non vues, avec filtres, et reprise là où vous vous étiez arrêté.</li>
+</ul>
+
+<p><b>Votre bibliothèque</b></p>
+<ul>
+<li>Playlists locales, playlists enregistrées depuis YouTube, et un historique que vous maîtrisez.</li>
+<li>Sauvegardes compatibles avec NewPipe : importez un export NewPipe, exportez vers lui.</li>
+</ul>
+
+<p><b>Un lecteur moderne</b></p>
+<ul>
+<li>Lecture en arrière-plan, picture-in-picture, file d'attente, toutes les qualités et langues audio.</li>
+<li>Sous-titres, vitesse de lecture, et limite de qualité en données mobiles.</li>
+</ul>
+
+<p>SimplePipe est dérivé de NewPipe et utilise NewPipe Extractor. Il n'affiche aucune publicité et ne contient aucun pistage. C'est un logiciel libre sous licence GNU GPL v3.</p>

@@ -1,0 +1,1 @@
+Première préversion : abonnements et fil complet, import et export NewPipe, bibliothèque, recherche, chaînes et playlists, lecteur avec lecture en arrière-plan, picture-in-picture et sous-titres, et réglages.

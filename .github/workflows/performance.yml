@@ -1,0 +1,72 @@
+name: Performance
+
+# Generates the Baseline Profile and runs the startup benchmarks on an emulator managed by
+# Gradle. Manual only: an emulator run takes about 20 minutes, which every pull request
+# should not pay (docs/adr/0004-ci-cost.md). Run it before a release, then commit the
+# profile it uploads (docs/PERFORMANCE.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      benchmarks:
+        description: "Also run the startup benchmarks after generating the profile"
+        type: boolean
+        default: true
+
+concurrency:
+  group: performance-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    name: Baseline Profile and benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Generate the Baseline Profile
+        run: >
+          ./gradlew :app:generateBaselineProfile
+          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+
+      - name: Run the startup benchmarks
+        if: inputs.benchmarks
+        # Emulator timings only compare runs with each other (with and without the profile);
+        # absolute numbers need a physical device.
+        run: >
+          ./gradlew :baselineprofile:pixel6Api34BenchmarkReleaseAndroidTest
+          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: performance-${{ github.run_number }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            app/src/release/generated/baselineProfiles/
+            baselineprofile/build/outputs/managed_device_android_test_additional_output/
