@@ -1,1 +1,1 @@
-First preview: subscriptions and a deep feed, NewPipe import and export, library, search, channel and playlist screens, a player with background playback, picture-in-picture and subtitles, and settings.
+First preview: subscriptions and a deep feed, watched/unwatched, NewPipe import and export (including settings), library, search, channel and playlist screens. Player with background playback, picture-in-picture, subtitles, media cache, and a details panel with description, related videos and comments. Red theme and new logo.

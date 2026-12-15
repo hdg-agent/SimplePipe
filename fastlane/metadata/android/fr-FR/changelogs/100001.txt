@@ -1,1 +1,1 @@
-Première préversion : abonnements et fil complet, import et export NewPipe, bibliothèque, recherche, chaînes et playlists, lecteur avec lecture en arrière-plan, picture-in-picture et sous-titres, et réglages.
+Première préversion : abonnements et fil complet, vu/non vu, import et export NewPipe (réglages compris), bibliothèque, recherche, chaînes et playlists. Lecteur avec lecture en arrière-plan, picture-in-picture, sous-titres, cache média, et panneau de détails : description, vidéos similaires, commentaires. Thème rouge et nouveau logo.
