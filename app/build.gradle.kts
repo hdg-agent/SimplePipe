@@ -76,10 +76,12 @@ dependencies {
     implementation(projects.feature.player)
     implementation(projects.feature.playlist)
     implementation(projects.feature.search)
+    implementation(projects.feature.settings)
     implementation(projects.feature.subscriptions)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.coil.compose)

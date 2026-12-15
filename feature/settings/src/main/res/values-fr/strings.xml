@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Par défaut du système</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_dynamic_color">Couleurs dynamiques</string>
+    <string name="settings_dynamic_color_summary">Couleurs tirées du fond d’écran</string>
+
+    <string name="settings_feed">Fil</string>
+    <string name="settings_feed_horizon">Historique du fil</string>
+    <plurals name="settings_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="settings_feed_refresh">Actualisation en arrière-plan</string>
+    <string name="settings_refresh_off">Désactivée</string>
+    <string name="settings_refresh_3h">Toutes les 3 heures</string>
+    <string name="settings_refresh_6h">Toutes les 6 heures</string>
+    <string name="settings_refresh_12h">Toutes les 12 heures</string>
+    <string name="settings_refresh_daily">Une fois par jour</string>
+    <string name="settings_feed_unmetered_only">Actualiser en Wi-Fi uniquement</string>
+    <string name="settings_feed_unmetered_only_summary">Les actualisations en arrière-plan n’utilisent pas les données mobiles</string>
+
+    <string name="settings_player">Lecteur</string>
+    <string name="settings_max_height_metered">Qualité maximale en données mobiles</string>
+    <string name="settings_max_height_unmetered">Qualité maximale en Wi-Fi</string>
+    <string name="settings_no_limit">Sans limite</string>
+    <string name="settings_height">%1$dp</string>
+    <string name="settings_background_playback">Lecture en arrière-plan</string>
+    <string name="settings_background_playback_summary">Le son continue quand vous quittez l’application</string>
+    <string name="settings_auto_pip">Picture-in-picture</string>
+    <string name="settings_auto_pip_summary">Quitter l’application pendant une vidéo l’affiche dans une petite fenêtre</string>
+    <string name="settings_resume">Reprendre la lecture</string>
+    <string name="settings_resume_summary">Les vidéos reprennent là où vous les avez laissées</string>
+
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_record_history">Historique de visionnage</string>
+    <string name="settings_record_history_summary">Garder la liste des vidéos lues</string>
+    <string name="settings_remember_searches">Historique de recherche</string>
+    <string name="settings_clear_history">Effacer l’historique de visionnage</string>
+    <string name="settings_clear_history_text">Toutes les entrées de l’historique sont supprimées. Les vidéos vues et les positions de reprise sont conservées.</string>
+    <string name="settings_clear_searches">Effacer l’historique de recherche</string>
+    <string name="settings_clear_searches_text">Toutes les recherches passées sont supprimées.</string>
+    <string name="settings_clear">Effacer</string>
+
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_source">Code source</string>
+    <string name="settings_license">Logiciel libre sous licence GNU GPL v3</string>
+    <string name="settings_based_on_newpipe">Basé sur NewPipe</string>
+    <string name="settings_based_on_newpipe_summary">SimplePipe est dérivé de NewPipe et utilise NewPipe Extractor</string>
+</resources>

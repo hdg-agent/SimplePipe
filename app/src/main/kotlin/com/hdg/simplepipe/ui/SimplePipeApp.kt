@@ -37,6 +37,7 @@ import com.hdg.simplepipe.feature.player.PlayerScreen
 import com.hdg.simplepipe.feature.player.rememberIsInPictureInPicture
 import com.hdg.simplepipe.feature.playlist.PlaylistScreen
 import com.hdg.simplepipe.feature.search.SearchScreen
+import com.hdg.simplepipe.feature.settings.SettingsScreen
 import com.hdg.simplepipe.feature.subscriptions.SubscriptionsScreen
 import com.hdg.simplepipe.navigation.ChannelRoute
 import com.hdg.simplepipe.navigation.FeedRoute
@@ -168,7 +169,7 @@ fun SimplePipeApp(
                             LocalPlaylistScreen(id = route.id, onOpenChannel = openChannel)
                         }
                         entry<PlayerRoute> { PlayerScreen(onOpenChannel = openChannel) }
-                        entry<SettingsRoute> { PlaceholderScreen(R.string.placeholder_settings) }
+                        entry<SettingsRoute> { SettingsScreen() }
                     },
             )
         }
