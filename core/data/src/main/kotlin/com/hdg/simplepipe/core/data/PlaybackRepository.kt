@@ -11,17 +11,22 @@ import com.hdg.simplepipe.core.extractor.model.VideoItem
 class PlaybackRepository(
     private val database: SimplePipeDatabase,
     private val history: HistoryRepository,
+    /** Whether the watch history is kept; resume positions and watched states are kept either way. */
+    private val recordHistory: suspend () -> Boolean = { true },
+    /** Whether videos resume where they were left; otherwise they start from the beginning. */
+    private val resumePlayback: suspend () -> Boolean = { true },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val stateDao = database.videoStateDao()
 
     /**
-     * Records that [video] starts playing and returns where to resume it, in milliseconds:
-     * 0 for a video never started or last played to the end.
+     * Records that [video] starts playing, in the history unless it is disabled, and returns
+     * where to resume it, in milliseconds: 0 for a video never started, last played to the end,
+     * or when resuming is disabled.
      */
     suspend fun start(video: VideoItem): Long {
-        history.record(video)
-        val videoId = database.videoDao().getByUrl(video.url)?.id ?: return 0
+        val videoId = if (recordHistory()) history.record(video) else database.storeVideo(video)
+        if (!resumePlayback()) return 0
         return stateDao.get(videoId)?.positionMs ?: 0
     }
 

@@ -13,6 +13,7 @@ android {
 dependencies {
     api(projects.core.database)
     api(projects.core.extractor)
+    api(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.workmanager)

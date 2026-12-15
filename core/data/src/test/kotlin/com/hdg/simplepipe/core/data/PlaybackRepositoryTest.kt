@@ -87,6 +87,31 @@ class PlaybackRepositoryTest {
         }
 
     @Test
+    fun withHistoryOffStoresPositionsWithoutHistoryEntries() =
+        runTest {
+            val private = PlaybackRepository(database, history, recordHistory = { false }, now = { now })
+            val video = video("a", 0, durationSeconds = 600)
+
+            assertEquals(0L, private.start(video))
+            private.savePosition(video.url, positionMs = 125_000, durationMs = 600_000)
+
+            assertTrue(history.observeHistory(10).first().isEmpty())
+            assertEquals(125_000L, private.start(video))
+        }
+
+    @Test
+    fun withResumeOffStartsFromTheBeginning() =
+        runTest {
+            val fromStart = PlaybackRepository(database, history, resumePlayback = { false }, now = { now })
+            val video = video("a", 0, durationSeconds = 600)
+            fromStart.start(video)
+            fromStart.savePosition(video.url, positionMs = 125_000, durationMs = 600_000)
+
+            assertEquals(0L, fromStart.start(video))
+            assertEquals(125_000L, playback.start(video))
+        }
+
+    @Test
     fun finishedMeansTheLastTenSecondsOrNinetyFivePercent() {
         assertTrue(PlaybackRepository.isFinished(positionMs = 50_000, durationMs = 60_000))
         assertFalse(PlaybackRepository.isFinished(positionMs = 49_999, durationMs = 60_000))

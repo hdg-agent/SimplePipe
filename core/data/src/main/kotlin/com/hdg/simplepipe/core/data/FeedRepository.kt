@@ -32,7 +32,8 @@ import kotlinx.coroutines.sync.withPermit
 class FeedRepository(
     private val database: SimplePipeDatabase,
     private val youtube: YouTubeRepository,
-    private val policy: FeedRefreshPolicy = FeedRefreshPolicy(),
+    /** Read once per refresh, so that a settings change applies to the next one. */
+    private val policy: suspend () -> FeedRefreshPolicy = { FeedRefreshPolicy() },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val refreshMutex = Mutex()
@@ -73,6 +74,7 @@ class FeedRepository(
      */
     suspend fun refresh(groupId: Long? = null): RefreshReport =
         refreshMutex.withLock {
+            val policy = policy()
             val states = database.feedDao().getRefreshStates().associateBy { it.subscriptionId }
             val subscriptions = subscriptionsToRefresh(groupId, states)
             progress.value = RefreshProgress(0, subscriptions.size)
@@ -84,7 +86,7 @@ class FeedRepository(
                             .map { subscription ->
                                 async {
                                     semaphore.withPermit {
-                                        refreshOne(subscription, states[subscription.id]).also {
+                                        refreshOne(subscription, states[subscription.id], policy).also {
                                             progress.update { it?.copy(done = it.done + 1) }
                                         }
                                     }
@@ -130,6 +132,7 @@ class FeedRepository(
     private suspend fun refreshOne(
         subscription: SubscriptionEntity,
         state: SubscriptionRefreshEntity?,
+        policy: FeedRefreshPolicy,
     ): Outcome {
         val timestamp = now()
         val lastFull = state?.fullRefreshedAt
@@ -139,7 +142,7 @@ class FeedRepository(
                 if (full) {
                     val channel = youtube.channel(subscription.url)
                     updateSubscription(subscription, channel)
-                    fetchChannelVideos(channel, timestamp)
+                    fetchChannelVideos(channel, timestamp, policy)
                 } else {
                     youtube.channelFeed(subscription.url)
                 }
@@ -165,6 +168,7 @@ class FeedRepository(
     private suspend fun fetchChannelVideos(
         channel: ChannelDetails,
         timestamp: Long,
+        policy: FeedRefreshPolicy,
     ): List<VideoItem> {
         val oldest = timestamp - policy.horizon.inWholeMilliseconds
         val videos = mutableListOf<VideoItem>()
