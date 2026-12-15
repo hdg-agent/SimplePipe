@@ -14,6 +14,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
@@ -45,6 +46,7 @@ class PlaybackService : MediaSessionService() {
     private val playbackRepository: PlaybackRepository by inject()
     private val httpClient: OkHttpClient by inject()
     private val settings: SettingsRepository by inject()
+    private val mediaCache: Cache by inject()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
@@ -110,7 +112,8 @@ class PlaybackService : MediaSessionService() {
                 .newBuilder()
                 .addNetworkInterceptor(YouTubeStreamingInterceptor())
                 .build()
-        val dataSourceFactory = DefaultDataSource.Factory(this, OkHttpDataSource.Factory(client))
+        val dataSourceFactory =
+            MediaCacheDataSourceFactory(mediaCache, DefaultDataSource.Factory(this, OkHttpDataSource.Factory(client)))
         val resolver = YouTubeSourceResolver(youtube, dataSourceFactory, Dispatchers.Default)
         return ExoPlayer
             .Builder(this)

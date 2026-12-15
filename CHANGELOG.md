@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Media disk cache (512 MB, least recently used first): seeking back, replaying and
+  resuming a video reuse the bytes already loaded, even after its stream URLs expired.
+  Live streams are not cached. Not a download: nothing plays offline.
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;
