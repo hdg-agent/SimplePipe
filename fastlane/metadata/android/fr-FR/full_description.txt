@@ -17,6 +17,7 @@
 <ul>
 <li>Lecture en arrière-plan, picture-in-picture, file d'attente, toutes les qualités et langues audio.</li>
 <li>Sous-titres, vitesse de lecture, et limite de qualité en données mobiles.</li>
+<li>Détails de la vidéo : description avec horodatages cliquables, vidéos similaires, et commentaires avec leurs réponses.</li>
 </ul>
 
 <p>SimplePipe est dérivé de NewPipe et utilise NewPipe Extractor. Il n'affiche aucune publicité et ne contient aucun pistage. C'est un logiciel libre sous licence GNU GPL v3.</p>

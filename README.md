@@ -1,75 +1,135 @@
-# SimplePipe
+<p align="center">
+  <img src="docs/brand/simplepipe-icon.svg" width="112" alt="SimplePipe logo">
+</p>
 
-A lightweight, privacy-friendly YouTube client for Android, focused on local
-subscriptions, a rich subscription feed and watched/unwatched tracking.
+<h1 align="center">SimplePipe</h1>
 
-> Status: early development (phase 0, foundation). Not usable yet.
+<p align="center">
+  A lightweight, private YouTube client for Android.<br>
+  No Google account, no ads, no tracking: your subscriptions and history stay on your device.
+</p>
 
-## Goals
+<p align="center">
+  <a href="https://github.com/hdg-agent/SimplePipe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/hdg-agent/SimplePipe?include_prereleases&sort=semver"></a>
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84">
+  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
+</p>
 
-- YouTube only, no account: subscriptions, playlists and history stay on the device.
-- A subscription feed that goes further back than the 15 latest videos per channel.
-- Explicit watched / unwatched state, with filters and bulk actions.
-- Import and export compatible with [NewPipe](https://github.com/TeamNewPipe/NewPipe) backups.
-- A modern Material 3 interface, built with Jetpack Compose.
+> **Status: alpha.** Every planned feature is implemented (phases 0 to 8 of the
+> [roadmap](docs/ROADMAP.md)). The first signed release, `0.1.0-alpha.1`, is being prepared.
 
-The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) and the main decisions in
-[docs/adr](docs/adr).
+## Features
 
-## Installation
+**Subscriptions and feed**
+- Local subscriptions, organised in groups, refreshed in the background (interval and Wi-Fi
+  only are configurable).
+- A deep feed: months of videos per channel, not only the 15 latest of the RSS feed.
+- Watched and unwatched state on every video, with filters, a Shorts toggle and resume
+  positions.
+
+**Library and search**
+- Local playlists, playlists saved from YouTube, and a watch history you can pause or clear.
+- Search with suggestions, filters (videos, channels, playlists) and a local query history.
+- Channel and playlist screens.
+
+**Player**
+- Background playback with system media controls, picture-in-picture, a queue, "Play next".
+- Every quality and audio language, playback speed, subtitles and automatic captions, a
+  quality limit on mobile data.
+- A details panel: description with working timestamps, related videos and comments with
+  their replies.
+- A 512 MB media cache, so seeking back and replaying do not download the same bytes again.
+  It is not a download feature: nothing plays offline.
+
+**NewPipe compatibility**
+- Imports NewPipe backups (`.zip`, database versions 1 to 9) and subscription exports
+  (`.json`), and can apply the NewPipe settings SimplePipe shares.
+- Exports in NewPipe's formats, so moving back to NewPipe stays possible.
+
+**Interface**
+- Material 3 and Jetpack Compose, in the logo's red, light and dark, with optional dynamic
+  colors.
+- English and French. TalkBack support across lists, player and settings.
+
+What SimplePipe deliberately leaves out: other services than YouTube, trending and
+category pages, live and donation menus, and downloads.
+
+## Install
 
 Signed APKs are attached to each [GitHub release](https://github.com/hdg-agent/SimplePipe/releases).
-To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium)
-(details in [docs/RELEASING.md](docs/RELEASING.md#installing-with-obtainium)).
+For automatic updates, add `https://github.com/hdg-agent/SimplePipe` to
+[Obtainium](https://github.com/ImranR98/Obtainium)
+([details](docs/RELEASING.md#installing-with-obtainium)). IzzyOnDroid and F-Droid are planned
+([docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)); SimplePipe will not be on Google Play.
 
-## Building
+Coming from NewPipe: in NewPipe, *Settings > Backup and restore > Export database*, then in
+SimplePipe, *Subscriptions > Import* and pick the `.zip`. Both apps can be installed side by side.
 
-Requirements: JDK 21 and the Android SDK (compile SDK 37.1).
+## Build
+
+Requirements: JDK 21 and the Android SDK (compile SDK 37.1). Gradle and every other tool
+are fetched by the wrapper.
 
 ```sh
 ./gradlew assembleDebug          # debug APK, application id com.hdg.simplepipe.debug
-./gradlew testDebugUnitTest      # unit tests
-./gradlew spotlessApply          # format Kotlin, Gradle and XML files
+./gradlew testDebugUnitTest      # unit and Robolectric Compose UI tests
 ./gradlew lintDebug              # Android lint
+./gradlew spotlessApply          # format Kotlin, Gradle and XML files
 ```
 
-## Project layout
+Release builds are reproducible: building the same commit twice gives the same bytes
+(checked by the Reproducibility workflow).
+
+## Architecture
+
+Kotlin only, Jetpack Compose and Material 3, Koin, Navigation 3, Room, DataStore, Media3,
+WorkManager, Coil and OkHttp. YouTube is reached through
+[NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor), behind the
+`core:extractor` module. Each structural decision has an ADR in [docs/adr](docs/adr).
 
 | Module | Role |
 | --- | --- |
-| `app` | Application shell: activity, navigation, dependency injection |
-| `core:backup` | NewPipe backup and subscriptions import and export |
-| `core:data` | Repositories: subscriptions and feed refresh |
+| `app` | Application shell: activity, navigation, dependency injection, Baseline Profile |
+| `core:backup` | NewPipe backup and subscriptions import and export, NewPipe settings |
+| `core:data` | Repositories: subscriptions, feed refresh, library, history, search, settings |
 | `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
-| `core:designsystem` | Material 3 theme and shared UI components |
-| `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM) |
-| `core:player` | Media3 playback service: queue, background playback, notification, resume positions |
+| `core:designsystem` | Material 3 theme, colors and shared UI components |
+| `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM), playback sources, comments |
+| `core:player` | Media3 playback service: queue, background playback, notification, media cache, resume |
 | `core:ui` | UI shared by features: video, channel and playlist rows, paging, errors, "Add to playlist" |
-| `baselineprofile` | Baseline Profile generator and startup benchmarks (manual workflow) |
 | `feature:channel` | Channel screen: header, subscribe, videos |
 | `feature:feed` | Feed screen: watched filter, groups, Shorts, pull to refresh |
 | `feature:library` | Library tab: local playlists, saved playlists, history |
-| `feature:player` | Player screen, mini player, picture-in-picture, quality, audio language and speed |
+| `feature:player` | Player screen, mini player, picture-in-picture, details panel, quality, audio, speed |
 | `feature:playlist` | YouTube playlist screen, with saving to the library |
 | `feature:search` | Search screen: suggestions, history, filters, results |
-| `feature:settings` | Settings screen: theme, feed, player, privacy, about |
+| `feature:settings` | Settings screen: appearance, feed, player, privacy, about |
 | `feature:subscriptions` | Subscriptions screen: list, unsubscribe, NewPipe import and export |
+| `baselineprofile` | Baseline Profile generator and startup benchmarks (manual workflow) |
 | `build-logic` | Gradle convention plugins shared by all modules |
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [ROADMAP.md](docs/ROADMAP.md) | Phases and their scope |
+| [docs/adr](docs/adr) | Architecture decision records |
+| [CHANGELOG.md](CHANGELOG.md) | User-visible changes |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Workflow, commit and code style, tests |
+| [RELEASING.md](docs/RELEASING.md) | Signing key, versioning, publishing a release, Obtainium |
+| [DISTRIBUTION.md](docs/DISTRIBUTION.md) | Store metadata, IzzyOnDroid and F-Droid |
+| [PERFORMANCE.md](docs/PERFORMANCE.md) | Baseline Profile and benchmarks |
+| [docs/brand](docs/brand) | Logo and color sources |
 
 ## Relationship with NewPipe
 
-SimplePipe is a ground-up rewrite inspired by NewPipe. It relies on
-[NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) and reads and writes
-NewPipe backup formats. The NewPipe code base this project was forked from remains
-available, unmodified, on the `dev` branch for reference.
+SimplePipe is a ground-up rewrite inspired by NewPipe. It relies on NewPipe Extractor and
+reads and writes NewPipe backup formats. The NewPipe code base this project was forked
+from remains available, unmodified, on the `dev` branch for reference.
 
 SimplePipe is not affiliated with or endorsed by NewPipe e.V. "NewPipe" is a registered
 word mark of NewPipe e.V.
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## License
 
-[GPL-3.0-or-later](LICENSE).
+SimplePipe is free software, released under the [GPL-3.0-or-later](LICENSE).

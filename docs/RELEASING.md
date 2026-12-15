@@ -23,7 +23,16 @@ key. Keep the keystore and its passwords in a password manager and an offline ba
      -keyalg RSA -keysize 4096 -validity 10000
    ```
 
-2. Encode it: `base64 -w0 simplepipe-release.jks > keystore.b64` (macOS: `base64 -i simplepipe-release.jks -o keystore.b64`).
+   On Windows, `keytool` ships with Android Studio
+   (`"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`) and with any JDK.
+   Android Studio can also create it: *Build > Generate Signed App Bundle or APK > Create new*.
+   The keystore is PKCS12, so the key password is the keystore password.
+
+2. Encode it:
+   - Linux: `base64 -w0 simplepipe-release.jks > keystore.b64`
+   - macOS: `base64 -i simplepipe-release.jks -o keystore.b64`
+   - Windows (PowerShell):
+     `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\simplepipe-release.jks")) | Set-Content -NoNewline keystore.b64`
 3. In the repository, Settings > Secrets and variables > Actions, add:
 
    | Secret | Value |
