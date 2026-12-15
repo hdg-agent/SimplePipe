@@ -1,7 +1,6 @@
 package com.hdg.simplepipe.feature.feed
 
 import android.content.Context
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -18,7 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.hdg.simplepipe.core.ui.R as UiR
 
-/** The feed on Robolectric: empty states, the watched filter and the watched toggle. */
+/** The feed on Robolectric: empty states, the watched toggle and the watched filter in the top bar. */
 @RunWith(RobolectricTestRunner::class)
 class FeedContentTest {
     @get:Rule
@@ -47,15 +46,26 @@ class FeedContentTest {
     }
 
     @Test
-    fun videosCanBeMarkedWatchedAndTheFilterChanged() {
+    fun videosCanBeMarkedWatched() {
         show(FeedUiState(entries = listOf(entry(id = 7)), isLoading = false))
 
         compose.onNodeWithText("Video 7").assertExists()
         compose.onNodeWithContentDescription(context.getString(UiR.string.ui_mark_watched)).performClick()
         assertEquals(7L to true, watchedChange)
+    }
 
-        compose.onNodeWithText(string(R.string.feed_filter_unwatched)).assertIsSelected()
+    @Test
+    fun theEyeChangesTheWatchedFilter() {
+        compose.setContent {
+            SimplePipeTheme {
+                WatchedFilterButton(selected = WatchedFilter.UNWATCHED, onSelect = { watchedFilter = it })
+            }
+        }
+        val unwatched = string(R.string.feed_filter_unwatched)
+
+        compose.onNodeWithContentDescription(context.getString(R.string.feed_filter_menu, unwatched)).performClick()
         compose.onNodeWithText(string(R.string.feed_filter_all)).performClick()
+
         assertEquals(WatchedFilter.ALL, watchedFilter)
     }
 
@@ -65,9 +75,7 @@ class FeedContentTest {
                 FeedContent(
                     state = state.copy(filter = FeedFilter()),
                     onRefresh = {},
-                    onWatchedFilterChange = { watchedFilter = it },
                     onGroupChange = {},
-                    onIncludeShortsChange = {},
                     onWatchedChange = { id, watched -> watchedChange = id to watched },
                     onLoadMore = {},
                     onOpenSubscriptions = { openedSubscriptions++ },

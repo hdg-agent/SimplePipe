@@ -15,13 +15,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -29,16 +31,19 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.hdg.simplepipe.core.data.model.FeedFilter
 import com.hdg.simplepipe.core.data.model.RefreshProgress
 import com.hdg.simplepipe.core.data.model.SubscriptionGroup
 import com.hdg.simplepipe.core.data.model.VideoEntry
@@ -47,6 +52,7 @@ import com.hdg.simplepipe.core.data.toVideoItem
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
+import com.hdg.simplepipe.core.ui.TopBarActions
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
 import com.hdg.simplepipe.core.ui.WatchedToggle
@@ -87,13 +93,14 @@ fun FeedScreen(
             }
         }
     }
+    TopBarActions {
+        WatchedFilterButton(selected = state.filter.watched, onSelect = viewModel::setWatchedFilter)
+    }
     Box(modifier = modifier.fillMaxSize()) {
         FeedContent(
             state = state,
             onRefresh = viewModel::refresh,
-            onWatchedFilterChange = viewModel::setWatchedFilter,
             onGroupChange = viewModel::setGroup,
-            onIncludeShortsChange = viewModel::setIncludeShorts,
             onWatchedChange = viewModel::setWatched,
             onLoadMore = viewModel::loadMore,
             onOpenSubscriptions = onOpenSubscriptions,
@@ -108,9 +115,7 @@ fun FeedScreen(
 internal fun FeedContent(
     state: FeedUiState,
     onRefresh: () -> Unit,
-    onWatchedFilterChange: (WatchedFilter) -> Unit,
     onGroupChange: (Long?) -> Unit,
-    onIncludeShortsChange: (Boolean) -> Unit,
     onWatchedChange: (Long, Boolean) -> Unit,
     onLoadMore: () -> Unit,
     onOpenSubscriptions: () -> Unit,
@@ -118,12 +123,10 @@ internal fun FeedContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        FeedFilters(
-            filter = state.filter,
+        GroupFilters(
+            selectedGroupId = state.filter.groupId,
             groups = state.groups,
-            onWatchedFilterChange = onWatchedFilterChange,
             onGroupChange = onGroupChange,
-            onIncludeShortsChange = onIncludeShortsChange,
         )
         RefreshIndicator(state.refresh)
         PullToRefreshBox(
@@ -142,51 +145,72 @@ internal fun FeedContent(
 }
 
 @Composable
-private fun FeedFilters(
-    filter: FeedFilter,
+private fun GroupFilters(
+    selectedGroupId: Long?,
     groups: List<SubscriptionGroup>,
-    onWatchedFilterChange: (WatchedFilter) -> Unit,
     onGroupChange: (Long?) -> Unit,
-    onIncludeShortsChange: (Boolean) -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        val options = listOf(WatchedFilter.UNWATCHED, WatchedFilter.ALL, WatchedFilter.WATCHED)
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = filter.watched == option,
-                    onClick = { onWatchedFilterChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                ) {
-                    Text(stringResource(option.label))
-                }
-            }
-        }
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    if (groups.isEmpty()) return
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = selectedGroupId == null,
+            onClick = { onGroupChange(null) },
+            label = { Text(stringResource(R.string.feed_filter_all_groups)) },
+        )
+        groups.forEach { group ->
             FilterChip(
-                selected = filter.includeShorts,
-                onClick = { onIncludeShortsChange(!filter.includeShorts) },
-                label = { Text(stringResource(R.string.feed_filter_shorts)) },
+                selected = selectedGroupId == group.id,
+                onClick = { onGroupChange(group.id) },
+                label = { Text(group.name) },
             )
-            if (groups.isNotEmpty()) {
-                FilterChip(
-                    selected = filter.groupId == null,
-                    onClick = { onGroupChange(null) },
-                    label = { Text(stringResource(R.string.feed_filter_all_groups)) },
+        }
+    }
+}
+
+/**
+ * An eye that opens the choice between unwatched, all and watched videos.
+ * It is crossed out while only unwatched videos are shown, the default.
+ */
+@Composable
+internal fun WatchedFilterButton(
+    selected: WatchedFilter,
+    onSelect: (WatchedFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                painter =
+                    painterResource(
+                        if (selected ==
+                            WatchedFilter.UNWATCHED
+                        ) {
+                            R.drawable.ic_visibility_off
+                        } else {
+                            R.drawable.ic_visibility
+                        },
+                    ),
+                contentDescription = stringResource(R.string.feed_filter_menu, stringResource(selected.label)),
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(WatchedFilter.UNWATCHED, WatchedFilter.ALL, WatchedFilter.WATCHED).forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.label)) },
+                    onClick = {
+                        expanded = false
+                        onSelect(option)
+                    },
+                    leadingIcon = { RadioButton(selected = option == selected, onClick = null) },
                 )
-                groups.forEach { group ->
-                    FilterChip(
-                        selected = filter.groupId == group.id,
-                        onClick = { onGroupChange(group.id) },
-                        label = { Text(group.name) },
-                    )
-                }
             }
         }
     }
@@ -304,9 +328,7 @@ private fun FeedContentPreview() {
                     isLoading = false,
                 ),
             onRefresh = {},
-            onWatchedFilterChange = {},
             onGroupChange = {},
-            onIncludeShortsChange = {},
             onWatchedChange = { _, _ -> },
             onLoadMore = {},
             onOpenSubscriptions = {},

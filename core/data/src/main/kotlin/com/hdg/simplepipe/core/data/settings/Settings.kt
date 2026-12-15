@@ -13,6 +13,8 @@ data class Settings(
     val feedRefreshInterval: RefreshInterval = RefreshInterval.SIX_HOURS,
     /** Background feed refreshes only on Wi-Fi or other unmetered networks. */
     val feedRefreshUnmeteredOnly: Boolean = false,
+    /** YouTube Shorts are listed in the feed. */
+    val feedShowShorts: Boolean = true,
     /** Highest video height on metered networks (mobile data), or null for no limit. */
     val maxVideoHeightMetered: Int? = 720,
     /** Highest video height on unmetered networks, or null for no limit. */

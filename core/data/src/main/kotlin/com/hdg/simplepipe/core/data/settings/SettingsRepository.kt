@@ -45,6 +45,8 @@ class SettingsRepository(
 
     suspend fun setFeedRefreshUnmeteredOnly(enabled: Boolean) = set { it[FEED_REFRESH_UNMETERED_ONLY] = enabled }
 
+    suspend fun setFeedShowShorts(enabled: Boolean) = set { it[FEED_SHOW_SHORTS] = enabled }
+
     suspend fun setMaxVideoHeight(
         metered: Boolean,
         height: Int?,
@@ -76,6 +78,7 @@ class SettingsRepository(
             feedHorizonDays = this[FEED_HORIZON_DAYS]?.takeIf { it > 0 } ?: defaults.feedHorizonDays,
             feedRefreshInterval = enumOrDefault(this[FEED_REFRESH_INTERVAL], defaults.feedRefreshInterval),
             feedRefreshUnmeteredOnly = this[FEED_REFRESH_UNMETERED_ONLY] ?: defaults.feedRefreshUnmeteredOnly,
+            feedShowShorts = this[FEED_SHOW_SHORTS] ?: defaults.feedShowShorts,
             maxVideoHeightMetered = heightOrDefault(this[MAX_HEIGHT_METERED], defaults.maxVideoHeightMetered),
             maxVideoHeightUnmetered = heightOrDefault(this[MAX_HEIGHT_UNMETERED], defaults.maxVideoHeightUnmetered),
             backgroundPlayback = this[BACKGROUND_PLAYBACK] ?: defaults.backgroundPlayback,
@@ -109,6 +112,7 @@ class SettingsRepository(
         val FEED_HORIZON_DAYS = intPreferencesKey("feed_horizon_days")
         val FEED_REFRESH_INTERVAL = stringPreferencesKey("feed_refresh_interval")
         val FEED_REFRESH_UNMETERED_ONLY = booleanPreferencesKey("feed_refresh_unmetered_only")
+        val FEED_SHOW_SHORTS = booleanPreferencesKey("feed_show_shorts")
         val MAX_HEIGHT_METERED = intPreferencesKey("max_video_height_metered")
         val MAX_HEIGHT_UNMETERED = intPreferencesKey("max_video_height_unmetered")
         val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")

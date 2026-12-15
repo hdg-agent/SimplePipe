@@ -3,8 +3,8 @@
     <string name="feed_filter_unwatched">Non vues</string>
     <string name="feed_filter_all">Toutes</string>
     <string name="feed_filter_watched">Vues</string>
-    <string name="feed_filter_shorts">Shorts</string>
     <string name="feed_filter_all_groups">Toutes les chaînes</string>
+    <string name="feed_filter_menu">Vidéos affichées : %1$s</string>
     <string name="feed_no_subscriptions">Abonnez-vous à des chaînes, ou importez vos abonnements NewPipe, pour construire votre fil.</string>
     <string name="feed_open_subscriptions">Aller aux abonnements</string>
     <string name="feed_empty">Aucune vidéo pour l\'instant. Tirez vers le bas pour actualiser.</string>

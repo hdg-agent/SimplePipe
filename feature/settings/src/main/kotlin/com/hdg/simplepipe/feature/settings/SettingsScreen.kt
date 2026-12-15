@@ -63,6 +63,7 @@ fun SettingsScreen(
                 onFeedHorizon = viewModel::setFeedHorizonDays,
                 onFeedRefreshInterval = viewModel::setFeedRefreshInterval,
                 onFeedRefreshUnmeteredOnly = viewModel::setFeedRefreshUnmeteredOnly,
+                onFeedShowShorts = viewModel::setFeedShowShorts,
                 onMaxVideoHeight = viewModel::setMaxVideoHeight,
                 onBackgroundPlayback = viewModel::setBackgroundPlayback,
                 onAutoPictureInPicture = viewModel::setAutoPictureInPicture,
@@ -83,6 +84,7 @@ internal class SettingsActions(
     val onFeedHorizon: (Int) -> Unit = {},
     val onFeedRefreshInterval: (RefreshInterval) -> Unit = {},
     val onFeedRefreshUnmeteredOnly: (Boolean) -> Unit = {},
+    val onFeedShowShorts: (Boolean) -> Unit = {},
     val onMaxVideoHeight: (metered: Boolean, height: Int?) -> Unit = { _, _ -> },
     val onBackgroundPlayback: (Boolean) -> Unit = {},
     val onAutoPictureInPicture: (Boolean) -> Unit = {},
@@ -177,6 +179,14 @@ private fun LazyListScope.feedSection(
             checked = settings.feedRefreshUnmeteredOnly,
             enabled = settings.feedRefreshInterval != RefreshInterval.OFF,
             onCheckedChange = actions.onFeedRefreshUnmeteredOnly,
+        )
+    }
+    item(key = "feed-shorts") {
+        SwitchRow(
+            title = stringResource(R.string.settings_feed_show_shorts),
+            summary = stringResource(R.string.settings_feed_show_shorts_summary),
+            checked = settings.feedShowShorts,
+            onCheckedChange = actions.onFeedShowShorts,
         )
     }
 }

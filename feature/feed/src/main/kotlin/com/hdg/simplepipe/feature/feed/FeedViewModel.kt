@@ -9,6 +9,7 @@ import com.hdg.simplepipe.core.data.model.RefreshProgress
 import com.hdg.simplepipe.core.data.model.SubscriptionGroup
 import com.hdg.simplepipe.core.data.model.VideoEntry
 import com.hdg.simplepipe.core.data.model.WatchedFilter
+import com.hdg.simplepipe.core.data.settings.SettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -46,8 +48,18 @@ sealed interface FeedMessage {
 class FeedViewModel(
     private val feedRepository: FeedRepository,
     subscriptionRepository: SubscriptionRepository,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
-    private val filter = MutableStateFlow(FeedFilter())
+    private val chosenFilter = MutableStateFlow(FeedFilter())
+
+    /** The filter chosen on the screen, with whether Shorts are listed from the settings. */
+    private val filter =
+        combine(chosenFilter, settingsRepository.settings.map { it.feedShowShorts }.distinctUntilChanged()) {
+            filter,
+            showShorts,
+            ->
+            filter.copy(includeShorts = showShorts)
+        }
     private val limit = MutableStateFlow(PAGE_SIZE)
     private val messageChannel = Channel<FeedMessage>(Channel.BUFFERED)
 
@@ -82,8 +94,6 @@ class FeedViewModel(
 
     fun setGroup(groupId: Long?) = updateFilter { it.copy(groupId = groupId) }
 
-    fun setIncludeShorts(include: Boolean) = updateFilter { it.copy(includeShorts = include) }
-
     /** Shows more videos; called when the list nears its end. */
     fun loadMore() {
         if (uiState.value.canLoadMore) limit.update { it + PAGE_SIZE }
@@ -99,13 +109,13 @@ class FeedViewModel(
     /** Refreshes the subscriptions of the selected group, or all of them. */
     fun refresh() {
         viewModelScope.launch {
-            val report = feedRepository.refresh(filter.value.groupId)
+            val report = feedRepository.refresh(chosenFilter.value.groupId)
             messageChannel.send(FeedMessage.Refreshed(report.newVideos, report.failures.size))
         }
     }
 
     private fun updateFilter(transform: (FeedFilter) -> FeedFilter) {
-        filter.update(transform)
+        chosenFilter.update(transform)
         limit.value = PAGE_SIZE
     }
 

@@ -24,6 +24,8 @@ the repositories (history, searches).
   - Repositories take small `suspend () -> T` providers (feed horizon, record history,
     remember searches, resume playback), wired in `dataModule`. They read the value at
     the moment they need it, so a change applies at once, and tests pass constants.
+  - `FeedViewModel` combines the "show Shorts" setting with the filter chosen on screen
+    (watched state, group), so a change applies to the open feed at once.
   - `FeedRefreshScheduler.follow(settings)` keeps the WorkManager schedule in line with
     the interval and Wi-Fi-only choice, or cancels it when refresh is off.
   - The playback service caps the automatic video quality by network type (metered or
