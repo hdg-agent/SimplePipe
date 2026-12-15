@@ -20,6 +20,9 @@ uses [Semantic Versioning](https://semver.org/).
 - NewPipe backup import reads NewPipe's settings (`preferences.json`) and offers to apply
   those SimplePipe has: theme, resolutions, watch and search history, resume playback,
   background playback and picture-in-picture (ADR 0003).
+- Media disk cache (512 MB, least recently used first): seeking back, replaying and
+  resuming a video reuse the bytes already loaded, even after its stream URLs expired.
+  Live streams are not cached. Not a download: nothing plays offline.
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;
