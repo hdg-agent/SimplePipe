@@ -87,6 +87,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+import androidx.media3.ui.compose.modifiers.resizeWithContentScale
+import androidx.media3.ui.compose.state.rememberPresentationState
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.player.NoPlayableStreamException
@@ -370,20 +372,21 @@ private fun VideoArea(
             ) { controlsVisible = !controlsVisible },
         contentAlignment = Alignment.Center,
     ) {
-        val ratio = state.aspectRatio
-        if (ratio != null) {
-            PlayerSurface(
-                player = state.player,
-                surfaceType = SURFACE_TYPE_SURFACE_VIEW,
-                modifier = Modifier.aspectRatio(ratio),
-            )
-        } else {
-            // Audio only or loading: show the thumbnail.
+        // The surface must exist before the first frame: the player only reports the video
+        // size once it renders a frame, and renders none without a surface.
+        val presentation = rememberPresentationState(state.player)
+        PlayerSurface(
+            player = state.player,
+            surfaceType = SURFACE_TYPE_SURFACE_VIEW,
+            modifier = Modifier.fillMaxSize().resizeWithContentScale(ContentScale.Fit, presentation.videoSizeDp),
+        )
+        if (presentation.coverSurface) {
+            // Audio only, or no frame yet: show the thumbnail.
             AsyncImage(
                 model = state.metadata.artworkUri?.toString(),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().background(Color.Black),
             )
         }
         Subtitles(
