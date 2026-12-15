@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -48,14 +50,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -73,6 +75,9 @@ import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.player.NoPlayableStreamException
 import com.hdg.simplepipe.core.player.toVideoItem
+import com.hdg.simplepipe.core.ui.LoadMoreEffect
+import com.hdg.simplepipe.core.ui.Loadable
+import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.formatDuration
 import com.hdg.simplepipe.core.ui.messageRes
@@ -82,7 +87,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
 
 /**
- * The player: the video with its controls, its title and the queue. In landscape and in
+ * The player: the video with its controls, then its details (description, counts, uploader)
+ * and tabs for the queue, the related videos and the comments. In landscape and in
  * picture-in-picture the video fills the screen. Leaving the screen keeps playing the audio
  * only (no video is downloaded) until the user comes back.
  */
@@ -91,19 +97,61 @@ fun PlayerScreen(
     onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel = koinViewModel(),
+    detailsViewModel: VideoDetailsViewModel = koinViewModel(),
 ) {
     val player by viewModel.player.collectAsStateWithLifecycle()
     val autoPictureInPicture by viewModel.autoPictureInPicture.collectAsStateWithLifecycle()
+    val details by detailsViewModel.uiState.collectAsStateWithLifecycle()
     val connected = player
     if (connected == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else {
+        val playback = LocalVideoPlayback.current
+        val uriHandler = LocalUriHandler.current
+        val currentOnOpenChannel by rememberUpdatedState(onOpenChannel)
+        val actions =
+            remember(connected, detailsViewModel, playback, uriHandler) {
+                DetailsActions(
+                    onRetryDetails = detailsViewModel::loadDetails,
+                    onOpenComments = detailsViewModel::loadComments,
+                    onLoadMoreComments = detailsViewModel::loadMoreComments,
+                    onToggleReplies = detailsViewModel::toggleReplies,
+                    onLoadMoreReplies = detailsViewModel::loadMoreReplies,
+                    onPlayRelated = { video -> playback.play(listOf(video), startIndex = 0) },
+                    onOpenChannel = { url -> currentOnOpenChannel(url) },
+                    onLink = { link ->
+                        val seconds =
+                            detailsViewModel.uiState.value.url
+                                ?.let { timestampSeconds(link, it) }
+                        if (seconds != null) {
+                            connected.seekTo(seconds * MILLIS_PER_SECOND)
+                            connected.play()
+                        } else {
+                            openOutside(uriHandler, link)
+                        }
+                    },
+                )
+            }
         PlayerContent(
             player = connected,
             autoPictureInPicture = autoPictureInPicture,
-            onOpenChannel = onOpenChannel,
+            details = details,
+            actions = actions,
+            onShowVideo = detailsViewModel::show,
             modifier = modifier,
         )
+    }
+}
+
+/** Opens [link] in the app that handles it; does nothing when no app does. */
+private fun openOutside(
+    uriHandler: UriHandler,
+    link: String,
+) {
+    try {
+        uriHandler.openUri(link)
+    } catch (_: IllegalArgumentException) {
+        // No app can open the link.
     }
 }
 
@@ -111,10 +159,16 @@ fun PlayerScreen(
 private fun PlayerContent(
     player: Player,
     autoPictureInPicture: Boolean,
-    onOpenChannel: (String) -> Unit,
+    details: VideoDetailsUiState,
+    actions: DetailsActions,
+    onShowVideo: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberPlayerState(player)
+    val currentOnShowVideo by rememberUpdatedState(onShowVideo)
+    LaunchedEffect(state.mediaId) {
+        state.mediaId?.let(currentOnShowVideo)
+    }
     val isInPictureInPicture = rememberIsInPictureInPicture()
     val windowSize = LocalWindowInfo.current.containerSize
     val isLandscape = windowSize.width > windowSize.height
@@ -154,7 +208,7 @@ private fun PlayerContent(
                     modifier = Modifier.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
                     onOpenSettings = { settingsOpen = true },
                 )
-                QueueList(state = state, onOpenChannel = onOpenChannel, modifier = Modifier.weight(1f))
+                DetailsList(state = state, details = details, actions = actions, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -418,72 +472,77 @@ private fun ErrorOverlay(
 }
 
 @Composable
-private fun QueueList(
+private fun DetailsList(
     state: PlayerState,
-    onOpenChannel: (String) -> Unit,
+    details: VideoDetailsUiState,
+    actions: DetailsActions,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier = modifier) {
-        item(key = "header") {
-            Column(Modifier.padding(16.dp)) {
-                Text(
-                    text =
-                        state.metadata.title
-                            ?.toString()
-                            .orEmpty(),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val uploader = state.metadata.artist?.toString()
-                val uploaderUrl =
-                    state.queue
-                        .getOrNull(state.currentIndex)
-                        ?.toVideoItem()
-                        ?.uploaderUrl
-                if (uploader != null) {
-                    Text(
-                        text = uploader,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier =
-                            Modifier
-                                .padding(top = 4.dp)
-                                .clickable(
-                                    enabled = uploaderUrl != null,
-                                    onClickLabel = stringResource(UiR.string.ui_open_channel),
-                                    role = Role.Button,
-                                ) { uploaderUrl?.let(onOpenChannel) },
-                    )
-                }
-            }
+    val tabs =
+        buildList {
+            if (state.queue.size > 1) add(DetailsTab.QUEUE)
+            add(DetailsTab.RELATED)
+            add(DetailsTab.COMMENTS)
         }
-        if (state.queue.size > 1) {
-            item(key = "queue") {
-                Text(
-                    text = stringResource(R.string.player_queue),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-            itemsIndexed(state.queue, key = { index, item -> "$index:${item.mediaId}" }) { index, item ->
-                val current = index == state.currentIndex
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .background(
-                                if (current) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                            ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Spacer(Modifier.width(4.dp))
-                    VideoCard(
-                        video = item.toVideoItem().toCardData(),
-                        onClick = { if (!current) state.player.seekToDefaultPosition(index) },
-                    )
-                }
-            }
+    var chosenTab by rememberSaveable { mutableStateOf<DetailsTab?>(null) }
+    val tab = chosenTab?.takeIf { it in tabs } ?: tabs.first()
+    val currentOnOpenComments by rememberUpdatedState(actions.onOpenComments)
+    LaunchedEffect(tab, details.url) {
+        if (tab == DetailsTab.COMMENTS) currentOnOpenComments()
+    }
+    val listState = rememberLazyListState()
+    LoadMoreEffect(
+        listState = listState,
+        canLoadMore = tab == DetailsTab.COMMENTS && details.commentList.canLoadMore,
+        onLoadMore = actions.onLoadMoreComments,
+    )
+    val current = state.queue.getOrNull(state.currentIndex)?.toVideoItem()
+    LazyColumn(state = listState, modifier = modifier) {
+        item(key = "header") {
+            DetailsHeader(
+                title =
+                    state.metadata.title
+                        ?.toString()
+                        .orEmpty(),
+                uploader = state.metadata.artist?.toString(),
+                uploaderUrl = current?.uploaderUrl,
+                details = details.details,
+                actions = actions,
+            )
+        }
+        item(key = "tabs") {
+            DetailsTabs(
+                tabs = tabs,
+                selected = tab,
+                commentCount = (details.comments as? Loadable.Loaded)?.value?.count,
+                onSelect = { chosenTab = it },
+            )
+        }
+        when (tab) {
+            DetailsTab.QUEUE -> queue(state)
+            DetailsTab.RELATED -> relatedVideos(details.details, actions)
+            DetailsTab.COMMENTS -> comments(details, actions)
+        }
+    }
+}
+
+private fun LazyListScope.queue(state: PlayerState) {
+    itemsIndexed(state.queue, key = { index, item -> "$index:${item.mediaId}" }) { index, item ->
+        val current = index == state.currentIndex
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        if (current) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Spacer(Modifier.width(4.dp))
+            VideoCard(
+                video = item.toVideoItem().toCardData(),
+                onClick = { if (!current) state.player.seekToDefaultPosition(index) },
+            )
         }
     }
 }

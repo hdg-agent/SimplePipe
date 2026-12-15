@@ -8,14 +8,20 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Video details panel in the player (ADR 0012): view and like counts, uploader with
+  avatar and subscribers, expandable description with working links (timestamps seek the
+  player), and tabs for the queue, related videos and comments. Comments load on demand,
+  with pinned, hearted, edited and uploader markers, and replies shown per comment.
+- Opening a video extracts it once for both the player and the details panel (a
+  five-minute in-memory cache of video details).
 - Release engineering (ADR 0011):
   - Baseline Profile generator and startup/frame benchmarks (`:baselineprofile`), run by
     the manual Performance workflow on a Gradle managed emulator;
   - a manual Reproducibility workflow that builds the release twice and compares the
     bytes;
   - F-Droid/IzzyOnDroid store metadata in English and French (`fastlane/`).
-- New logo (decision D9): a play sign drawn as an open pipe, with adaptive and themed
-  (monochrome) launcher icons. Sources in `docs/brand/`.
+- New logo (decision D9): a white play sign cut by a diagonal slash on a red gradient,
+  with adaptive and themed (monochrome) launcher icons. Sources in `docs/brand/`.
 - Subtitles in the player: YouTube's written subtitles and automatic captions, chosen in
   the playback settings; the chosen language carries over to the next videos. Their size
   follows the system caption preferences.
