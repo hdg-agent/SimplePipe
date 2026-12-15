@@ -47,9 +47,13 @@ class SettingsContentTest {
     @Test
     fun aSwitchRowTogglesAsOneSwitch() {
         var enabled: Boolean? = null
-        show(SettingsActions(onDynamicColor = { enabled = it }))
+        show(
+            SettingsActions(onBackgroundPlayback = { enabled = it }),
+            settings = Settings(backgroundPlayback = false),
+        )
 
-        val row = hasText(string(R.string.settings_dynamic_color)) and isSwitch()
+        val row = hasText(string(R.string.settings_background_playback)) and isSwitch()
+        compose.onNode(hasScrollAction()).performScrollToNode(row)
         compose.onNode(row).assertIsOff().performClick()
 
         assertEquals(true, enabled)
@@ -69,10 +73,13 @@ class SettingsContentTest {
         assertEquals(1, cleared)
     }
 
-    private fun show(actions: SettingsActions) {
+    private fun show(
+        actions: SettingsActions,
+        settings: Settings = Settings(),
+    ) {
         compose.setContent {
             SimplePipeTheme {
-                SettingsContent(settings = Settings(), appVersion = AppVersion("1.0.0", 100001), actions = actions)
+                SettingsContent(settings = settings, appVersion = AppVersion("1.0.0", 100001), actions = actions)
             }
         }
     }
