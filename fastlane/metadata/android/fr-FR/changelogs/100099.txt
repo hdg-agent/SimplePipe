@@ -1,0 +1,7 @@
+Première version stable.
+- Bouton plein écran dans le lecteur.
+- Filtre vues / non vues en icône œil dans la barre du haut.
+- Réglage « Afficher les Shorts ».
+- Barre du bas compacte, sans libellés.
+- Corrige les zones transparentes lors du geste retour depuis les réglages.
+- Mémoire réduite : les écrans libèrent leurs données à la fermeture ; caches de miniatures bornés.
