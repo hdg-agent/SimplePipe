@@ -63,6 +63,10 @@ key. Keep the keystore and its passwords in a password manager and an offline ba
    git push origin vX.Y.Z
    ```
 
+Without git at hand, step 3 can be done from GitHub instead: *Actions > Release > Run
+workflow* on `main`. The run tags `main` with `v` + `simplepipe.versionName` itself (as
+`github-actions[bot]`, annotated, unsigned), after the APK is built and verified.
+
 The workflow checks that the tag matches `simplepipe.versionName` and that the changelog has
 a matching section, builds and signs the APK, verifies the signature, then publishes the
 release with the changelog section and the signing certificate fingerprint as notes.
