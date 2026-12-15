@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0-alpha.3] - 2026-12-15
+
+### Fixed
+
+- The player showed only the thumbnail while the sound played: the video surface appeared
+  once the video size was known, but the player only learns that size by rendering a frame to
+  a surface. The surface is now always there, covered by the thumbnail until the first frame.
+
 ## [0.1.0-alpha.2] - 2026-12-15
 
 ### Fixed
