@@ -4,3 +4,4 @@
 - Vitesse et qualité mémorisées.
 - Bouton pour remplir l'écran.
 - Mode ambiant : une lueur aux couleurs de la vidéo autour d'elle (désactivable).
+- Langue des sous-titres par défaut, avec la traduction automatique de YouTube.

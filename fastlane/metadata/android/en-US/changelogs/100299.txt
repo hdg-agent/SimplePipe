@@ -4,3 +4,4 @@
 - Speed and quality are remembered.
 - Fill-the-screen button.
 - Ambient mode: a glow in the video's colors around it (can be turned off).
+- Default subtitle language, with YouTube's automatic translation.
