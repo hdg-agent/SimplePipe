@@ -111,6 +111,7 @@ class VideoDetailsViewModelTest {
             assertEquals(CommentsSummary(count = 2, isDisabled = false), (state.comments as Loadable.Loaded).value)
 
             viewModel.show(VIDEO_B)
+            advanceUntilIdle()
             assertEquals(CommentSort.TOP, viewModel.uiState.value.commentSort)
         }
 
