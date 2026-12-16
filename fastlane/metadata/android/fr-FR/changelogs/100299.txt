@@ -1,0 +1,7 @@
+- Commentaires triés par Populaires ou Plus récents.
+- Les pages de chaîne montrent les vidéos vues et la progression.
+- Double tap pour avancer ou reculer de 10 s.
+- Vitesse et qualité mémorisées.
+- Bouton pour remplir l'écran.
+- Mode ambiant : une lueur aux couleurs de la vidéo autour d'elle (désactivable).
+- Langue des sous-titres par défaut, avec la traduction automatique de YouTube.
