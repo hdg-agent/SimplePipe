@@ -106,7 +106,7 @@ internal fun ChannelContent(
                 }
                 items(state.videos.items, key = { it.url }) { video ->
                     VideoCard(
-                        video = video.toCardData(),
+                        video = video.toCardData(state.videoStates[video.url]),
                         onClick = { playback.play(state.videos.items, state.videos.items.indexOf(video)) },
                         trailing = { VideoMenuButton(video = video) },
                     )

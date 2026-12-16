@@ -20,3 +20,9 @@ data class VideoEntry(
     val watched: Boolean,
     val positionMs: Long,
 )
+
+/** The user's state for a video: watched flag and resume position in milliseconds. */
+data class VideoState(
+    val watched: Boolean,
+    val positionMs: Long,
+)

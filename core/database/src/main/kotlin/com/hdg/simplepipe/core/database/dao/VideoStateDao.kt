@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
+import com.hdg.simplepipe.core.database.model.UrlVideoState
 import com.hdg.simplepipe.core.database.model.VideoStateEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -17,6 +18,16 @@ abstract class VideoStateDao {
 
     @Query("SELECT * FROM video_states")
     abstract suspend fun getAll(): List<VideoStateEntity>
+
+    /** States of the stored videos among [urls]; videos never watched nor started have none. */
+    @Query(
+        """
+        SELECT v.url AS url, s.watched AS watched, s.position_ms AS position_ms
+        FROM video_states s JOIN videos v ON v.id = s.video_id
+        WHERE v.url IN (:urls) AND (s.watched OR s.position_ms > 0)
+        """,
+    )
+    abstract fun observeByUrls(urls: List<String>): Flow<List<UrlVideoState>>
 
     @Upsert
     abstract suspend fun upsert(state: VideoStateEntity)

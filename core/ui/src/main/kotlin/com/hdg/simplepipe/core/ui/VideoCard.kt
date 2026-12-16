@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.data.model.VideoEntry
+import com.hdg.simplepipe.core.data.model.VideoState
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import com.hdg.simplepipe.core.extractor.model.Availability
 import com.hdg.simplepipe.core.extractor.model.VideoItem
@@ -76,7 +77,8 @@ fun VideoEntry.toCardData() =
         positionMs = positionMs,
     )
 
-fun VideoItem.toCardData() =
+/** [state] is the user's state for the video, when it was watched or started. */
+fun VideoItem.toCardData(state: VideoState? = null) =
     VideoCardData(
         url = url,
         title = title,
@@ -88,6 +90,8 @@ fun VideoItem.toCardData() =
         isLive = type == VideoType.LIVE,
         isShort = isShort,
         isMembersOnly = availability == Availability.MEMBERS_ONLY,
+        watched = state?.watched == true,
+        positionMs = state?.positionMs ?: 0,
     )
 
 /**

@@ -36,3 +36,11 @@ data class HistoryVideo(
     @ColumnInfo(name = "position_ms")
     val positionMs: Long,
 )
+
+/** The user's state for the video at [url], for lists of videos that come from YouTube. */
+data class UrlVideoState(
+    val url: String,
+    val watched: Boolean,
+    @ColumnInfo(name = "position_ms")
+    val positionMs: Long,
+)

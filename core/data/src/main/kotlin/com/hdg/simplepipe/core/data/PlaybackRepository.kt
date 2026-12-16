@@ -1,8 +1,12 @@
 package com.hdg.simplepipe.core.data
 
 import androidx.room3.withWriteTransaction
+import com.hdg.simplepipe.core.data.model.VideoState
 import com.hdg.simplepipe.core.database.SimplePipeDatabase
 import com.hdg.simplepipe.core.extractor.model.VideoItem
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * What the player stores: the watch history, resume positions and the watched state of videos
@@ -18,6 +22,20 @@ class PlaybackRepository(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val stateDao = database.videoStateDao()
+
+    /**
+     * The watched state and position of the videos among [urls] that the user watched or
+     * started, by URL; the others are absent. For lists from YouTube, such as a channel's videos.
+     */
+    fun observeStates(urls: List<String>): Flow<Map<String, VideoState>> =
+        if (urls.isEmpty()) {
+            flowOf(emptyMap())
+        } else {
+            // SQLite limits the number of bound parameters: long lists are queried in chunks.
+            combine(urls.distinct().chunked(MAX_URLS_PER_QUERY).map(stateDao::observeByUrls)) { chunks ->
+                chunks.asList().flatten().associate { it.url to VideoState(it.watched, it.positionMs) }
+            }
+        }
 
     /**
      * Records that [video] starts playing, in the history unless it is disabled, and returns
@@ -58,6 +76,9 @@ class PlaybackRepository(
 
         /** A video is finished when less than this remains, or 95 % of it was played. */
         const val END_MARGIN_MS = 10_000L
+
+        /** Well under SQLite's limit on bound parameters (999 before SQLite 3.32). */
+        private const val MAX_URLS_PER_QUERY = 500
 
         fun isFinished(
             positionMs: Long,
