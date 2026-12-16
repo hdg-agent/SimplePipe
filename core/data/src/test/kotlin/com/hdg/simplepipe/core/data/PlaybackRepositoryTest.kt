@@ -4,6 +4,7 @@ import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.hdg.simplepipe.core.data.FakeYouTubeRepository.Companion.video
+import com.hdg.simplepipe.core.data.model.VideoState
 import com.hdg.simplepipe.core.database.SimplePipeDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -44,6 +45,28 @@ class PlaybackRepositoryTest {
             val entry = history.observeHistory(10).first().single()
             assertEquals(2L, entry.watchCount)
             assertEquals(125_000L, entry.video.positionMs)
+        }
+
+    @Test
+    fun statesAreObservedByUrlForWatchedOrStartedVideosOnly() =
+        runTest {
+            val started = video("a", 0, durationSeconds = 600)
+            val finished = video("b", 0, durationSeconds = 600)
+            val untouched = video("c", 0, durationSeconds = 600)
+            listOf(started, finished, untouched).forEach { playback.start(it) }
+            playback.savePosition(started.url, positionMs = 125_000, durationMs = 600_000)
+            playback.savePosition(finished.url, positionMs = 599_000, durationMs = 600_000)
+
+            val states = playback.observeStates(listOf(started.url, finished.url, untouched.url, "unknown")).first()
+
+            assertEquals(
+                mapOf(
+                    started.url to VideoState(watched = false, positionMs = 125_000),
+                    finished.url to VideoState(watched = true, positionMs = 0),
+                ),
+                states,
+            )
+            assertEquals(emptyMap<String, VideoState>(), playback.observeStates(emptyList()).first())
         }
 
     @Test

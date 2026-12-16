@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.Comment
+import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.VideoDetails
 import com.hdg.simplepipe.core.ui.Loadable
@@ -36,6 +37,7 @@ data class VideoDetailsUiState(
     val commentList: RemoteList<Comment> = RemoteList(),
     /** Replies shown under a comment, by comment id. */
     val replies: Map<String, RemoteList<Comment>> = emptyMap(),
+    val commentSort: CommentSort = CommentSort.TOP,
 )
 
 data class CommentsSummary(
@@ -54,6 +56,7 @@ class VideoDetailsViewModel(
     private val details = MutableStateFlow<Loadable<VideoDetails>>(Loadable.Loading)
     private val comments = MutableStateFlow<Loadable<CommentsSummary>?>(null)
     private val replies = MutableStateFlow<Map<String, RemoteList<Comment>>>(emptyMap())
+    private val commentSort = MutableStateFlow(CommentSort.TOP)
     private val pager = RemotePager(viewModelScope, key = Comment::id, loadNext = youtube::nextPage)
 
     // Work for the shown video only; cancelled when another video is shown.
@@ -62,6 +65,7 @@ class VideoDetailsViewModel(
 
     val uiState: StateFlow<VideoDetailsUiState> =
         combine(url, details, comments, pager.state, replies, ::VideoDetailsUiState)
+            .combine(commentSort) { state, sort -> state.copy(commentSort = sort) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), VideoDetailsUiState())
 
     /** Shows [videoUrl]; does nothing if it is already shown. */
@@ -71,6 +75,7 @@ class VideoDetailsViewModel(
         url.value = videoUrl
         comments.value = null
         replies.value = emptyMap()
+        commentSort.value = CommentSort.TOP
         pager.reset()
         loadDetails()
     }
@@ -90,15 +95,30 @@ class VideoDetailsViewModel(
 
     /** Loads the first page of comments, unless it is loaded or loading already. */
     fun loadComments() {
-        val videoUrl = url.value ?: return
         if (comments.value.let { it is Loadable.Loaded || it is Loadable.Loading }) return
+        fetchComments(knownCount = null)
+    }
+
+    /** Shows the comments in [sort] order, loading them again from YouTube. */
+    fun setCommentSort(sort: CommentSort) {
+        val loaded = (comments.value as? Loadable.Loaded)?.value ?: return
+        if (commentSort.value == sort || loaded.isDisabled) return
+        commentSort.value = sort
+        fetchComments(knownCount = loaded.count)
+    }
+
+    /** [knownCount] stands in when YouTube does not repeat the count, as for the newest order. */
+    private fun fetchComments(knownCount: Long?) {
+        val videoUrl = url.value ?: return
+        val sort = commentSort.value
         comments.value = Loadable.Loading
+        replies.value = emptyMap()
         videoScope.launch {
             comments.value =
                 try {
-                    val loaded = youtube.comments(videoUrl)
+                    val loaded = youtube.comments(videoUrl, sort)
                     pager.reset(loaded.page)
-                    Loadable.Loaded(CommentsSummary(loaded.count, loaded.isDisabled))
+                    Loadable.Loaded(CommentsSummary(loaded.count ?: knownCount, loaded.isDisabled))
                 } catch (exception: ExtractionException) {
                     Loadable.Failed(exception)
                 }

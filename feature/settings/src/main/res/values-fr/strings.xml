@@ -29,6 +29,12 @@
     <string name="settings_player">Lecteur</string>
     <string name="settings_max_height_metered">Qualité maximale en données mobiles</string>
     <string name="settings_max_height_unmetered">Qualité maximale en Wi-Fi</string>
+    <string name="settings_video_height">Qualité vidéo</string>
+    <string name="settings_video_height_auto">Automatique</string>
+    <string name="settings_playback_speed">Vitesse de lecture</string>
+    <string name="settings_playback_speed_normal">Normale</string>
+    <string name="settings_ambient_mode">Mode ambiant</string>
+    <string name="settings_ambient_mode_summary">Une lueur aux couleurs de la vidéo autour d’elle, quand elle ne remplit pas l’écran</string>
     <string name="settings_subtitle_language">Langue des sous-titres</string>
     <string name="settings_subtitle_language_none">Aucune</string>
     <string name="settings_no_limit">Sans limite</string>

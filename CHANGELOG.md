@@ -6,6 +6,18 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Comments can be sorted by YouTube's "Top" order or newest first (ADR 0015).
+- Channel pages show which videos were watched, and how far started ones were played.
+- Double tap on the right of the video to go forward 10 seconds, on the left to go back;
+  repeated double taps add up.
+- The speed and a fixed quality chosen in the player are kept for the next videos and after a
+  restart; both can also be set in *Settings > Player*.
+- A button to fill the screen with the video (cropped) or fit it back.
+- Ambient mode: a glow in the video's colors around it when it does not fill its area, and
+  under it in portrait. On by default; *Settings > Player* turns it off.
+
 ## [0.1.1] - 2026-12-15
 
 ### Added

@@ -6,6 +6,8 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
+import com.hdg.simplepipe.core.player.videoHeight
+import com.hdg.simplepipe.core.player.withVideoHeight
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

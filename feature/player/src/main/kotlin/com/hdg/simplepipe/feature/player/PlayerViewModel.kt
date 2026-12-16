@@ -27,6 +27,12 @@ class PlayerViewModel(
             .map { it.autoPictureInPicture }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = false)
 
+    /** Whether the video glows in its own colors around it (ambient mode). */
+    val ambientMode: StateFlow<Boolean> =
+        settings.settings
+            .map { it.ambientMode }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = false)
+
     /** The subtitle language of the settings, shown by default and translated to when missing. */
     val subtitleLanguage: StateFlow<String?> =
         settings.settings

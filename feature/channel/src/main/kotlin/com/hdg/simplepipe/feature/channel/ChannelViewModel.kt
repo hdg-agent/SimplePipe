@@ -2,7 +2,9 @@ package com.hdg.simplepipe.feature.channel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hdg.simplepipe.core.data.PlaybackRepository
 import com.hdg.simplepipe.core.data.SubscriptionRepository
+import com.hdg.simplepipe.core.data.model.VideoState
 import com.hdg.simplepipe.core.data.work.FeedRefreshScheduler
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
@@ -11,10 +13,14 @@ import com.hdg.simplepipe.core.extractor.model.VideoItem
 import com.hdg.simplepipe.core.ui.Loadable
 import com.hdg.simplepipe.core.ui.RemoteList
 import com.hdg.simplepipe.core.ui.RemotePager
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,17 +30,27 @@ data class ChannelUiState(
     /** The subscription to this channel, or null when not subscribed. */
     val subscriptionId: Long? = null,
     val isChangingSubscription: Boolean = false,
+    /** The user's state for the listed videos that were watched or started, by URL. */
+    val videoStates: Map<String, VideoState> = emptyMap(),
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ChannelViewModel(
     private val url: String,
     private val youtube: YouTubeRepository,
     private val subscriptions: SubscriptionRepository,
     private val refreshScheduler: FeedRefreshScheduler,
+    playback: PlaybackRepository,
 ) : ViewModel() {
     private val channel = MutableStateFlow<Loadable<ChannelDetails>>(Loadable.Loading)
     private val changingSubscription = MutableStateFlow(false)
     private val pager = RemotePager(viewModelScope, key = VideoItem::url, loadNext = youtube::nextPage)
+
+    private val videoStates =
+        pager.state
+            .map { list -> list.items.map(VideoItem::url) }
+            .distinctUntilChanged()
+            .flatMapLatest(playback::observeStates)
 
     val uiState: StateFlow<ChannelUiState> =
         combine(
@@ -43,7 +59,8 @@ class ChannelViewModel(
             subscriptions.observeSubscriptionId(url),
             changingSubscription,
             ::ChannelUiState,
-        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ChannelUiState())
+        ).combine(videoStates) { state, states -> state.copy(videoStates = states) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ChannelUiState())
 
     init {
         load()

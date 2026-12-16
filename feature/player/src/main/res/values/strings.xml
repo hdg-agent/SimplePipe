@@ -6,8 +6,12 @@
     <string name="player_previous">Previous video</string>
     <string name="player_seek_back">Back 10 seconds</string>
     <string name="player_seek_forward">Forward 10 seconds</string>
+    <string name="player_seek_forward_seconds">+%1$d s</string>
+    <string name="player_seek_back_seconds">−%1$d s</string>
     <string name="player_settings">Playback settings</string>
     <string name="player_picture_in_picture">Picture-in-picture</string>
+    <string name="player_stretch">Fill the screen</string>
+    <string name="player_fit">Fit to screen</string>
     <string name="player_fullscreen">Full screen</string>
     <string name="player_exit_fullscreen">Exit full screen</string>
     <string name="player_quality">Quality</string>
@@ -44,6 +48,8 @@
     <string name="player_comments_count">Comments · %s</string>
     <string name="player_comments_disabled">Comments are turned off for this video.</string>
     <string name="player_comments_empty">No comments yet.</string>
+    <string name="player_comments_sort_top">Top</string>
+    <string name="player_comments_sort_newest">Newest</string>
     <string name="player_comment_pinned">Pinned</string>
     <string name="player_comment_hearted">Hearted by the creator</string>
     <string name="player_comment_edited">(edited)</string>

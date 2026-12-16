@@ -6,6 +6,12 @@ import org.koin.dsl.module
 val channelModule =
     module {
         viewModel { params ->
-            ChannelViewModel(url = params.get(), youtube = get(), subscriptions = get(), refreshScheduler = get())
+            ChannelViewModel(
+                url = params.get(),
+                youtube = get(),
+                subscriptions = get(),
+                refreshScheduler = get(),
+                playback = get(),
+            )
         }
     }

@@ -12,6 +12,7 @@
 | 7. Release | Signing, reproducible builds, Baseline Profiles, Macrobenchmark, F-Droid | First public release |
 | 8. Completion | Video details panel (description, related videos, comments), theme in the logo's red, media disk cache, NewPipe preferences import, Compose UI tests | |
 | 9. 0.1.0 and after | Fullscreen button, watched filter in the top bar, Shorts setting, compact bottom bar, per-screen ViewModels (ADR 0013); default subtitle language with YouTube translation (ADR 0014) | 0.1.0 published 2026-12-15 |
+| 10. Player comfort | Comment sort, watched videos on channels, double-tap seek, remembered speed and quality, fill the screen, ambient mode (ADR 0015) | |
 
 Next candidates, not scheduled: IzzyOnDroid then F-Droid listing (store screenshots needed),
 real NewPipe backups as test fixtures, Macrobenchmark results on a physical device.

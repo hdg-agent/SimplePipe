@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -56,6 +57,19 @@ class SettingsRepository(
         preferences[key] = height ?: NO_LIMIT
     }
 
+    suspend fun setPlaybackSpeed(speed: Float) {
+        require(speed > 0f) { "The playback speed must be positive, got $speed" }
+        set { it[PLAYBACK_SPEED] = speed }
+    }
+
+    /** Fixes the video height for the next videos, or lets the player adapt when null. */
+    suspend fun setVideoHeight(height: Int?) =
+        set { preferences ->
+            if (height == null) preferences.remove(VIDEO_HEIGHT) else preferences[VIDEO_HEIGHT] = height
+        }
+
+    suspend fun setAmbientMode(enabled: Boolean) = set { it[AMBIENT_MODE] = enabled }
+
     suspend fun setBackgroundPlayback(enabled: Boolean) = set { it[BACKGROUND_PLAYBACK] = enabled }
 
     suspend fun setAutoPictureInPicture(enabled: Boolean) = set { it[AUTO_PICTURE_IN_PICTURE] = enabled }
@@ -92,6 +106,9 @@ class SettingsRepository(
             feedShowShorts = this[FEED_SHOW_SHORTS] ?: defaults.feedShowShorts,
             maxVideoHeightMetered = heightOrDefault(this[MAX_HEIGHT_METERED], defaults.maxVideoHeightMetered),
             maxVideoHeightUnmetered = heightOrDefault(this[MAX_HEIGHT_UNMETERED], defaults.maxVideoHeightUnmetered),
+            playbackSpeed = this[PLAYBACK_SPEED]?.takeIf { it > 0f } ?: defaults.playbackSpeed,
+            videoHeight = this[VIDEO_HEIGHT]?.takeIf { it > 0 } ?: defaults.videoHeight,
+            ambientMode = this[AMBIENT_MODE] ?: defaults.ambientMode,
             backgroundPlayback = this[BACKGROUND_PLAYBACK] ?: defaults.backgroundPlayback,
             autoPictureInPicture = this[AUTO_PICTURE_IN_PICTURE] ?: defaults.autoPictureInPicture,
             subtitleLanguage = this[SUBTITLE_LANGUAGE]?.takeIf(String::isNotBlank) ?: defaults.subtitleLanguage,
@@ -127,6 +144,9 @@ class SettingsRepository(
         val FEED_SHOW_SHORTS = booleanPreferencesKey("feed_show_shorts")
         val MAX_HEIGHT_METERED = intPreferencesKey("max_video_height_metered")
         val MAX_HEIGHT_UNMETERED = intPreferencesKey("max_video_height_unmetered")
+        val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
+        val VIDEO_HEIGHT = intPreferencesKey("video_height")
+        val AMBIENT_MODE = booleanPreferencesKey("ambient_mode")
         val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         val AUTO_PICTURE_IN_PICTURE = booleanPreferencesKey("auto_picture_in_picture")
         val SUBTITLE_LANGUAGE = stringPreferencesKey("subtitle_language")

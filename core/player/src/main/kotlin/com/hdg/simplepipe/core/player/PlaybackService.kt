@@ -76,6 +76,9 @@ class PlaybackService : MediaSessionService() {
         val capper = VideoHeightCapper(player)
         player.addListener(capper)
         scope.launch { videoHeightCap(this@PlaybackService, settings).collect(capper::update) }
+        val defaults = PlaybackDefaults(player, settings, scope)
+        player.addListener(defaults)
+        defaults.restore()
         val subtitles = SubtitleLanguagePreference(player)
         scope.launch {
             settings.settings

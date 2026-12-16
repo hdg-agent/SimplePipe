@@ -3,6 +3,7 @@ package com.hdg.simplepipe.core.data
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.Availability
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
+import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.Comments
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
@@ -77,7 +78,10 @@ class FakeYouTubeRepository : YouTubeRepository {
 
     override suspend fun video(url: String): VideoDetails = throw UnsupportedOperationException()
 
-    override suspend fun comments(videoUrl: String): Comments = throw UnsupportedOperationException()
+    override suspend fun comments(
+        videoUrl: String,
+        sort: CommentSort,
+    ): Comments = throw UnsupportedOperationException()
 
     override suspend fun playlist(url: String): PlaylistDetails = throw UnsupportedOperationException()
 

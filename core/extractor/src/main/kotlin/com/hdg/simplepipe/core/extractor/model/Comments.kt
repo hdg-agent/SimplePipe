@@ -6,13 +6,22 @@ package com.hdg.simplepipe.core.extractor.model
  * @property count total number of comments YouTube reports, or null when unknown.
  * @property isDisabled true when the uploader turned comments off, or for a live stream (its
  *   comments are a live chat); [page] is then empty.
- * @property page first page of top-level comments, in YouTube's "top comments" order.
+ * @property page first page of top-level comments, in the order asked for (see [CommentSort]).
  */
 data class Comments(
     val count: Long?,
     val isDisabled: Boolean,
     val page: ListPage<Comment>,
 )
+
+/** The order of a video's comments, as YouTube's own sort menu offers it. */
+enum class CommentSort {
+    /** YouTube's "Top comments": relevance, mostly likes and replies. The default. */
+    TOP,
+
+    /** Most recent first. */
+    NEWEST,
+}
 
 /**
  * A comment or a reply.

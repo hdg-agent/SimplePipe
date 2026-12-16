@@ -39,6 +39,12 @@ class SettingsViewModel(
 
     fun setSubtitleLanguage(language: String?) = launch { repository.setSubtitleLanguage(language) }
 
+    fun setVideoHeight(height: Int?) = launch { repository.setVideoHeight(height) }
+
+    fun setPlaybackSpeed(speed: Float) = launch { repository.setPlaybackSpeed(speed) }
+
+    fun setAmbientMode(enabled: Boolean) = launch { repository.setAmbientMode(enabled) }
+
     fun setMaxVideoHeight(
         metered: Boolean,
         height: Int?,

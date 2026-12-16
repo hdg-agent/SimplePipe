@@ -6,8 +6,12 @@
     <string name="player_previous">Vidéo précédente</string>
     <string name="player_seek_back">Reculer de 10 secondes</string>
     <string name="player_seek_forward">Avancer de 10 secondes</string>
+    <string name="player_seek_forward_seconds">+%1$d s</string>
+    <string name="player_seek_back_seconds">−%1$d s</string>
     <string name="player_settings">Paramètres de lecture</string>
     <string name="player_picture_in_picture">Picture-in-picture</string>
+    <string name="player_stretch">Remplir l’écran</string>
+    <string name="player_fit">Adapter à l’écran</string>
     <string name="player_fullscreen">Plein écran</string>
     <string name="player_exit_fullscreen">Quitter le plein écran</string>
     <string name="player_quality">Qualité</string>
@@ -44,6 +48,8 @@
     <string name="player_comments_count">Commentaires · %s</string>
     <string name="player_comments_disabled">Les commentaires sont désactivés pour cette vidéo.</string>
     <string name="player_comments_empty">Aucun commentaire pour l’instant.</string>
+    <string name="player_comments_sort_top">Populaires</string>
+    <string name="player_comments_sort_newest">Plus récents</string>
     <string name="player_comment_pinned">Épinglé</string>
     <string name="player_comment_hearted">Le créateur a mis un cœur</string>
     <string name="player_comment_edited">(modifié)</string>

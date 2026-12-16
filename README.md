@@ -31,16 +31,17 @@
 **Library and search**
 - Local playlists, playlists saved from YouTube, and a watch history you can pause or clear.
 - Search with suggestions, filters (videos, channels, playlists) and a local query history.
-- Channel and playlist screens.
+- Channel and playlist screens; channel videos show what you watched.
 
 **Player**
 - Background playback with system media controls, picture-in-picture, a queue, "Play next".
-- Fullscreen button, every quality and audio language, playback speed, and a quality limit
-  on mobile data.
+- Fullscreen, fill-the-screen and double-tap seeking, every quality and audio language,
+  playback speed; the speed and a chosen quality are remembered; a quality limit on mobile data.
+- Ambient mode: a glow in the video's colors around it (can be turned off).
 - Subtitles and automatic captions, with a default language for every video. A video without
   subtitles in that language gets YouTube's automatic translation.
 - A details panel: description with working timestamps, related videos and comments with
-  their replies.
+  their replies, sorted by top or newest.
 - A 512 MB media cache, so seeking back and replaying do not download the same bytes again.
   It is not a download feature: nothing plays offline.
 

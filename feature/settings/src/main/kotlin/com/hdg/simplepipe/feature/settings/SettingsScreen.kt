@@ -43,6 +43,7 @@ import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
 import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import org.koin.compose.viewmodel.koinViewModel
+import java.text.NumberFormat
 
 private const val SOURCE_URL = "https://github.com/hdg-agent/SimplePipe"
 private const val NEWPIPE_URL = "https://github.com/TeamNewPipe/NewPipe"
@@ -67,6 +68,9 @@ fun SettingsScreen(
                 onFeedRefreshUnmeteredOnly = viewModel::setFeedRefreshUnmeteredOnly,
                 onFeedShowShorts = viewModel::setFeedShowShorts,
                 onSubtitleLanguage = viewModel::setSubtitleLanguage,
+                onVideoHeight = viewModel::setVideoHeight,
+                onPlaybackSpeed = viewModel::setPlaybackSpeed,
+                onAmbientMode = viewModel::setAmbientMode,
                 onMaxVideoHeight = viewModel::setMaxVideoHeight,
                 onBackgroundPlayback = viewModel::setBackgroundPlayback,
                 onAutoPictureInPicture = viewModel::setAutoPictureInPicture,
@@ -89,6 +93,9 @@ internal class SettingsActions(
     val onFeedRefreshUnmeteredOnly: (Boolean) -> Unit = {},
     val onFeedShowShorts: (Boolean) -> Unit = {},
     val onSubtitleLanguage: (String?) -> Unit = {},
+    val onVideoHeight: (Int?) -> Unit = {},
+    val onPlaybackSpeed: (Float) -> Unit = {},
+    val onAmbientMode: (Boolean) -> Unit = {},
     val onMaxVideoHeight: (metered: Boolean, height: Int?) -> Unit = { _, _ -> },
     val onBackgroundPlayback: (Boolean) -> Unit = {},
     val onAutoPictureInPicture: (Boolean) -> Unit = {},
@@ -107,6 +114,8 @@ private enum class SettingsDialog {
     MAX_HEIGHT_METERED,
     MAX_HEIGHT_UNMETERED,
     SUBTITLE_LANGUAGE,
+    VIDEO_HEIGHT,
+    PLAYBACK_SPEED,
     CLEAR_WATCH_HISTORY,
     CLEAR_SEARCH_HISTORY,
 }
@@ -216,11 +225,35 @@ private fun LazyListScope.playerSection(
             onClick = { open(SettingsDialog.MAX_HEIGHT_UNMETERED) },
         )
     }
+    item(key = "video-height") {
+        ChoiceRow(
+            title = stringResource(R.string.settings_video_height),
+            value =
+                settings.videoHeight?.let { stringResource(R.string.settings_height, it) }
+                    ?: stringResource(R.string.settings_video_height_auto),
+            onClick = { open(SettingsDialog.VIDEO_HEIGHT) },
+        )
+    }
+    item(key = "playback-speed") {
+        ChoiceRow(
+            title = stringResource(R.string.settings_playback_speed),
+            value = speedLabel(settings.playbackSpeed),
+            onClick = { open(SettingsDialog.PLAYBACK_SPEED) },
+        )
+    }
     item(key = "subtitle-language") {
         ChoiceRow(
             title = stringResource(R.string.settings_subtitle_language),
             value = subtitleLanguageName(settings.subtitleLanguage),
             onClick = { open(SettingsDialog.SUBTITLE_LANGUAGE) },
+        )
+    }
+    item(key = "ambient") {
+        SwitchRow(
+            title = stringResource(R.string.settings_ambient_mode),
+            summary = stringResource(R.string.settings_ambient_mode_summary),
+            checked = settings.ambientMode,
+            onCheckedChange = actions.onAmbientMode,
         )
     }
     item(key = "background") {
@@ -362,6 +395,31 @@ private fun SettingsDialogs(
                 selected = if (metered) settings.maxVideoHeightMetered else settings.maxVideoHeightUnmetered,
                 label = { heightLabel(it) },
                 onSelect = { actions.onMaxVideoHeight(metered, it) },
+                onDismiss = onDismiss,
+            )
+        }
+
+        SettingsDialog.VIDEO_HEIGHT -> {
+            ChoiceDialog(
+                title = stringResource(R.string.settings_video_height),
+                options = listOf<Int?>(null) + Settings.VIDEO_HEIGHT_CHOICES,
+                selected = settings.videoHeight,
+                label = { height ->
+                    height?.let { stringResource(R.string.settings_height, it) }
+                        ?: stringResource(R.string.settings_video_height_auto)
+                },
+                onSelect = actions.onVideoHeight,
+                onDismiss = onDismiss,
+            )
+        }
+
+        SettingsDialog.PLAYBACK_SPEED -> {
+            ChoiceDialog(
+                title = stringResource(R.string.settings_playback_speed),
+                options = Settings.SPEED_CHOICES,
+                selected = settings.playbackSpeed,
+                label = { speedLabel(it) },
+                onSelect = actions.onPlaybackSpeed,
                 onDismiss = onDismiss,
             )
         }
@@ -532,6 +590,14 @@ private fun ConfirmDialog(
         },
     )
 }
+
+@Composable
+private fun speedLabel(speed: Float): String =
+    if (speed == 1f) {
+        stringResource(R.string.settings_playback_speed_normal)
+    } else {
+        NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(speed) + "×"
+    }
 
 @Composable
 private fun subtitleLanguageName(tag: String?): String =
