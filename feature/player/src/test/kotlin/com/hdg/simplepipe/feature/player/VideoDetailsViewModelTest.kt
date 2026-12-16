@@ -4,6 +4,7 @@ import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.Availability
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.extractor.model.Comment
+import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.Comments
 import com.hdg.simplepipe.core.extractor.model.Description
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
@@ -92,6 +93,28 @@ class VideoDetailsViewModelTest {
         }
 
     @Test
+    fun theCommentSortReloadsAndKeepsTheCount() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            viewModel.show(VIDEO_A)
+            viewModel.setCommentSort(CommentSort.NEWEST) // Ignored before the comments load.
+            viewModel.loadComments()
+            advanceUntilIdle()
+
+            viewModel.setCommentSort(CommentSort.NEWEST)
+            viewModel.setCommentSort(CommentSort.NEWEST)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertEquals(listOf(CommentSort.TOP, CommentSort.NEWEST), youtube.commentSorts)
+            assertEquals(CommentSort.NEWEST, state.commentSort)
+            assertEquals(CommentsSummary(count = 2, isDisabled = false), (state.comments as Loadable.Loaded).value)
+
+            viewModel.show(VIDEO_B)
+            assertEquals(CommentSort.TOP, viewModel.uiState.value.commentSort)
+        }
+
+    @Test
     fun anotherVideoStartsOver() =
         runTest(dispatcher) {
             val viewModel = viewModel()
@@ -133,6 +156,7 @@ class VideoDetailsViewModelTest {
     private class FakeRepository : YouTubeRepository {
         val videoCalls = mutableListOf<String>()
         val commentCalls = mutableListOf<String>()
+        val commentSorts = mutableListOf<CommentSort>()
         var failing = false
         private val replies = PageCursor<Comment> { error("Loaded through nextPage") }
 
@@ -142,10 +166,15 @@ class VideoDetailsViewModelTest {
             return details(url)
         }
 
-        override suspend fun comments(videoUrl: String): Comments {
+        override suspend fun comments(
+            videoUrl: String,
+            sort: CommentSort,
+        ): Comments {
             commentCalls += videoUrl
+            commentSorts += sort
             return Comments(
-                count = 2,
+                // YouTube does not repeat the count in the newest order.
+                count = if (sort == CommentSort.TOP) 2 else null,
                 isDisabled = false,
                 page = ListPage(listOf(comment("first", replies), comment("second", null)), next = null),
             )

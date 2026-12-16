@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.Comment
+import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.Description
 import com.hdg.simplepipe.core.extractor.model.VideoDetails
 import com.hdg.simplepipe.core.extractor.model.VideoItem
@@ -76,6 +78,7 @@ internal enum class DetailsTab {
 internal class DetailsActions(
     val onRetryDetails: () -> Unit,
     val onOpenComments: () -> Unit,
+    val onCommentSort: (CommentSort) -> Unit,
     val onLoadMoreComments: () -> Unit,
     val onToggleReplies: (Comment) -> Unit,
     val onLoadMoreReplies: (String) -> Unit,
@@ -318,7 +321,13 @@ internal fun LazyListScope.comments(
     state: VideoDetailsUiState,
     actions: DetailsActions,
 ) {
-    when (val summary = state.comments) {
+    val summary = state.comments
+    if (summary is Loadable.Loading || (summary is Loadable.Loaded && !summary.value.isDisabled)) {
+        item(key = "comments-sort") {
+            CommentSortChips(selected = state.commentSort, onSelect = actions.onCommentSort)
+        }
+    }
+    when (summary) {
         null, Loadable.Loading -> {
             item(key = "comments-loading") {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -350,6 +359,35 @@ internal fun LazyListScope.comments(
                     loadMoreFooter(state.commentList, actions.onLoadMoreComments)
                 }
             }
+        }
+    }
+}
+
+/** YouTube's two comment orders. "Top" is YouTube's relevance order, mostly likes and replies. */
+@Composable
+private fun CommentSortChips(
+    selected: CommentSort,
+    onSelect: (CommentSort) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CommentSort.entries.forEach { sort ->
+            FilterChip(
+                selected = sort == selected,
+                onClick = { onSelect(sort) },
+                label = {
+                    Text(
+                        stringResource(
+                            when (sort) {
+                                CommentSort.TOP -> R.string.player_comments_sort_top
+                                CommentSort.NEWEST -> R.string.player_comments_sort_newest
+                            },
+                        ),
+                    )
+                },
+            )
         }
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,6 +71,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -123,6 +125,7 @@ fun PlayerScreen(
     val player by viewModel.player.collectAsStateWithLifecycle()
     val autoPictureInPicture by viewModel.autoPictureInPicture.collectAsStateWithLifecycle()
     val subtitleLanguage by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
+    val ambientMode by viewModel.ambientMode.collectAsStateWithLifecycle()
     val details by detailsViewModel.uiState.collectAsStateWithLifecycle()
     val connected = player
     if (connected == null) {
@@ -136,6 +139,7 @@ fun PlayerScreen(
                 DetailsActions(
                     onRetryDetails = detailsViewModel::loadDetails,
                     onOpenComments = detailsViewModel::loadComments,
+                    onCommentSort = detailsViewModel::setCommentSort,
                     onLoadMoreComments = detailsViewModel::loadMoreComments,
                     onToggleReplies = detailsViewModel::toggleReplies,
                     onLoadMoreReplies = detailsViewModel::loadMoreReplies,
@@ -157,6 +161,7 @@ fun PlayerScreen(
         PlayerContent(
             player = connected,
             autoPictureInPicture = autoPictureInPicture,
+            ambientMode = ambientMode,
             subtitleLanguage = subtitleLanguage,
             onSubtitleLanguage = viewModel::setSubtitleLanguage,
             details = details,
@@ -184,6 +189,7 @@ private fun openOutside(
 private fun PlayerContent(
     player: Player,
     autoPictureInPicture: Boolean,
+    ambientMode: Boolean,
     subtitleLanguage: String?,
     onSubtitleLanguage: (String?) -> Unit,
     details: VideoDetailsUiState,
@@ -202,6 +208,14 @@ private fun PlayerContent(
     val isLandscape = windowSize.width > windowSize.height
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val onToggleFullscreen = rememberFullscreenToggle(isFullscreen = isLandscape)
+    var stretched by rememberSaveable { mutableStateOf(false) }
+    val ambientState = rememberAmbientState()
+    val display =
+        VideoDisplay(
+            stretched = stretched,
+            onToggleStretch = { stretched = !stretched },
+            ambient = ambientState.takeIf { ambientMode },
+        )
 
     VideoWhileVisibleEffect(player, isInPictureInPicture)
     ImmersiveEffect(enabled = isLandscape && state.queue.isNotEmpty())
@@ -229,6 +243,7 @@ private fun PlayerContent(
                     modifier = drag.fillMaxSize().background(Color.Black),
                     onOpenSettings = { settingsOpen = true },
                     fullscreen = FullscreenButton(isFullscreen = true, onToggle = onToggleFullscreen),
+                    display = display,
                 )
             }
         }
@@ -241,7 +256,11 @@ private fun PlayerContent(
                         modifier = drag.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
                         onOpenSettings = { settingsOpen = true },
                         fullscreen = FullscreenButton(isFullscreen = false, onToggle = onToggleFullscreen),
+                        display = display,
                     )
+                    if (ambientMode && !stretched) {
+                        AmbientHalo(ambientState, Modifier.fillMaxWidth().height(AMBIENT_HALO_HEIGHT))
+                    }
                     DetailsList(state = state, details = details, actions = actions, modifier = Modifier.weight(1f))
                 }
             }
@@ -366,6 +385,7 @@ private fun VideoArea(
     showControls: Boolean = true,
     onOpenSettings: () -> Unit = {},
     fullscreen: FullscreenButton? = null,
+    display: VideoDisplay = VideoDisplay(),
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     // Controls hide after a few seconds of playback.
@@ -375,25 +395,38 @@ private fun VideoArea(
             controlsVisible = false
         }
     }
+    val seekFeedback = rememberSeekFeedback()
+    val toggleLabel =
+        stringResource(if (controlsVisible) R.string.player_hide_controls else R.string.player_show_controls)
     Box(
         modifier =
-            modifier.clickable(
-                enabled = showControls,
-                onClickLabel =
-                    stringResource(
-                        if (controlsVisible) R.string.player_hide_controls else R.string.player_show_controls,
-                    ),
-            ) { controlsVisible = !controlsVisible },
+            if (showControls) {
+                modifier
+                    .videoTapGestures(state.player, canSeek = !state.isLive, feedback = seekFeedback) {
+                        controlsVisible = !controlsVisible
+                    }.semantics {
+                        onClick(label = toggleLabel) {
+                            controlsVisible = !controlsVisible
+                            true
+                        }
+                    }
+            } else {
+                modifier
+            },
         contentAlignment = Alignment.Center,
     ) {
+        val ambient = display.ambient
+        val scale = if (display.stretched) ContentScale.Crop else ContentScale.Fit
         // The surface must exist before the first frame: the player only reports the video
         // size once it renders a frame, and renders none without a surface.
         val presentation = rememberPresentationState(state.player)
-        PlayerSurface(
-            player = state.player,
-            surfaceType = SURFACE_TYPE_SURFACE_VIEW,
-            modifier = Modifier.fillMaxSize().resizeWithContentScale(ContentScale.Fit, presentation.videoSizeDp),
-        )
+        val surfaceModifier = Modifier.fillMaxSize().resizeWithContentScale(scale, presentation.videoSizeDp)
+        if (ambient != null && showControls) {
+            if (!display.stretched) AmbientGlow(ambient, Modifier.matchParentSize())
+            AmbientPlayerSurface(state.player, ambient, isPlaying = state.isPlaying, modifier = surfaceModifier)
+        } else {
+            PlayerSurface(player = state.player, surfaceType = SURFACE_TYPE_SURFACE_VIEW, modifier = surfaceModifier)
+        }
         if (presentation.coverSurface) {
             // Audio only, or no frame yet: show the thumbnail.
             AsyncImage(
@@ -414,8 +447,9 @@ private fun VideoArea(
             }
 
             showControls -> {
+                SeekIndicator(seekFeedback)
                 AnimatedVisibility(visible = controlsVisible || !state.isPlaying, enter = fadeIn(), exit = fadeOut()) {
-                    Controls(state = state, onOpenSettings = onOpenSettings, fullscreen = fullscreen)
+                    Controls(state = state, onOpenSettings = onOpenSettings, fullscreen = fullscreen, display = display)
                 }
                 if (state.isBuffering && !controlsVisible) CircularProgressIndicator(color = Color.White)
             }
@@ -423,16 +457,34 @@ private fun VideoArea(
     }
 }
 
+/**
+ * How the video fills its area: [stretched] crops it to fill the area (no bars), and
+ * [onToggleStretch] switches; [ambient] is the ambient mode's state, or null when it is off.
+ */
+private class VideoDisplay(
+    val stretched: Boolean = false,
+    val onToggleStretch: (() -> Unit)? = null,
+    val ambient: AmbientState? = null,
+)
+
 @Composable
 private fun Controls(
     state: PlayerState,
     onOpenSettings: () -> Unit,
     fullscreen: FullscreenButton?,
+    display: VideoDisplay,
 ) {
     val player = state.player
     val activity = LocalActivity.current
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM_ALPHA))) {
         Row(Modifier.align(Alignment.TopEnd)) {
+            display.onToggleStretch?.let { onToggle ->
+                ControlButton(
+                    icon = if (display.stretched) R.drawable.ic_fit_screen else R.drawable.ic_crop_free,
+                    description = if (display.stretched) R.string.player_fit else R.string.player_stretch,
+                    onClick = onToggle,
+                )
+            }
             if (activity != null && state.aspectRatio != null) {
                 ControlButton(R.drawable.ic_picture_in_picture, R.string.player_picture_in_picture) {
                     activity.enterPictureInPicture(state.aspectRatio)
@@ -729,6 +781,7 @@ private fun PlaybackException.messageRes(): Int {
 
 private const val VIDEO_AREA_RATIO = 16f / 9f
 private const val CONTROLS_TIMEOUT_MS = 3_000L
+private val AMBIENT_HALO_HEIGHT = 24.dp
 private val SUBTITLES_BOTTOM_PADDING = 24.dp
 private const val SCRIM_ALPHA = 0.4f
 private const val ERROR_SCRIM_ALPHA = 0.7f

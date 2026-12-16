@@ -1,6 +1,7 @@
 package com.hdg.simplepipe.core.extractor
 
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
+import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.Comments
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
@@ -35,8 +36,14 @@ interface YouTubeRepository {
 
     suspend fun video(url: String): VideoDetails
 
-    /** First page of a video's comments. Live streams have a live chat instead: no comments. */
-    suspend fun comments(videoUrl: String): Comments
+    /**
+     * First page of a video's comments, in [sort] order. Live streams have a live chat instead:
+     * no comments. With [CommentSort.NEWEST], [Comments.count] may be null.
+     */
+    suspend fun comments(
+        videoUrl: String,
+        sort: CommentSort = CommentSort.TOP,
+    ): Comments
 
     /** Playlist header and the first page of its videos. */
     suspend fun playlist(url: String): PlaylistDetails

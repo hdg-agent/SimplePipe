@@ -65,6 +65,18 @@ class SettingsRepositoryTest {
         }
 
     @Test
+    fun theSpeedAndAFixedQualityAreKept() =
+        runTest {
+            repository.setPlaybackSpeed(1.5f)
+            repository.setVideoHeight(1080)
+            assertEquals(1.5f, repository.current().playbackSpeed, 0f)
+            assertEquals(1080, repository.current().videoHeight)
+
+            repository.setVideoHeight(null)
+            assertNull(repository.current().videoHeight)
+        }
+
+    @Test
     fun theSubtitleLanguageCanBeSetAndCleared() =
         runTest {
             assertNull(repository.current().subtitleLanguage)

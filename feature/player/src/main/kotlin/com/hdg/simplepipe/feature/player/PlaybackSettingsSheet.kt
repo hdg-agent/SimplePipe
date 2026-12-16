@@ -27,8 +27,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.hdg.simplepipe.core.data.settings.Settings
 import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
 import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
+import com.hdg.simplepipe.core.player.videoHeight
+import com.hdg.simplepipe.core.player.withVideoHeight
 import java.text.NumberFormat
 
 /**
@@ -142,7 +145,7 @@ internal fun PlaybackSettingsSheet(
             }
             if (!state.isLive) {
                 section(R.string.player_speed)
-                items(SPEEDS, key = { "speed:$it" }) { speed ->
+                items(Settings.SPEED_CHOICES, key = { "speed:$it" }) { speed ->
                     Choice(
                         label = if (speed == 1f) stringResource(R.string.player_speed_normal) else speed.asSpeedLabel(),
                         selected = state.speed == speed,
@@ -227,5 +230,3 @@ private fun Choice(
 
 private fun Float.asSpeedLabel(): String =
     NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(this) + "×"
-
-private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)

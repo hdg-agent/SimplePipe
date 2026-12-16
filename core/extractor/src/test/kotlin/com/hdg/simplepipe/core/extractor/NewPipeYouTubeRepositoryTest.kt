@@ -1,5 +1,6 @@
 package com.hdg.simplepipe.core.extractor
 
+import com.hdg.simplepipe.core.extractor.internal.newestCommentsToken
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.PlaybackSource
 import com.hdg.simplepipe.core.extractor.model.SearchFilter
@@ -221,6 +222,16 @@ class NewPipeYouTubeRepositoryTest {
      * Sets NewPipe Extractor up as its own tests do, so that it sends exactly the recorded
      * requests: same localization, consent state, client version and random numbers.
      */
+    @Test
+    fun theNewestCommentsTokenComesFromTheSortMenu() =
+        runRecorded("comments-replies") {
+            // The same request as the extractor's first one; the second menu entry is "Newest".
+            assertEquals(
+                "Eg0SC3hhUUpib3pZX0lzGAYyOyIUIgt4YVFKYm96WV9JczABeALwAwEwAUIhZW5nYWdlbWVudC1wYW5lbC1jb21tZW50cy1zZWN0aW9u",
+                newestCommentsToken("xaQJbozY_Is"),
+            )
+        }
+
     private fun runRecorded(
         case: String,
         localization: Localization = Localization.DEFAULT,

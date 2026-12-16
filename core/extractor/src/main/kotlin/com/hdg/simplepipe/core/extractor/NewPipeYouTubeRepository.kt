@@ -1,6 +1,7 @@
 package com.hdg.simplepipe.core.extractor
 
 import com.hdg.simplepipe.core.extractor.internal.largestUrl
+import com.hdg.simplepipe.core.extractor.internal.newestCommentsToken
 import com.hdg.simplepipe.core.extractor.internal.preferredUrl
 import com.hdg.simplepipe.core.extractor.internal.toComment
 import com.hdg.simplepipe.core.extractor.internal.toExtractionException
@@ -9,6 +10,7 @@ import com.hdg.simplepipe.core.extractor.internal.toVideoDetails
 import com.hdg.simplepipe.core.extractor.internal.toVideoItem
 import com.hdg.simplepipe.core.extractor.model.ChannelDetails
 import com.hdg.simplepipe.core.extractor.model.Comment
+import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.Comments
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.extractor.model.ListPage
@@ -97,9 +99,23 @@ internal class NewPipeYouTubeRepository(
             StreamInfo.getInfo(youtube, url).toVideoDetails()
         }
 
-    override suspend fun comments(videoUrl: String): Comments =
+    override suspend fun comments(
+        videoUrl: String,
+        sort: CommentSort,
+    ): Comments =
         extract {
             requireLinkType(videoUrl, LinkType.STREAM)
+            if (sort == CommentSort.NEWEST) {
+                val videoId = youtube.streamLHFactory.getId(videoUrl)
+                // Without a sort menu (comments off, live chat), the usual extraction says why.
+                newestCommentsToken(videoId)?.let { token ->
+                    return@extract Comments(
+                        count = null,
+                        isDisabled = false,
+                        page = loadComments(videoUrl, Page(videoUrl, token)),
+                    )
+                }
+            }
             val info = CommentsInfo.getInfo(youtube, videoUrl)
             Comments(
                 count = info.commentsCount.toLong().takeIf { it >= 0 },

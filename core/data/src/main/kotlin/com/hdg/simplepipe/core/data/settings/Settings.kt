@@ -19,6 +19,15 @@ data class Settings(
     val maxVideoHeightMetered: Int? = 720,
     /** Highest video height on unmetered networks, or null for no limit. */
     val maxVideoHeightUnmetered: Int? = null,
+    /** Speed videos play at, as last chosen in the player. */
+    val playbackSpeed: Float = 1f,
+    /**
+     * Video height fixed in the player and kept for the next videos, or null to let the player
+     * adapt (within the limits above). Unlike those limits, a fixed height applies on any network.
+     */
+    val videoHeight: Int? = null,
+    /** A glow in the video's colors around it when it does not fill its area (ambient mode). */
+    val ambientMode: Boolean = true,
     /** Audio keeps playing when the app goes to the background; otherwise playback pauses. */
     val backgroundPlayback: Boolean = true,
     /** Leaving the app while a video plays shrinks it to picture-in-picture. */
@@ -36,6 +45,7 @@ data class Settings(
     companion object {
         val FEED_HORIZON_CHOICES = listOf(30, 90, 180, 365)
         val VIDEO_HEIGHT_CHOICES = listOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
+        val SPEED_CHOICES = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
         /** Languages offered for subtitles: the most common ones on YouTube; the device's is added. */
         val SUBTITLE_LANGUAGE_CHOICES =
