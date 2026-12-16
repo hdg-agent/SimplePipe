@@ -1,0 +1,6 @@
+- Comments sorted by Top or Newest.
+- Channel pages show watched videos and progress.
+- Double tap to seek 10 s forward or back.
+- Speed and quality are remembered.
+- Fill-the-screen button.
+- Ambient mode: a glow in the video's colors around it (can be turned off).

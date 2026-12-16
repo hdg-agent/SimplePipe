@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-16
+
 ### Added
 
 - Comments can be sorted by YouTube's "Top" order or newest first (ADR 0015).
