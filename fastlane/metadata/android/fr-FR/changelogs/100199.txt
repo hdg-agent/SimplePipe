@@ -1,0 +1,1 @@
+- Langue des sous-titres par défaut, dans Réglages > Lecteur ou dans les réglages du lecteur. Les vidéos sans sous-titres dans cette langue reçoivent la traduction automatique de YouTube.
