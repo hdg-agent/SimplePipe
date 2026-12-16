@@ -1,0 +1,49 @@
+# ADR 0015: Comment order, ambient mode and remembered playback choices
+
+- Status: accepted
+- Date: 2026-12-16
+
+## Context
+
+Requests after 0.1.1: sort comments by newest or most liked, remember the speed and quality,
+fill the screen with the video, and a glow in the video's colors around it (ambient mode), which
+can be turned off.
+
+## Decision
+
+- **Comment order**: YouTube offers two orders, "Top comments" (relevance, mostly likes and
+  replies) and "Newest first"; there is no strict "most liked" order to ask for. NewPipe Extractor
+  v0.27.1 only reads the default one. The `next` response it reads first for a video also holds
+  the comments panel's sort menu, whose entries are continuation tokens. `CommentSortMenu.kt`
+  makes that request with the extractor's own public helpers, takes the second entry ("Newest",
+  told apart by position since titles are localized) and reads it as an ordinary comments page.
+  This needs NewPipe's `nanojson` at compile time, pinned to the commit the extractor uses. The
+  newest order does not repeat the comment count; the view model keeps the one it knows.
+  Sorting loaded comments on the device was rejected: with 20 comments a page, it would only
+  reorder what happens to be loaded.
+- **Remembered choices**: `Settings.playbackSpeed` and `Settings.videoHeight` (a fixed quality,
+  null for automatic). `PlaybackDefaults`, in the playback service, applies them when the service
+  starts and saves any later change made on the player, whatever controller made it. They can also
+  be set in *Settings > Player*. A fixed quality applies on any network; the per-network limits
+  (ADR 0010) bound the automatic quality only.
+- **Fill the screen**: a control switches the video between fitting its area and filling it
+  (cropped, `ContentScale.Crop`), for the session. Cropping was preferred to distorting the image.
+- **Ambient mode** (`Settings.ambientMode`, on by default): with it, the video renders to a
+  `TextureView`, whose frames can be read back; a 16 × 9 pixel copy of the frame is taken about
+  once a second while playing, scaled up with bilinear filtering and blurred, and drawn behind
+  the video (in the bars left when the video does not fill its area) and as a halo under the
+  video in portrait. Without it, and in picture-in-picture, the video keeps the cheaper
+  `SurfaceView`. The glow is hidden while the video fills the screen.
+- **Double tap**: on the right half of the video it seeks forward, on the left half back, by the
+  player's increments (10 s); repeated double taps add up in the indicator. Single taps now wait
+  for the double-tap timeout before showing or hiding the controls. Live streams do not seek.
+- **Channel videos** show the user's watched state and resume position, read from the database
+  by URL (`VideoStateDao.observeByUrls`, in chunks of 500 to stay under SQLite's parameter limit).
+
+## Consequences
+
+- One more request per sort change; the newest order costs the same two requests as the top one.
+- If YouTube moves the sort menu, the newest order falls back to the top order (no token found)
+  rather than failing.
+- Ambient mode costs a `TextureView` (slightly more GPU work than a `SurfaceView`) and a tiny
+  read-back each second; turning it off restores the previous rendering exactly.

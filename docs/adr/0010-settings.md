@@ -34,6 +34,8 @@ the repositories (history, searches).
     (`ProcessLifecycleOwner`, so picture-in-picture still counts as visible).
   - The playback service applies the subtitle language as the preferred text language
     and adds a translated track when a video lacks it (ADR 0014).
+  - The playback service restores the last speed and fixed quality, and saves new ones
+    (ADR 0015); the player reads the ambient mode switch.
   - `MainActivity` applies the theme and dynamic colors. It draws nothing until the
     settings are read (a few milliseconds), rather than a frame in the wrong theme.
 - **`feature:settings`**: one screen in sections (appearance, feed, player, privacy,
