@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-19
+
 ### Added
 
 - *Share* and *Open in browser* for videos (menu of every list, player), channels and
