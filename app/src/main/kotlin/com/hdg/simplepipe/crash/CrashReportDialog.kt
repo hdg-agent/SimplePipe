@@ -42,6 +42,7 @@ internal fun CrashReportDialog(reporter: CrashReporter = koinInject()) {
     }
     val shown = report ?: return
     val context = LocalContext.current
+    val shareSubject = stringResource(R.string.crash_share_subject)
     val dismiss = {
         report = null
         scope.launch(Dispatchers.IO) { reporter.clear() }
@@ -65,7 +66,7 @@ internal fun CrashReportDialog(reporter: CrashReporter = koinInject()) {
         confirmButton = {
             TextButton(
                 onClick = {
-                    ExternalLinks.share(context, shown, context.getString(R.string.crash_share_subject))
+                    ExternalLinks.share(context, shown, shareSubject)
                     dismiss()
                 },
             ) { Text(stringResource(R.string.crash_share)) }

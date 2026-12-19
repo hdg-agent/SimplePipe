@@ -32,7 +32,10 @@ object YouTubeLinks {
     fun parse(text: String): YouTubeLink? {
         val url = firstUrl(text) ?: return null
         return try {
-            when (youtube.getLinkTypeByUrl(url)) {
+            // A video in a playlist (`watch?v=…&list=…`) is accepted by the playlist handler
+            // too, and the service may rank that one first: the video wins.
+            val type = if (youtube.streamLHFactory.acceptUrl(url)) LinkType.STREAM else youtube.getLinkTypeByUrl(url)
+            when (type) {
                 LinkType.STREAM -> {
                     YouTubeLink.Video(youtube.streamLHFactory.fromUrl(url).url, startSeconds(url))
                 }
