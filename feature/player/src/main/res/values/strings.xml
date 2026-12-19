@@ -67,4 +67,6 @@
         <item quantity="one">%s like</item>
         <item quantity="other">%s likes</item>
     </plurals>
+    <string name="player_browser">Browser</string>
+    <string name="player_save">Save</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.hdg.simplepipe
 
 import android.app.Application
+import android.os.Build
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -15,6 +16,7 @@ import com.hdg.simplepipe.core.database.databaseModule
 import com.hdg.simplepipe.core.extractor.extractorModule
 import com.hdg.simplepipe.core.player.playerModule
 import com.hdg.simplepipe.core.ui.uiModule
+import com.hdg.simplepipe.crash.CrashReporter
 import com.hdg.simplepipe.di.appModule
 import com.hdg.simplepipe.feature.channel.channelModule
 import com.hdg.simplepipe.feature.feed.feedModule
@@ -34,6 +36,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import org.koin.dsl.module
 
 class SimplePipeApplication :
     Application(),
@@ -43,11 +46,21 @@ class SimplePipeApplication :
 
     override fun onCreate() {
         super.onCreate()
+        // First, so that a crash while starting is reported too.
+        val crashReporter =
+            CrashReporter(
+                directory = filesDir.resolve(CRASH_DIRECTORY),
+                environment =
+                    "SimplePipe ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), " +
+                        "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
+                        "${Build.MANUFACTURER} ${Build.MODEL}",
+            ).apply { install() }
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.INFO else Level.ERROR)
             androidContext(this@SimplePipeApplication)
             workManagerFactory()
             modules(
+                module { single { crashReporter } },
                 appModule,
                 databaseModule,
                 backupModule,
@@ -89,6 +102,7 @@ class SimplePipeApplication :
             }.build()
 
     private companion object {
+        const val CRASH_DIRECTORY = "crash"
         const val IMAGE_MEMORY_CACHE_PERCENT = 0.25
         const val IMAGE_DISK_CACHE_DIRECTORY = "images"
         const val IMAGE_DISK_CACHE_BYTES = 256L * 1024 * 1024

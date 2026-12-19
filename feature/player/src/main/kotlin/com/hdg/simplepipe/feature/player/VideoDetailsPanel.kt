@@ -3,6 +3,7 @@ package com.hdg.simplepipe.feature.player
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -34,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +60,8 @@ import com.hdg.simplepipe.core.extractor.model.CommentSort
 import com.hdg.simplepipe.core.extractor.model.Description
 import com.hdg.simplepipe.core.extractor.model.VideoDetails
 import com.hdg.simplepipe.core.extractor.model.VideoItem
+import com.hdg.simplepipe.core.ui.AddToPlaylistDialog
+import com.hdg.simplepipe.core.ui.ExternalLinks
 import com.hdg.simplepipe.core.ui.Loadable
 import com.hdg.simplepipe.core.ui.MessageBlock
 import com.hdg.simplepipe.core.ui.RemoteList
@@ -84,7 +91,10 @@ internal class DetailsActions(
     val onLoadMoreReplies: (String) -> Unit,
     val onPlayRelated: (VideoItem) -> Unit,
     val onOpenChannel: (String) -> Unit,
-    /** Opens a link of a description or a comment: a timestamp seeks, anything else opens outside. */
+    /**
+     * Opens a link of a description or a comment: a timestamp seeks, a YouTube link opens in
+     * SimplePipe, anything else in the browser.
+     */
     val onLink: (String) -> Unit,
 )
 
@@ -97,6 +107,7 @@ internal fun DetailsHeader(
     title: String,
     uploader: String?,
     uploaderUrl: String?,
+    video: VideoItem?,
     details: Loadable<VideoDetails>,
     actions: DetailsActions,
     modifier: Modifier = Modifier,
@@ -118,6 +129,7 @@ internal fun DetailsHeader(
             isVerified = loaded?.isUploaderVerified == true,
             onClick = (uploaderUrl ?: loaded?.item?.uploaderUrl)?.let { url -> { actions.onOpenChannel(url) } },
         )
+        video?.let { VideoActions(it) }
         when (details) {
             Loadable.Loading -> {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -142,6 +154,47 @@ internal fun DetailsHeader(
             }
         }
     }
+}
+
+/** Share the video, open it in the browser, add it to a playlist. */
+@Composable
+private fun VideoActions(video: VideoItem) {
+    val context = LocalContext.current
+    var addingToPlaylist by rememberSaveable(video.url) { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ActionChip(UiR.drawable.ic_share, stringResource(UiR.string.ui_share)) {
+            ExternalLinks.share(context, video.url, video.title)
+        }
+        ActionChip(UiR.drawable.ic_open_in_browser, stringResource(R.string.player_browser)) {
+            ExternalLinks.openInBrowser(context, video.url)
+        }
+        ActionChip(UiR.drawable.ic_playlist_add, stringResource(R.string.player_save)) { addingToPlaylist = true }
+    }
+    if (addingToPlaylist) {
+        AddToPlaylistDialog(video = video, onDismiss = { addingToPlaylist = false })
+    }
+}
+
+@Composable
+private fun ActionChip(
+    icon: Int,
+    label: String,
+    onClick: () -> Unit,
+) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize),
+            )
+        },
+    )
 }
 
 @Composable

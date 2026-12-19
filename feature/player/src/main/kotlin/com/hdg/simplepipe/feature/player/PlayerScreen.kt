@@ -63,9 +63,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -95,12 +93,14 @@ import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.player.NoPlayableStreamException
 import com.hdg.simplepipe.core.player.toVideoItem
+import com.hdg.simplepipe.core.ui.ExternalLinks
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
 import com.hdg.simplepipe.core.ui.Loadable
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.formatDuration
 import com.hdg.simplepipe.core.ui.messageRes
+import com.hdg.simplepipe.core.ui.rememberLinkOpener
 import com.hdg.simplepipe.core.ui.toCardData
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -132,10 +132,10 @@ fun PlayerScreen(
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else {
         val playback = LocalVideoPlayback.current
-        val uriHandler = LocalUriHandler.current
+        val linkOpener = rememberLinkOpener()
         val currentOnOpenChannel by rememberUpdatedState(onOpenChannel)
         val actions =
-            remember(connected, detailsViewModel, playback, uriHandler) {
+            remember(connected, detailsViewModel, playback, linkOpener) {
                 DetailsActions(
                     onRetryDetails = detailsViewModel::loadDetails,
                     onOpenComments = detailsViewModel::loadComments,
@@ -153,7 +153,7 @@ fun PlayerScreen(
                             connected.seekTo(seconds * MILLIS_PER_SECOND)
                             connected.play()
                         } else {
-                            openOutside(uriHandler, link)
+                            linkOpener.open(link)
                         }
                     },
                 )
@@ -170,18 +170,6 @@ fun PlayerScreen(
             onMinimize = onMinimize,
             modifier = modifier,
         )
-    }
-}
-
-/** Opens [link] in the app that handles it; does nothing when no app does. */
-private fun openOutside(
-    uriHandler: UriHandler,
-    link: String,
-) {
-    try {
-        uriHandler.openUri(link)
-    } catch (_: IllegalArgumentException) {
-        // No app can open the link.
     }
 }
 
@@ -443,7 +431,7 @@ private fun VideoArea(
         val error = state.error
         when {
             error != null -> {
-                ErrorOverlay(error, onRetry = { state.player.prepare() })
+                ErrorOverlay(error, videoUrl = state.mediaId, onRetry = { state.player.prepare() })
             }
 
             showControls -> {
@@ -622,13 +610,15 @@ private fun SeekBar(
 
 /**
  * A playback failure: what happened in plain words, then the technical reason (selectable and
- * copyable, for bug reports) and a retry button.
+ * copyable, for bug reports), a retry button and, as a way out, the video in the browser.
  */
 @Composable
 private fun ErrorOverlay(
     error: PlaybackException,
+    videoUrl: String?,
     onRetry: () -> Unit,
 ) {
+    val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val details = error.details()
@@ -667,6 +657,11 @@ private fun ErrorOverlay(
                     }
                 },
             ) { Text(stringResource(R.string.player_error_copy)) }
+            if (videoUrl != null) {
+                TextButton(onClick = { ExternalLinks.openInBrowser(context, videoUrl) }) {
+                    Text(stringResource(R.string.player_browser))
+                }
+            }
         }
     }
 }
@@ -718,6 +713,7 @@ private fun DetailsList(
                         .orEmpty(),
                 uploader = state.metadata.artist?.toString(),
                 uploaderUrl = current?.uploaderUrl,
+                video = current,
                 details = details.details,
                 actions = actions,
             )

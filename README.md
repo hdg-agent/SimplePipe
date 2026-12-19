@@ -45,6 +45,14 @@
 - A 512 MB media cache, so seeking back and replaying do not download the same bytes again.
   It is not a download feature: nothing plays offline.
 
+**Links and sharing**
+- Share any video, channel or playlist, or open it in the browser, from its menu, the player
+  or the channel and playlist screens.
+- Opens YouTube links: share one to SimplePipe from any app, paste it in the search field, or
+  tap it in a description or a comment. Videos start at the link's time.
+- To open YouTube links from other apps directly in SimplePipe (Android 12+): *App info >
+  Open by default > Add links*.
+
 **NewPipe compatibility**
 - Imports NewPipe backups (`.zip`, database versions 1 to 9) and subscription exports
   (`.json`), and can apply the NewPipe settings SimplePipe shares.
@@ -54,6 +62,7 @@
 - Material 3 and Jetpack Compose, in the logo's red, light and dark, with optional dynamic
   colors. One compact top bar and an icon-only bottom bar.
 - English and French. TalkBack support across lists, player and settings.
+- After a crash, the next start offers to share its report; nothing is sent automatically.
 
 What SimplePipe deliberately leaves out: other services than YouTube, trending and
 category pages, live and donation menus, and downloads.

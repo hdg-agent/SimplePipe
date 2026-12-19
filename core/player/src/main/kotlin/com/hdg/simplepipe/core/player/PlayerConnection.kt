@@ -28,15 +28,23 @@ class PlayerConnection(
         return pending.await()
     }
 
-    /** Replaces the queue with [videos] and plays the one at [startIndex]. */
+    /**
+     * Replaces the queue with [videos] and plays the one at [startIndex], from [startPositionMs]
+     * when given (a link with a time), else from its saved position.
+     */
     suspend fun play(
         videos: List<VideoItem>,
         startIndex: Int = 0,
+        startPositionMs: Long? = null,
     ) {
         if (videos.isEmpty()) return
+        val items =
+            videos.mapIndexed { index, video ->
+                video.toMediaItem(startPositionMs.takeIf { index == startIndex })
+            }
         controller().run {
-            // The service resumes each video at its saved position.
-            setMediaItems(videos.map { it.toMediaItem() }, startIndex, 0)
+            // The service resumes each video at its saved position, unless a start was asked for.
+            setMediaItems(items, startIndex, startPositionMs ?: 0)
             prepare()
             play()
         }

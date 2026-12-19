@@ -20,6 +20,7 @@ class TimestampsTest {
         assertNull(timestampSeconds("https://example.com/watch?v=abc&t=10s", VIDEO))
         assertNull(timestampSeconds("https://www.youtube.com/watch?v=abc&t=soon", VIDEO))
         assertNull(timestampSeconds("not a url", VIDEO))
+        assertNull(timestampSeconds("https://www.youtube.com/watch?v=abc&t=%zz", VIDEO))
     }
 
     private companion object {

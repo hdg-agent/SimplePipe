@@ -13,4 +13,9 @@
     <string name="destination_player">Now playing</string>
     <string name="action_back">Back</string>
 
+    <string name="crash_title">SimplePipe stopped</string>
+    <string name="crash_message">SimplePipe stopped unexpectedly last time. Its report stays on this device; share it to report the problem. Nothing is sent automatically.</string>
+    <string name="crash_share">Share the report</string>
+    <string name="crash_dismiss">Close</string>
+    <string name="crash_share_subject">SimplePipe crash report</string>
 </resources>

@@ -4,22 +4,31 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -27,12 +36,15 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hdg.simplepipe.R
+import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 import com.hdg.simplepipe.core.player.PlayerConnection
+import com.hdg.simplepipe.core.ui.LocalLinkOpener
 import com.hdg.simplepipe.core.ui.LocalTopBarActions
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.TopBarActionsHolder
 import com.hdg.simplepipe.core.ui.VideoPlayback
+import com.hdg.simplepipe.crash.CrashReportDialog
 import com.hdg.simplepipe.feature.channel.ChannelScreen
 import com.hdg.simplepipe.feature.feed.FeedScreen
 import com.hdg.simplepipe.feature.library.HistoryScreen
@@ -45,6 +57,7 @@ import com.hdg.simplepipe.feature.playlist.PlaylistScreen
 import com.hdg.simplepipe.feature.search.SearchScreen
 import com.hdg.simplepipe.feature.settings.SettingsScreen
 import com.hdg.simplepipe.feature.subscriptions.SubscriptionsScreen
+import com.hdg.simplepipe.links.LinkRouter
 import com.hdg.simplepipe.navigation.ChannelRoute
 import com.hdg.simplepipe.navigation.FeedRoute
 import com.hdg.simplepipe.navigation.HistoryRoute
@@ -67,12 +80,18 @@ import com.hdg.simplepipe.core.ui.R as UiR
 /**
  * Application shell: top app bar, mini player, navigation bar and the Navigation 3 back stack.
  * The player screen goes full screen in landscape and in picture-in-picture.
+ *
+ * [incomingLink] is a link from another app; [onIncomingLinkConsume] runs once it is opened.
+ * Links tapped in the app go through the same [LinkRouter].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimplePipeApp(
     modifier: Modifier = Modifier,
+    incomingLink: String? = null,
+    onIncomingLinkConsume: () -> Unit = {},
     playerConnection: PlayerConnection = koinInject(),
+    youtube: YouTubeRepository = koinInject(),
 ) {
     val backStack = rememberNavBackStack(StartRoute)
     val currentKey: NavKey? = backStack.lastOrNull()
@@ -93,10 +112,36 @@ fun SimplePipeApp(
     val scope = rememberCoroutineScope()
     val playback = remember(playerConnection, scope) { AppVideoPlayback(playerConnection, scope, openPlayer) }
     val topBarActions = remember { TopBarActionsHolder() }
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val linkRouter =
+        remember(context, youtube, playback, snackbar, scope) {
+            LinkRouter(
+                context = context,
+                youtube = youtube,
+                playback = playback,
+                navigate = { route -> backStack.add(route) },
+                snackbar = snackbar,
+                scope = scope,
+            )
+        }
+    val currentOnIncomingLinkConsume by rememberUpdatedState(onIncomingLinkConsume)
+    LaunchedEffect(incomingLink) {
+        incomingLink?.let {
+            linkRouter.openIncoming(it)
+            currentOnIncomingLinkConsume()
+        }
+    }
+    CrashReportDialog()
 
-    CompositionLocalProvider(LocalVideoPlayback provides playback, LocalTopBarActions provides topBarActions) {
+    CompositionLocalProvider(
+        LocalVideoPlayback provides playback,
+        LocalTopBarActions provides topBarActions,
+        LocalLinkOpener provides linkRouter,
+    ) {
         Scaffold(
             modifier = modifier,
+            snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 if (showTopBar) {
                     TopAppBar(
@@ -143,6 +188,10 @@ fun SimplePipeApp(
                 }
             },
         ) { innerPadding ->
+            if (linkRouter.isResolving) {
+                // A shared video is being read before it plays.
+                LinearProgressIndicator(Modifier.fillMaxWidth().padding(innerPadding).zIndex(1f))
+            }
             NavDisplay(
                 backStack = backStack,
                 modifier = Modifier.padding(innerPadding),
@@ -239,9 +288,10 @@ private class AppVideoPlayback(
     override fun play(
         queue: List<VideoItem>,
         startIndex: Int,
+        startPositionMs: Long?,
     ) {
         openPlayer()
-        scope.launch { connection.play(queue, startIndex) }
+        scope.launch { connection.play(queue, startIndex, startPositionMs) }
     }
 
     override fun playNext(video: VideoItem) {

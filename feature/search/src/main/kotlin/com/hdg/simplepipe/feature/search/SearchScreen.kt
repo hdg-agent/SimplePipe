@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
+import com.hdg.simplepipe.core.extractor.YouTubeLinks
 import com.hdg.simplepipe.core.extractor.model.SearchFilter
 import com.hdg.simplepipe.core.extractor.model.SearchResult
 import com.hdg.simplepipe.core.ui.ChannelCard
@@ -51,13 +52,15 @@ import com.hdg.simplepipe.core.ui.VideoMenuButton
 import com.hdg.simplepipe.core.ui.VideoPlayback
 import com.hdg.simplepipe.core.ui.loadMoreFooter
 import com.hdg.simplepipe.core.ui.messageRes
+import com.hdg.simplepipe.core.ui.rememberLinkOpener
 import com.hdg.simplepipe.core.ui.toCardData
 import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
 
 /**
  * YouTube search, with suggestions while typing and results by kind. The search field is the
- * screen's top bar: it holds the back button.
+ * screen's top bar: it holds the back button. A YouTube link typed or pasted in it opens the
+ * video, channel or playlist directly.
  */
 @Composable
 fun SearchScreen(
@@ -68,10 +71,14 @@ fun SearchScreen(
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val linkOpener = rememberLinkOpener()
     SearchContent(
         state = state,
         onQueryChange = viewModel::onQueryChange,
-        onSearch = viewModel::search,
+        // A pasted YouTube link opens what it points to instead of searching for its text.
+        onSearch = { query ->
+            if (YouTubeLinks.isLinkOnly(query)) linkOpener.open(query.trim()) else viewModel.search(query)
+        },
         onForget = viewModel::forget,
         onFilterChange = viewModel::setFilter,
         onLoadMore = viewModel::loadMore,

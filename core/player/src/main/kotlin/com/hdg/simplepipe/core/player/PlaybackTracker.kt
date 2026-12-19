@@ -69,8 +69,13 @@ internal class PlaybackTracker(
         val url = mediaItem.mediaId
         scope.launch {
             val resumeAtMs = repository.start(mediaItem.toVideoItem())
-            // Only jump if the user has not moved on or seeked meanwhile.
-            if (resumeAtMs > 0 && player.currentMediaItem?.mediaId == url && player.currentPosition < resumeAtMs) {
+            // Only jump if the user has not moved on or seeked meanwhile, nor asked for a start
+            // (a link with a time).
+            if (resumeAtMs > 0 &&
+                mediaItem.requestedStartMs == null &&
+                player.currentMediaItem?.mediaId == url &&
+                player.currentPosition < resumeAtMs
+            ) {
                 player.seekTo(resumeAtMs)
             }
         }

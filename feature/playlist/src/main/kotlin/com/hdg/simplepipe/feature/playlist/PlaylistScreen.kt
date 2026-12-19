@@ -32,10 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.PlaylistDetails
+import com.hdg.simplepipe.core.ui.LinkActions
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
 import com.hdg.simplepipe.core.ui.Loadable
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.MessageBlock
+import com.hdg.simplepipe.core.ui.TopBarActions
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
 import com.hdg.simplepipe.core.ui.formatCount
@@ -55,6 +57,8 @@ fun PlaylistScreen(
     viewModel: PlaylistViewModel = koinViewModel(key = "playlist:$url") { parametersOf(url) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Also while loading or after a failure: the browser is a way out when SimplePipe cannot read it.
+    TopBarActions { LinkActions(url = url, title = (state.playlist as? Loadable.Loaded)?.value?.name) }
     PlaylistContent(
         state = state,
         onRetry = viewModel::load,
