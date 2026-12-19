@@ -6,6 +6,25 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- *Share* and *Open in browser* for videos (menu of every list, player), channels and
+  YouTube playlists (top bar). The browser is the default one, not the YouTube app.
+- SimplePipe opens YouTube links: shared to it from any app (*Share > SimplePipe*), opened
+  with it (Android 12+: *App info > Open by default > Add links*), pasted in the search field,
+  or tapped in a description or a comment. Videos start at the link's time (`t=`), channels
+  and playlists open their screen (ADR 0016).
+- The player's details show *Share*, *Browser* and *Save* (add to a playlist) under the
+  uploader; a playback error offers to open the video in the browser.
+- After a crash, the next start offers to share the crash report (app and Android versions,
+  device, stack trace). It stays on the device; nothing is sent automatically.
+
+### Fixed
+
+- An unexpected YouTube response no longer crashes the app or stops the whole feed refresh:
+  it is reported like any other reading failure, with *Retry*.
+- A malformed link in a description or a comment no longer crashes the player.
+
 ## [0.1.2] - 2026-12-16
 
 ### Added
