@@ -1,0 +1,4 @@
+- Share videos, channels and playlists, or open them in the browser.
+- Opens YouTube links: share them to SimplePipe, paste them in search, or tap them in descriptions and comments. Videos start at the link's time.
+- More robust: an unexpected YouTube response no longer crashes the app or stops the feed refresh.
+- After a crash, the next start offers to share the report (nothing is sent automatically).

@@ -1,0 +1,4 @@
+- Partager vidéos, chaînes et playlists, ou les ouvrir dans le navigateur.
+- Ouvre les liens YouTube : partagés vers SimplePipe, collés dans la recherche ou touchés dans les descriptions et commentaires. Les vidéos démarrent au temps du lien.
+- Plus robuste : une réponse inattendue de YouTube ne fait plus planter l'appli ni n'arrête le rafraîchissement du fil.
+- Après un plantage, le démarrage suivant propose de partager le rapport (rien n'est envoyé automatiquement).
