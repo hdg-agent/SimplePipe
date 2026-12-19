@@ -32,10 +32,7 @@ object YouTubeLinks {
     fun parse(text: String): YouTubeLink? {
         val url = firstUrl(text) ?: return null
         return try {
-            // A video in a playlist (`watch?v=…&list=…`) is accepted by the playlist handler
-            // too, and the service may rank that one first: the video wins.
-            val type = if (youtube.streamLHFactory.acceptUrl(url)) LinkType.STREAM else youtube.getLinkTypeByUrl(url)
-            when (type) {
+            when (youtube.getLinkTypeByUrl(url)) {
                 LinkType.STREAM -> {
                     YouTubeLink.Video(youtube.streamLHFactory.fromUrl(url).url, startSeconds(url))
                 }
@@ -45,7 +42,11 @@ object YouTubeLinks {
                 }
 
                 LinkType.PLAYLIST -> {
-                    YouTubeLink.Playlist(youtube.playlistLHFactory.fromUrl(url).url)
+                    // NewPipe Extractor reads a video in a playlist (`watch?v=…&list=…`) as the
+                    // playlist; the user shared the video, so the video wins.
+                    videoInPlaylist(url)?.let { watch ->
+                        YouTubeLink.Video(youtube.streamLHFactory.fromUrl(watch).url, startSeconds(url))
+                    } ?: YouTubeLink.Playlist(youtube.playlistLHFactory.fromUrl(url).url)
                 }
 
                 else -> {
@@ -85,6 +86,17 @@ object YouTubeLinks {
         URL.find(text)?.let { return it.value.trimEnd(*TRAILING_PUNCTUATION) }
         // Some apps share "youtube.com/watch?v=…" without a scheme.
         return BARE_URL.find(text)?.let { "https://" + it.value.trimEnd(*TRAILING_PUNCTUATION) }
+    }
+
+    /** The watch URL of the `v` parameter of [url], if it has one. */
+    private fun videoInPlaylist(url: String): String? {
+        val uri =
+            try {
+                URI(url)
+            } catch (_: URISyntaxException) {
+                return null
+            }
+        return parameters(uri.rawQuery)["v"]?.takeIf(String::isNotBlank)?.let { "https://www.youtube.com/watch?v=$it" }
     }
 
     /** The start time of a video link: `t` (watch and youtu.be links), `start` (embeds) or `#t=`. */
