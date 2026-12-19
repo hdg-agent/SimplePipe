@@ -1,0 +1,2 @@
+- Fewer YouTube "429 Too Many Requests" errors: visitor identities are reused, the feed refresh is paced and stops at the first block.
+- New YouTube check (Settings > Privacy, or the prompt shown on a block): prove you are not a robot as in a browser.

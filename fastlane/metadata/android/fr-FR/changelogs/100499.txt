@@ -1,0 +1,2 @@
+- Moins d'erreurs YouTube « 429 Too Many Requests » : identités visiteur réutilisées, actualisation du fil cadencée et arrêtée au premier blocage.
+- Nouvelle vérification YouTube (Réglages > Confidentialité, ou l'invite affichée lors d'un blocage) : prouvez que vous n'êtes pas un robot comme dans un navigateur.
