@@ -30,7 +30,9 @@ class FeedRefreshWorkerTest {
             .build()
     private val youtube = FakeYouTubeRepository()
     private val now = 100L * 24 * 60 * 60 * 1000
-    private val repository = FeedRepository(database, youtube, now = { now })
+    private var rateLimited = false
+    private val repository =
+        FeedRepository(database, youtube, isRateLimited = { rateLimited }, now = { now }, pause = {})
 
     @After
     fun tearDown() {
@@ -44,19 +46,8 @@ class FeedRefreshWorkerTest {
             database.subscriptionDao().insert(SubscriptionEntity(url = CHANNEL_B, name = "B", subscribedAt = 0))
             youtube.addChannel(CHANNEL_A, "A", videoPages = listOf(listOf(video("a1", now - 1), video("a2", now - 2))))
             youtube.failing += CHANNEL_B
-            val worker =
-                TestListenableWorkerBuilder<FeedRefreshWorker>(context)
-                    .setWorkerFactory(
-                        object : WorkerFactory() {
-                            override fun createWorker(
-                                appContext: Context,
-                                workerClassName: String,
-                                workerParameters: WorkerParameters,
-                            ): ListenableWorker = FeedRefreshWorker(appContext, workerParameters, repository)
-                        },
-                    ).build()
 
-            val result = worker.doWork()
+            val result = worker().doWork()
 
             assertEquals(ListenableWorker.Result.Success::class, result::class)
             val output = (result as ListenableWorker.Result.Success).outputData
@@ -64,6 +55,29 @@ class FeedRefreshWorkerTest {
             assertEquals(1, output.getInt(FeedRefreshWorker.KEY_FAILED, -1))
             assertEquals(2, output.getInt(FeedRefreshWorker.KEY_NEW_VIDEOS, -1))
         }
+
+    @Test
+    fun aRateLimitedRefreshIsRetriedLater() =
+        runTest {
+            database.subscriptionDao().insert(SubscriptionEntity(url = CHANNEL_A, name = "A", subscribedAt = 0))
+            rateLimited = true
+
+            val result = worker().doWork()
+
+            assertEquals(ListenableWorker.Result.Retry::class, result::class)
+        }
+
+    private fun worker(): FeedRefreshWorker =
+        TestListenableWorkerBuilder<FeedRefreshWorker>(context)
+            .setWorkerFactory(
+                object : WorkerFactory() {
+                    override fun createWorker(
+                        appContext: Context,
+                        workerClassName: String,
+                        workerParameters: WorkerParameters,
+                    ): ListenableWorker = FeedRefreshWorker(appContext, workerParameters, repository)
+                },
+            ).build()
 
     private companion object {
         const val CHANNEL_A = "https://www.youtube.com/channel/UCa"

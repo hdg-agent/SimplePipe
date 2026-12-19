@@ -1,5 +1,6 @@
 package com.hdg.simplepipe.core.data.work
 
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 
 /** Schedules the periodic background refresh of the feed. */
@@ -36,6 +38,7 @@ class FeedRefreshScheduler(
         val request =
             PeriodicWorkRequestBuilder<FeedRefreshWorker>(interval.toJavaDuration())
                 .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RATE_LIMIT_BACKOFF.toJavaDuration())
                 .build()
         workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
@@ -45,6 +48,7 @@ class FeedRefreshScheduler(
         val request =
             OneTimeWorkRequestBuilder<FeedRefreshWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RATE_LIMIT_BACKOFF.toJavaDuration())
                 .build()
         workManager.enqueueUniqueWork(ONE_TIME_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
@@ -70,5 +74,8 @@ class FeedRefreshScheduler(
         const val WORK_NAME = "feed-refresh"
         const val ONE_TIME_WORK_NAME = "feed-refresh-now"
         val DEFAULT_INTERVAL = 6.hours
+
+        /** First wait after YouTube rate limited a refresh; it doubles on each new limit. */
+        val RATE_LIMIT_BACKOFF = 30.minutes
     }
 }

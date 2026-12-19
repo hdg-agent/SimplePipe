@@ -70,8 +70,11 @@ import com.hdg.simplepipe.navigation.SettingsRoute
 import com.hdg.simplepipe.navigation.StartRoute
 import com.hdg.simplepipe.navigation.SubscriptionsRoute
 import com.hdg.simplepipe.navigation.TopLevelDestination
+import com.hdg.simplepipe.navigation.YouTubeVerificationRoute
 import com.hdg.simplepipe.navigation.currentTopLevel
 import com.hdg.simplepipe.navigation.selectTopLevel
+import com.hdg.simplepipe.verification.RateLimitPrompt
+import com.hdg.simplepipe.verification.YouTubeVerificationScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -133,6 +136,11 @@ fun SimplePipeApp(
         }
     }
     CrashReportDialog()
+    val openVerification = {
+        if (backStack.lastOrNull() != YouTubeVerificationRoute) backStack.add(YouTubeVerificationRoute)
+        Unit
+    }
+    RateLimitPrompt(snackbar = snackbar, onVerify = openVerification)
 
     CompositionLocalProvider(
         LocalVideoPlayback provides playback,
@@ -250,7 +258,12 @@ fun SimplePipeApp(
                                 PlayerScreen(onOpenChannel = openChannel, onMinimize = { backStack.removeLastOrNull() })
                             }
                         }
-                        entry<SettingsRoute> { Opaque { SettingsScreen() } }
+                        entry<SettingsRoute> {
+                            Opaque { SettingsScreen(onOpenYouTubeVerification = openVerification) }
+                        }
+                        entry<YouTubeVerificationRoute> {
+                            Opaque { YouTubeVerificationScreen(onDone = { backStack.removeLastOrNull() }) }
+                        }
                     },
             )
         }
@@ -275,6 +288,7 @@ private fun titleFor(key: NavKey?): Int =
         is ChannelRoute -> R.string.destination_channel
         is PlaylistRoute, is LocalPlaylistRoute -> R.string.destination_playlist
         HistoryRoute -> R.string.destination_history
+        YouTubeVerificationRoute -> R.string.destination_verification
         PlayerRoute -> R.string.destination_player
         else -> R.string.destination_feed
     }

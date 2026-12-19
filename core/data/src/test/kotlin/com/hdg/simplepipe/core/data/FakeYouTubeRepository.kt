@@ -22,6 +22,9 @@ class FakeYouTubeRepository : YouTubeRepository {
     private val feeds = mutableMapOf<String, List<VideoItem>>()
     private val pages = mutableMapOf<PageCursor<*>, ListPage<*>>()
     val failing = mutableSetOf<String>()
+
+    /** Channels for which YouTube answers with a rate limit. */
+    val rateLimited = mutableSetOf<String>()
     val channelCalls = mutableListOf<String>()
     val feedCalls = mutableListOf<String>()
     var pageCalls = 0
@@ -59,12 +62,14 @@ class FakeYouTubeRepository : YouTubeRepository {
     override suspend fun channel(url: String): ChannelDetails {
         channelCalls += url
         if (url in failing) throw ExtractionException.Network(java.io.IOException("offline"))
+        if (url in rateLimited) throw ExtractionException.BlockedByYouTube(IllegalStateException("429"))
         return channels[url] ?: throw ExtractionException.Unavailable(IllegalStateException(url))
     }
 
     override suspend fun channelFeed(url: String): List<VideoItem> {
         feedCalls += url
         if (url in failing) throw ExtractionException.Network(java.io.IOException("offline"))
+        if (url in rateLimited) throw ExtractionException.BlockedByYouTube(IllegalStateException("429"))
         return feeds[url] ?: throw ExtractionException.Unavailable(IllegalStateException(url))
     }
 

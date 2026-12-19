@@ -12,6 +12,9 @@ import com.hdg.simplepipe.core.data.FeedRepository
  * WorkManager stops a worker after about ten minutes. Each subscription's refresh is saved as
  * soon as it ends and the least recently refreshed subscriptions go first, so an interrupted
  * run is continued by the next one instead of starting over.
+ *
+ * When YouTube rate limits the refresh, the worker asks to be retried later, with the backoff
+ * set by [FeedRefreshScheduler], rather than waiting for the next period.
  */
 class FeedRefreshWorker(
     context: Context,
@@ -20,6 +23,7 @@ class FeedRefreshWorker(
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val report = feedRepository.refresh()
+        if (report.rateLimited) return Result.retry()
         return Result.success(
             workDataOf(
                 KEY_REFRESHED to report.refreshed,

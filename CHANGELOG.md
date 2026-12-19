@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- *YouTube check* (Settings > Privacy, or the snackbar shown when YouTube rate limits the app):
+  prove in a web view that you are not a robot, as in a browser; SimplePipe then sends the
+  resulting cookies with its YouTube requests (ADR 0017).
+
+### Changed
+
+- Fewer requests to YouTube, to avoid HTTP 429 errors: visitor identities are reused for six
+  hours instead of being requested twice per video; the feed refresh skips subscriptions
+  refreshed less than 15 minutes ago, spaces its requests, caps full refreshes at 20 per run
+  and spreads them over time.
+- After a 429, the feed refresh stops instead of going on with the other subscriptions, no
+  refresh starts during the pause that follows (2 minutes, doubling up to an hour), and the
+  background refresh is retried later.
+
 ## [0.1.3] - 2026-12-19
 
 ### Added

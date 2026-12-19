@@ -55,3 +55,7 @@ data object PlayerRoute : NavKey
 data class LocalPlaylistRoute(
     val id: Long,
 ) : NavKey
+
+/** A web view where the user proves to YouTube that they are not a bot (HTTP 429). */
+@Serializable
+data object YouTubeVerificationRoute : NavKey
