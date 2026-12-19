@@ -12,8 +12,11 @@ import com.hdg.simplepipe.core.extractor.model.VideoType
 /**
  * A queue entry for [video]. The media id is the video URL: the player extracts the streams
  * only when the entry is about to play, because stream URLs expire.
+ *
+ * [startPositionMs] is a start the user asked for (a link with a time): the saved position
+ * does not override it.
  */
-fun VideoItem.toMediaItem(): MediaItem =
+fun VideoItem.toMediaItem(startPositionMs: Long? = null): MediaItem =
     MediaItem
         .Builder()
         .setMediaId(url)
@@ -37,6 +40,7 @@ fun VideoItem.toMediaItem(): MediaItem =
                             putBoolean(EXTRA_UPLOAD_DATE_APPROXIMATE, it.isApproximation)
                         }
                         viewCount?.let { putLong(EXTRA_VIEW_COUNT, it) }
+                        startPositionMs?.let { putLong(EXTRA_START_POSITION, it) }
                     },
                 ).build(),
         ).build()
@@ -65,6 +69,10 @@ fun MediaItem.toVideoItem(): VideoItem {
     )
 }
 
+/** The start the user asked for with [toMediaItem], if any. */
+internal val MediaItem.requestedStartMs: Long?
+    get() = mediaMetadata.extras?.longOrNull(EXTRA_START_POSITION)
+
 private fun Bundle.longOrNull(key: String): Long? = if (containsKey(key)) getLong(key) else null
 
 private const val MILLIS_PER_SECOND = 1000L
@@ -74,3 +82,4 @@ private const val EXTRA_IS_SHORT = "com.hdg.simplepipe.IS_SHORT"
 private const val EXTRA_UPLOAD_DATE = "com.hdg.simplepipe.UPLOAD_DATE"
 private const val EXTRA_UPLOAD_DATE_APPROXIMATE = "com.hdg.simplepipe.UPLOAD_DATE_APPROXIMATE"
 private const val EXTRA_VIEW_COUNT = "com.hdg.simplepipe.VIEW_COUNT"
+private const val EXTRA_START_POSITION = "com.hdg.simplepipe.START_POSITION"

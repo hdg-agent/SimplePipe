@@ -13,12 +13,21 @@ import org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException
 import org.schabi.newpipe.extractor.exceptions.UnsupportedContentInCountryException
 import org.schabi.newpipe.extractor.exceptions.YoutubeMusicPremiumContentException
 import java.io.IOException
+import java.util.concurrent.CancellationException
 import org.schabi.newpipe.extractor.exceptions.ExtractionException as NewPipeExtractionException
 
-/** Translates NewPipe Extractor's exceptions; subclasses are matched before their parents. */
+/**
+ * Translates NewPipe Extractor's exceptions; subclasses are matched before their parents.
+ *
+ * Any other runtime exception thrown while reading YouTube (a `NullPointerException`, an
+ * `IndexOutOfBoundsException`…) means the extractor met a response it does not expect, usually
+ * because YouTube changed it: it is reported as [ExtractionException.Parsing], with its cause,
+ * instead of crashing the app. Cancellation and JVM errors (`OutOfMemoryError`…) go through.
+ */
 internal fun Throwable.toExtractionException(): Throwable =
     when (this) {
-        is ExtractionException -> {
+        // Matched first: java.util.concurrent.CancellationException is an IllegalStateException.
+        is CancellationException, is ExtractionException -> {
             this
         }
 
@@ -58,7 +67,10 @@ internal fun Throwable.toExtractionException(): Throwable =
             ExtractionException.Network(this)
         }
 
-        // Programming errors and cancellation are not YouTube failures: let them through.
+        is RuntimeException -> {
+            ExtractionException.Parsing(this)
+        }
+
         else -> {
             this
         }

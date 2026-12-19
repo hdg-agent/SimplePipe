@@ -30,12 +30,20 @@ class ErrorsTest {
     }
 
     @Test
-    fun letsCancellationAndProgrammingErrorsThrough() {
+    fun letsCancellationAndJvmErrorsThrough() {
         val cancellation = CancellationException()
-        val bug = IllegalStateException()
+        val error = OutOfMemoryError()
 
         assertSame(cancellation, cancellation.toExtractionException())
-        assertSame(bug, bug.toExtractionException())
+        assertSame(error, error.toExtractionException())
+    }
+
+    @Test
+    fun reportsUnexpectedResponsesAsParsingFailures() {
+        // What NewPipe Extractor throws when YouTube changes a response it reads.
+        assertMapsTo<ExtractionException.Parsing>(NullPointerException("missing field"))
+        assertMapsTo<ExtractionException.Parsing>(IndexOutOfBoundsException("empty array"))
+        assertMapsTo<ExtractionException.Parsing>(ClassCastException("unexpected type"))
     }
 
     private inline fun <reified T : ExtractionException> assertMapsTo(error: Throwable) {

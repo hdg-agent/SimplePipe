@@ -13,13 +13,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 
 /**
  * The "more" button of a video row: play next, add to the queue, add to a playlist, open the channel when [onOpenChannel] is
- * given, and the screen's own [extraItems], which receive a callback that closes the menu.
+ * given, share, open in the browser, and the screen's own [extraItems], which receive a callback that closes the menu.
  */
 @Composable
 fun VideoMenuButton(
@@ -31,6 +32,7 @@ fun VideoMenuButton(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var addingToPlaylist by rememberSaveable { mutableStateOf(false) }
     val playback = LocalVideoPlayback.current
+    val context = LocalContext.current
     Box(modifier = modifier) {
         IconButton(onClick = { expanded = true }) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.ui_more))
@@ -67,6 +69,20 @@ fun VideoMenuButton(
                     },
                 )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.ui_share)) },
+                onClick = {
+                    expanded = false
+                    ExternalLinks.share(context, video.url, video.title)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.ui_open_in_browser)) },
+                onClick = {
+                    expanded = false
+                    ExternalLinks.openInBrowser(context, video.url)
+                },
+            )
             extraItems { expanded = false }
         }
     }

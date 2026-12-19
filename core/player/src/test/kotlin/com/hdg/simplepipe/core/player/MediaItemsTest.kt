@@ -35,6 +35,8 @@ class MediaItemsTest {
         assertNull("Streams are resolved by the service", item.localConfiguration)
         assertEquals(212_000L, item.mediaMetadata.durationMs)
         assertEquals(video, item.toVideoItem())
+        assertNull("No start asked for", item.requestedStartMs)
+        assertEquals(90_000L, video.toMediaItem(startPositionMs = 90_000).requestedStartMs)
     }
 
     @Test

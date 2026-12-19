@@ -8,10 +8,14 @@ import com.hdg.simplepipe.core.extractor.model.VideoItem
  * drives the player and opens the player screen; lists only describe what to play.
  */
 interface VideoPlayback {
-    /** Replaces the queue with [queue] and plays the video at [startIndex]. */
+    /**
+     * Replaces the queue with [queue] and plays the video at [startIndex], from
+     * [startPositionMs] when given (a link with a time), else from where the user left it.
+     */
     fun play(
         queue: List<VideoItem>,
         startIndex: Int,
+        startPositionMs: Long? = null,
     )
 
     /** Inserts [video] after the playing one. */
@@ -26,6 +30,7 @@ private object NoVideoPlayback : VideoPlayback {
     override fun play(
         queue: List<VideoItem>,
         startIndex: Int,
+        startPositionMs: Long?,
     ) = Unit
 
     override fun playNext(video: VideoItem) = Unit

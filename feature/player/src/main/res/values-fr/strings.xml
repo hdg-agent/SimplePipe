@@ -69,4 +69,6 @@
         <item quantity="many">%s j’aime</item>
         <item quantity="other">%s j’aime</item>
     </plurals>
+    <string name="player_browser">Navigateur</string>
+    <string name="player_save">Enregistrer</string>
 </resources>

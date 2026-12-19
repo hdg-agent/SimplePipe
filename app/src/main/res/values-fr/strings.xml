@@ -11,4 +11,9 @@
     <string name="destination_player">Lecture en cours</string>
     <string name="action_back">Retour</string>
 
+    <string name="crash_title">SimplePipe s’est arrêté</string>
+    <string name="crash_message">SimplePipe s’est arrêté de façon inattendue la dernière fois. Le rapport reste sur cet appareil ; partagez-le pour signaler le problème. Rien n’est envoyé automatiquement.</string>
+    <string name="crash_share">Partager le rapport</string>
+    <string name="crash_dismiss">Fermer</string>
+    <string name="crash_share_subject">Rapport de plantage SimplePipe</string>
 </resources>

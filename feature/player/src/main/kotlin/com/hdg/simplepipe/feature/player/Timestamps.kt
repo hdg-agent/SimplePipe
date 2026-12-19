@@ -1,5 +1,6 @@
 package com.hdg.simplepipe.feature.player
 
+import com.hdg.simplepipe.core.extractor.YouTubeLinks
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLDecoder
@@ -17,18 +18,7 @@ internal fun timestampSeconds(
     val current = queryOf(videoUrl) ?: return null
     val id = target["v"] ?: return null
     if (id != current["v"]) return null
-    return target["t"]?.let(::parseTime)
-}
-
-/** `123`, `123s` or `1h2m3s`. */
-private fun parseTime(value: String): Long? {
-    value.toLongOrNull()?.let { return it.takeIf { seconds -> seconds >= 0 } }
-    val match = TIME.matchEntire(value) ?: return null
-    val (hours, minutes, seconds) = match.destructured
-    if (hours.isEmpty() && minutes.isEmpty() && seconds.isEmpty()) return null
-    return (hours.toLongOrNull() ?: 0) * SECONDS_PER_HOUR +
-        (minutes.toLongOrNull() ?: 0) * SECONDS_PER_MINUTE +
-        (seconds.toLongOrNull() ?: 0)
+    return target["t"]?.let(YouTubeLinks::parseTime)
 }
 
 private fun queryOf(url: String): Map<String, String>? {
@@ -49,9 +39,10 @@ private fun queryOf(url: String): Map<String, String>? {
         .orEmpty()
 }
 
-// The Charset overload needs API 33.
-private fun decode(value: String): String = URLDecoder.decode(value, "UTF-8")
-
-private val TIME = Regex("""(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?""")
-private const val SECONDS_PER_MINUTE = 60L
-private const val SECONDS_PER_HOUR = 3_600L
+// The Charset overload needs API 33. A malformed escape ("%zz") is kept as written.
+private fun decode(value: String): String =
+    try {
+        URLDecoder.decode(value, "UTF-8")
+    } catch (_: IllegalArgumentException) {
+        value
+    }
