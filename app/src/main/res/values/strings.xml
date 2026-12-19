@@ -18,4 +18,9 @@
     <string name="crash_share">Share the report</string>
     <string name="crash_dismiss">Close</string>
     <string name="crash_share_subject">SimplePipe crash report</string>
+    <string name="destination_verification">YouTube check</string>
+    <string name="verification_explanation">If YouTube asks you to prove that you are not a robot, do so here, then tap Done.</string>
+    <string name="verification_done">Done</string>
+    <string name="verification_prompt">YouTube is limiting SimplePipe’s requests.</string>
+    <string name="verification_prompt_action">Check</string>
 </resources>

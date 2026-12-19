@@ -62,4 +62,6 @@
     <string name="settings_license">Logiciel libre sous licence GNU GPL v3</string>
     <string name="settings_based_on_newpipe">Basé sur NewPipe</string>
     <string name="settings_based_on_newpipe_summary">SimplePipe est dérivé de NewPipe et utilise NewPipe Extractor</string>
+    <string name="settings_youtube_verification">Vérification YouTube</string>
+    <string name="settings_youtube_verification_summary">Quand YouTube bloque les requêtes (erreur 429), prouvez que vous n’êtes pas un robot comme dans un navigateur</string>
 </resources>

@@ -18,7 +18,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 class FeedRepositoryTest {
@@ -30,8 +33,30 @@ class FeedRepositoryTest {
             .build()
     private val youtube = FakeYouTubeRepository()
     private val policy =
-        FeedRefreshPolicy(horizon = 30.days, fullRefreshInterval = 7.days, maxPages = 3, concurrency = 2)
-    private val feed = FeedRepository(database, youtube, { policy }, now = { now })
+        FeedRefreshPolicy(
+            horizon = 30.days,
+            fullRefreshInterval = 7.days,
+            fullRefreshSpread = Duration.ZERO,
+            maxPages = 3,
+            minRefreshInterval = Duration.ZERO,
+            concurrency = 2,
+            spacing = NO_PAUSE,
+            batchPause = NO_PAUSE,
+        )
+    private val pauses = mutableListOf<Duration>()
+    private var rateLimited = false
+
+    private fun feedRepository(policy: FeedRefreshPolicy = this.policy) =
+        FeedRepository(
+            database,
+            youtube,
+            { policy },
+            isRateLimited = { rateLimited },
+            now = { now },
+            pause = { if (it > Duration.ZERO) pauses += it },
+        )
+
+    private val feed = feedRepository()
 
     @After
     fun tearDown() {
@@ -205,11 +230,128 @@ class FeedRepositoryTest {
             database.feedDao().upsertRefreshState(
                 SubscriptionRefreshEntity(b, refreshedAt = now - 2, fullRefreshedAt = now),
             )
-            val sequential = FeedRepository(database, youtube, { policy.copy(concurrency = 1) }, now = { now })
+            val sequential = feedRepository(policy.copy(concurrency = 1))
 
             sequential.refresh()
 
             assertEquals(listOf(CHANNEL_B, CHANNEL_A), youtube.feedCalls)
+        }
+
+    @Test
+    fun subscriptionsRefreshedMomentsAgoAreSkipped() =
+        runTest {
+            subscribe(CHANNEL_A)
+            youtube.addChannel(CHANNEL_A, "Channel A", videoPages = listOf(listOf(video("a1", daysAgo(1)))))
+            val throttled = feedRepository(policy.copy(minRefreshInterval = 15.minutes))
+            throttled.refresh()
+            now += 10.minutes.inWholeMilliseconds
+
+            throttled.refresh()
+
+            assertEquals(1, youtube.channelCalls.size)
+            assertTrue(youtube.feedCalls.isEmpty())
+            now += 5.minutes.inWholeMilliseconds
+            throttled.refresh()
+            assertEquals(1, youtube.feedCalls.size)
+        }
+
+    @Test
+    fun aRateLimitStopsTheRefreshAndLeavesTheRestForLater() =
+        runTest {
+            val a = subscribe(CHANNEL_A)
+            val b = subscribe(CHANNEL_B)
+            val c = subscribe(CHANNEL_C)
+            // Refreshed in the order A, B, C.
+            listOf(a to CHANNEL_A, b to CHANNEL_B, c to CHANNEL_C).forEachIndexed { index, (id, url) ->
+                youtube.addChannel(url, "Channel $index", videoPages = listOf(emptyList()))
+                database.feedDao().upsertRefreshState(
+                    SubscriptionRefreshEntity(id, refreshedAt = now - 3 + index, fullRefreshedAt = now),
+                )
+            }
+            youtube.rateLimited += CHANNEL_B
+
+            val report = feedRepository(policy.copy(concurrency = 1)).refresh()
+
+            assertEquals(listOf(CHANNEL_A, CHANNEL_B), youtube.feedCalls)
+            assertTrue(report.rateLimited)
+            assertEquals(1, report.refreshed)
+            assertEquals(1, report.skipped)
+            assertEquals(mapOf(b to "BlockedByYouTube"), report.failures)
+            assertNull(
+                database
+                    .feedDao()
+                    .getRefreshStates()
+                    .single { it.subscriptionId == a }
+                    .error,
+            )
+        }
+
+    @Test
+    fun nothingIsRequestedWhileYouTubeRateLimitsTheApp() =
+        runTest {
+            subscribe(CHANNEL_A)
+            youtube.addChannel(CHANNEL_A, "Channel A", videoPages = listOf(emptyList()))
+            rateLimited = true
+
+            val report = feed.refresh()
+
+            assertTrue(report.rateLimited)
+            assertTrue(youtube.channelCalls.isEmpty())
+        }
+
+    @Test
+    fun fullRefreshesAreCappedPerRun() =
+        runTest {
+            subscribe(CHANNEL_A)
+            subscribe(CHANNEL_B)
+            youtube.addChannel(CHANNEL_A, "Channel A", videoPages = listOf(emptyList()))
+            youtube.addChannel(CHANNEL_B, "Channel B", videoPages = listOf(emptyList()))
+
+            feedRepository(policy.copy(maxFullRefreshesPerRun = 1)).refresh()
+
+            assertEquals(1, youtube.channelCalls.size)
+            assertEquals(1, youtube.feedCalls.size)
+            val states = database.feedDao().getRefreshStates()
+            assertEquals(1, states.count { it.fullRefreshedAt != null })
+        }
+
+    @Test
+    fun fullRefreshesAreSpreadOverTime() =
+        runTest {
+            subscribe(CHANNEL_A)
+            youtube.addChannel(CHANNEL_A, "Channel A", videoPages = listOf(emptyList()))
+            val spread = feedRepository(policy.copy(fullRefreshSpread = 3.days))
+            spread.refresh()
+
+            now += 7.days.inWholeMilliseconds
+            spread.refresh()
+            assertEquals("Not due yet: the subscription's share of the spread is ahead", 1, youtube.channelCalls.size)
+
+            now += 3.days.inWholeMilliseconds
+            spread.refresh()
+            assertEquals(2, youtube.channelCalls.size)
+        }
+
+    @Test
+    fun subscriptionsAreSpacedAndPausedBetweenBatches() =
+        runTest {
+            listOf(CHANNEL_A, CHANNEL_B, CHANNEL_C).forEach { url ->
+                subscribe(url)
+                youtube.addChannel(url, url, videoPages = listOf(emptyList()))
+            }
+            val paced =
+                feedRepository(
+                    policy.copy(
+                        concurrency = 1,
+                        spacing = 1.seconds..1.seconds,
+                        batchSize = 2,
+                        batchPause = 10.seconds..10.seconds,
+                    ),
+                )
+
+            paced.refresh()
+
+            assertEquals(listOf(1.seconds, 10.seconds), pauses)
         }
 
     private suspend fun subscribe(url: String): Long =
@@ -231,5 +373,7 @@ class FeedRepositoryTest {
         const val DAY = 24L * 60 * 60 * 1000
         const val CHANNEL_A = "https://www.youtube.com/channel/UCa"
         const val CHANNEL_B = "https://www.youtube.com/channel/UCb"
+        const val CHANNEL_C = "https://www.youtube.com/channel/UCc"
+        val NO_PAUSE = Duration.ZERO..Duration.ZERO
     }
 }

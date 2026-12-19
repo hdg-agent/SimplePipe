@@ -13,7 +13,7 @@
     <string name="ui_create">Create</string>
     <string name="ui_retry">Retry</string>
     <string name="ui_error_network">No connection to YouTube. Check your network and retry.</string>
-    <string name="ui_error_blocked">YouTube is blocking requests for now. Retry later.</string>
+    <string name="ui_error_blocked">YouTube is blocking requests for now. Retry later, or do the YouTube check in Settings.</string>
     <string name="ui_error_unavailable">This content is not available: it may be private, deleted or terminated.</string>
     <string name="ui_error_age_restricted">This content is age-restricted.</string>
     <string name="ui_error_not_in_country">This content is not available in your country.</string>

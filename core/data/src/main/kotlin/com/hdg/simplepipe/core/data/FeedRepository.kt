@@ -17,6 +17,7 @@ import com.hdg.simplepipe.core.extractor.model.VideoItem
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The subscription feed: what is stored locally, and how it is refreshed from YouTube. */
 class FeedRepository(
@@ -34,7 +40,11 @@ class FeedRepository(
     private val youtube: YouTubeRepository,
     /** Read once per refresh, so that a settings change applies to the next one. */
     private val policy: suspend () -> FeedRefreshPolicy = { FeedRefreshPolicy() },
+    /** Whether YouTube rate limited the app a moment ago; no refresh starts meanwhile. */
+    private val isRateLimited: () -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis,
+    private val pause: suspend (Duration) -> Unit = { delay(it) },
+    private val random: Random = Random.Default,
 ) {
     private val refreshMutex = Mutex()
     private val progress = MutableStateFlow<RefreshProgress?>(null)
@@ -69,24 +79,36 @@ class FeedRepository(
     ) = database.videoStateDao().setWatched(videoId, watched, now())
 
     /**
-     * Fetches new videos for every subscription, or for those of [groupId]. A refresh already
-     * running is waited for rather than run twice in parallel.
+     * Fetches new videos for the subscriptions of [groupId], or all, that were not refreshed in
+     * the last [FeedRefreshPolicy.minRefreshInterval]. A refresh already running is waited for
+     * rather than run twice in parallel.
+     *
+     * When YouTube rate limits the app, the refresh stops: the subscriptions not yet started are
+     * left for a later run ([RefreshReport.skipped]), since more requests only prolong the block.
+     * Nothing is requested while the app is still in the pause that follows a rate limit.
      */
     suspend fun refresh(groupId: Long? = null): RefreshReport =
         refreshMutex.withLock {
+            if (isRateLimited()) {
+                return@withLock RefreshReport(refreshed = 0, newVideos = 0, failures = emptyMap(), rateLimited = true)
+            }
             val policy = policy()
             val states = database.feedDao().getRefreshStates().associateBy { it.subscriptionId }
-            val subscriptions = subscriptionsToRefresh(groupId, states)
+            val subscriptions = subscriptionsToRefresh(groupId, states, policy)
             progress.value = RefreshProgress(0, subscriptions.size)
             try {
+                val run = Run(policy)
                 val semaphore = Semaphore(policy.concurrency)
                 val outcomes =
                     coroutineScope {
                         subscriptions
                             .map { subscription ->
                                 async {
-                                    semaphore.withPermit {
-                                        refreshOne(subscription, states[subscription.id], policy).also {
+                                    semaphore.withPermit<Outcome?> {
+                                        if (run.stopped) return@withPermit null
+                                        run.pace()
+                                        if (run.stopped) return@withPermit null
+                                        refreshOne(subscription, states[subscription.id], run).also {
                                             progress.update { it?.copy(done = it.done + 1) }
                                         }
                                     }
@@ -94,24 +116,32 @@ class FeedRepository(
                             }.awaitAll()
                     }
                 database.feedDao().deleteOldFeedVideos(before = now() - policy.horizon.inWholeMilliseconds)
+                val done = outcomes.filterNotNull()
                 RefreshReport(
-                    refreshed = outcomes.count { it.error == null },
-                    newVideos = outcomes.sumOf { it.newVideos },
+                    refreshed = done.count { it.error == null },
+                    newVideos = done.sumOf { it.newVideos },
                     failures =
-                        outcomes
+                        done
                             .mapNotNull { outcome ->
                                 outcome.error?.let { outcome.subscriptionId to it }
                             }.toMap(),
+                    skipped = outcomes.count { it == null },
+                    rateLimited = run.stopped,
                 )
             } finally {
                 progress.value = null
             }
         }
 
-    /** Least recently refreshed first, so that an interrupted refresh is continued next time. */
+    /**
+     * Least recently refreshed first, so that an interrupted refresh is continued next time.
+     * Subscriptions refreshed, or tried, less than [FeedRefreshPolicy.minRefreshInterval] ago
+     * are left out.
+     */
     private suspend fun subscriptionsToRefresh(
         groupId: Long?,
         states: Map<Long, SubscriptionRefreshEntity>,
+        policy: FeedRefreshPolicy,
     ): List<SubscriptionEntity> {
         val all = database.subscriptionDao().getAll()
         val selected =
@@ -126,17 +156,24 @@ class FeedRepository(
                         .mapTo(HashSet()) { it.subscriptionId }
                 all.filter { it.id in members }
             }
-        return selected.sortedBy { states[it.id]?.refreshedAt ?: Long.MIN_VALUE }
+        val recent = now() - policy.minRefreshInterval.inWholeMilliseconds
+        return selected
+            .filter { subscription -> states[subscription.id].lastAttempt() <= recent }
+            .sortedBy { states[it.id]?.refreshedAt ?: Long.MIN_VALUE }
     }
+
+    private fun SubscriptionRefreshEntity?.lastAttempt(): Long =
+        maxOf(this?.refreshedAt ?: Long.MIN_VALUE, this?.errorAt ?: Long.MIN_VALUE)
 
     private suspend fun refreshOne(
         subscription: SubscriptionEntity,
         state: SubscriptionRefreshEntity?,
-        policy: FeedRefreshPolicy,
+        run: Run,
     ): Outcome {
+        val policy = run.policy
         val timestamp = now()
         val lastFull = state?.fullRefreshedAt
-        val full = lastFull == null || timestamp - lastFull >= policy.fullRefreshInterval.inWholeMilliseconds
+        val full = run.takeFullRefresh(isFullRefreshDue(subscription.id, lastFull, timestamp, policy))
         return try {
             val videos =
                 if (full) {
@@ -156,11 +193,58 @@ class FeedRepository(
             )
             Outcome(subscription.id, newVideos, error = null)
         } catch (exception: ExtractionException) {
+            if (exception is ExtractionException.BlockedByYouTube) run.stop()
             val reason = exception::class.simpleName ?: "Error"
             database.feedDao().upsertRefreshState(
                 (state ?: SubscriptionRefreshEntity(subscription.id)).copy(error = reason, errorAt = timestamp),
             )
             Outcome(subscription.id, newVideos = 0, error = reason)
+        }
+    }
+
+    /**
+     * Due once [FeedRefreshPolicy.fullRefreshInterval] plus this subscription's share of
+     * [FeedRefreshPolicy.fullRefreshSpread] has passed since the last full refresh.
+     */
+    private fun isFullRefreshDue(
+        subscriptionId: Long,
+        lastFull: Long?,
+        timestamp: Long,
+        policy: FeedRefreshPolicy,
+    ): Boolean {
+        if (lastFull == null) return true
+        val spread = policy.fullRefreshSpread.inWholeMilliseconds
+        val offset = if (spread > 0) Random(subscriptionId).nextLong(spread) else 0L
+        return timestamp - lastFull >= policy.fullRefreshInterval.inWholeMilliseconds + offset
+    }
+
+    /** State shared by the subscriptions of one refresh. */
+    private inner class Run(
+        val policy: FeedRefreshPolicy,
+    ) {
+        private val limited = AtomicBoolean(false)
+        private val fullRefreshes = AtomicInteger(0)
+        private val pacing = Mutex()
+        private var started = 0
+
+        /** Whether YouTube rate limited this run. */
+        val stopped: Boolean get() = limited.get()
+
+        fun stop() = limited.set(true)
+
+        /** Whether this subscription gets the full refresh it is [due] for, within the cap. */
+        fun takeFullRefresh(due: Boolean): Boolean =
+            due && fullRefreshes.getAndIncrement() < policy.maxFullRefreshesPerRun
+
+        /** Waits before the next subscription starts: one at a time, spaced, batch by batch. */
+        suspend fun pace() {
+            pacing.withLock {
+                if (started > 0) {
+                    val batchEnds = policy.batchSize > 0 && started % policy.batchSize == 0
+                    pause(random.between(if (batchEnds) policy.batchPause else policy.spacing))
+                }
+                started++
+            }
         }
     }
 
@@ -234,5 +318,11 @@ class FeedRepository(
 
     private companion object {
         const val SQLITE_VARIABLES_PER_QUERY = 500
+
+        fun Random.between(range: ClosedRange<Duration>): Duration {
+            val start = range.start.inWholeMilliseconds
+            val end = range.endInclusive.inWholeMilliseconds
+            return (if (end > start) nextLong(start, end + 1) else start).milliseconds
+        }
     }
 }

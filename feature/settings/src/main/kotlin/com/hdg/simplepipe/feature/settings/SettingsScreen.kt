@@ -52,6 +52,7 @@ private const val NEWPIPE_URL = "https://github.com/TeamNewPipe/NewPipe"
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
+    onOpenYouTubeVerification: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -79,6 +80,7 @@ fun SettingsScreen(
                 onRememberSearches = viewModel::setRememberSearches,
                 onClearWatchHistory = viewModel::clearWatchHistory,
                 onClearSearchHistory = viewModel::clearSearchHistory,
+                onOpenYouTubeVerification = onOpenYouTubeVerification,
             ),
         modifier = modifier,
     )
@@ -104,6 +106,7 @@ internal class SettingsActions(
     val onRememberSearches: (Boolean) -> Unit = {},
     val onClearWatchHistory: () -> Unit = {},
     val onClearSearchHistory: () -> Unit = {},
+    val onOpenYouTubeVerification: () -> Unit = {},
 )
 
 /** The dialogs the screen can show, one at a time. */
@@ -313,6 +316,13 @@ private fun LazyListScope.privacySection(
         ActionRow(
             title = stringResource(R.string.settings_clear_searches),
             onClick = { open(SettingsDialog.CLEAR_SEARCH_HISTORY) },
+        )
+    }
+    item(key = "youtube-verification") {
+        ActionRow(
+            title = stringResource(R.string.settings_youtube_verification),
+            summary = stringResource(R.string.settings_youtube_verification_summary),
+            onClick = actions.onOpenYouTubeVerification,
         )
     }
 }

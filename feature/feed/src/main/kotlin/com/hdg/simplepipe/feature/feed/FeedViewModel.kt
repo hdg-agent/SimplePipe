@@ -41,6 +41,8 @@ sealed interface FeedMessage {
     data class Refreshed(
         val newVideos: Int,
         val failures: Int,
+        /** YouTube rate limited the refresh, which stopped early or did not start. */
+        val rateLimited: Boolean = false,
     ) : FeedMessage
 }
 
@@ -110,7 +112,7 @@ class FeedViewModel(
     fun refresh() {
         viewModelScope.launch {
             val report = feedRepository.refresh(chosenFilter.value.groupId)
-            messageChannel.send(FeedMessage.Refreshed(report.newVideos, report.failures.size))
+            messageChannel.send(FeedMessage.Refreshed(report.newVideos, report.failures.size, report.rateLimited))
         }
     }
 
