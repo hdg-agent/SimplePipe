@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-19
+
 ### Added
 
 - *YouTube check* (Settings > Privacy, or the snackbar shown when YouTube rate limits the app):
