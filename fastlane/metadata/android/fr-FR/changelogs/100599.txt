@@ -1,0 +1,3 @@
+- Démarrage plus rapide des vidéos aux nombreux sous-titres : ils ne sont téléchargés que s'ils sont affichés.
+- La lecture reprend seule après une coupure ou un changement de réseau ; le bouton lecture fonctionne après une erreur et en fin de vidéo.
+- Fil plus rapide, et qui gère l'absence de connexion.

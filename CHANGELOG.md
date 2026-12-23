@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-23
+
 ### Changed
 
 - Subtitles are downloaded only when they are shown. Every subtitle file of a video used to be
