@@ -2,6 +2,7 @@ package com.hdg.simplepipe.core.extractor.internal
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -50,6 +51,7 @@ internal class SharedCache<T>(
         mutex.withLock { entries.remove(key) }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun Deferred<*>.isFailed(): Boolean = isCompleted && getCompletionExceptionOrNull() != null
 
     private companion object {

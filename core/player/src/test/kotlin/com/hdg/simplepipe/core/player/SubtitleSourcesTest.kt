@@ -1,13 +1,18 @@
 package com.hdg.simplepipe.core.player
 
+import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.BaseDataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.source.MediaPeriod
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.DefaultAllocator
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.test.core.app.ApplicationProvider
 import com.hdg.simplepipe.core.extractor.model.SubtitleTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,16 +21,36 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
+import java.io.IOException
 
 @OptIn(UnstableApi::class)
 @RunWith(RobolectricTestRunner::class)
 class SubtitleSourcesTest {
-    /** Opening any file fails the test: preparing a video must not download its subtitles. */
-    private val sources = SubtitleSources { error("A subtitle file was requested before its track was selected") }
+    private val opened = mutableListOf<Uri>()
+    private val sources =
+        SubtitleSources {
+            object : BaseDataSource(true) {
+                override fun open(dataSpec: DataSpec): Long {
+                    synchronized(opened) { opened += dataSpec.uri }
+                    throw IOException("Preparing a video must not download its subtitles")
+                }
+
+                override fun read(
+                    buffer: ByteArray,
+                    offset: Int,
+                    length: Int,
+                ): Int = throw IOException("Not opened")
+
+                override fun getUri(): Uri? = null
+
+                override fun close() = Unit
+            }
+        }
 
     @Test
     fun aTrackIsKnownWithoutDownloadingItsFile() {
         val source = sources.create(listOf(track("fr", auto = false))).single()
+        val bandwidthMeter = DefaultBandwidthMeter.Builder(ApplicationProvider.getApplicationContext()).build()
         var period: MediaPeriod? = null
         var prepared = false
         val callback =
@@ -47,10 +72,11 @@ class SubtitleSourcesTest {
                 }
             }
 
-        source.prepareSource(caller, null, PlayerId.UNSET)
+        source.prepareSource(caller, PlayerId.UNSET, bandwidthMeter)
         ShadowLooper.idleMainLooper()
 
         assertTrue(prepared)
+        assertTrue("Requested: $opened", opened.isEmpty())
         val format = period!!.trackGroups[0].getFormat(0)
         assertEquals("fr", format.language)
         assertEquals("subtitles:fr", format.id)
