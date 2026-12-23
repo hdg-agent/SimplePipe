@@ -101,6 +101,33 @@ class CachingYouTubeRepositoryTest {
             assertEquals(listOf(URL_A, URL_B, URL_C, URL_B), delegate.calls)
         }
 
+    @Test
+    fun aForgottenVideoIsExtractedAgain() =
+        runTest {
+            val repository = repository()
+            repository.video(URL_A)
+            repository.video(URL_B)
+
+            repository.forgetVideo(URL_A)
+
+            repository.video(URL_A)
+            repository.video(URL_B)
+            assertEquals(listOf(URL_A, URL_B, URL_A), delegate.calls)
+        }
+
+    @Test
+    fun channelsAreSharedWithoutEvictingVideos() =
+        runTest {
+            val repository = repository()
+            repository.video(URL_A)
+
+            repeat(2) { CHANNELS.forEach { repository.channel(it) } }
+
+            repository.video(URL_A)
+            assertEquals(CHANNELS, delegate.channelCalls)
+            assertEquals(1, delegate.calls.size)
+        }
+
     private class CountingRepository : YouTubeRepository {
         val calls = mutableListOf<String>()
         var gate: CompletableDeferred<Unit>? = null
@@ -123,7 +150,21 @@ class CachingYouTubeRepositoryTest {
 
         override suspend fun searchSuggestions(query: String): List<String> = throw UnsupportedOperationException()
 
-        override suspend fun channel(url: String): ChannelDetails = throw UnsupportedOperationException()
+        val channelCalls = mutableListOf<String>()
+
+        override suspend fun channel(url: String): ChannelDetails {
+            channelCalls += url
+            return ChannelDetails(
+                url = url,
+                name = url,
+                avatarUrl = null,
+                bannerUrl = null,
+                description = null,
+                subscriberCount = null,
+                isVerified = false,
+                videos = ListPage.EMPTY,
+            )
+        }
 
         override suspend fun channelFeed(url: String): List<VideoItem> = throw UnsupportedOperationException()
 
@@ -142,6 +183,8 @@ class CachingYouTubeRepositoryTest {
         const val URL_A = "https://www.youtube.com/watch?v=a"
         const val URL_B = "https://www.youtube.com/watch?v=b"
         const val URL_C = "https://www.youtube.com/watch?v=c"
+
+        val CHANNELS = listOf("https://www.youtube.com/channel/UCa", "https://www.youtube.com/channel/UCb")
 
         fun details(url: String) =
             VideoDetails(

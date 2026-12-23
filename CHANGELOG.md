@@ -6,6 +6,33 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Subtitles are downloaded only when they are shown. Every subtitle file of a video used to be
+  downloaded before playback could start: videos with many languages start faster, and YouTube
+  gets fewer requests (ADR 0018).
+- The feed reads only the videos it shows, thanks to an index on their date (database schema 3).
+- Channels and YouTube playlists closed less than five minutes ago open again without loading.
+- Leaving a screen, or typing another search, stops its requests to YouTube.
+- YouTube requests that fail in passing (dropped connection, server error) are tried again,
+  twice at most; never after a 429.
+
+### Fixed
+
+- Playback resumes by itself, at the same position, when the network comes back within ten
+  minutes, or when the device switches network (Wi-Fi to mobile data, VPN). *Retry* used to
+  reuse the stream URLs that YouTube had just refused.
+- The play button works after a playback failure (it tries again) and at the end of a video (it
+  starts over); the mini player says when playback failed.
+- An unreachable subtitle file no longer prevents the video from playing.
+- The subtitles menu tells automatic captions and translations apart from written subtitles.
+- A feed refresh without connection stops at once and says so, instead of trying every
+  subscription, and the next one is no longer skipped for 15 minutes. In the background, it is
+  tried again rather than put off to the next period.
+- Several 429 answers to simultaneous requests count as one: the pause that follows is no longer
+  longer than intended, nor cut short by the answer to an earlier request.
+- Unsubscribing also deletes the channel's videos that nothing else uses.
+
 ## [0.1.4] - 2026-12-19
 
 ### Added

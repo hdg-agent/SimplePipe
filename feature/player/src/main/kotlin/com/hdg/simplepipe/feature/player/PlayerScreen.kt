@@ -499,13 +499,13 @@ private fun Controls(
                 }
             } else {
                 FilledIconButton(
-                    onClick = { if (state.isPlaying) player.pause() else player.play() },
+                    onClick = state::togglePlayback,
                     modifier = Modifier.size(PLAY_BUTTON_SIZE),
                 ) {
                     Icon(
-                        painter = painterResource(if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
+                        painter = painterResource(if (state.showsPlay) R.drawable.ic_play else R.drawable.ic_pause),
                         contentDescription =
-                            stringResource(if (state.isPlaying) R.string.player_pause else R.string.player_play),
+                            stringResource(if (state.showsPlay) R.string.player_play else R.string.player_pause),
                     )
                 }
             }

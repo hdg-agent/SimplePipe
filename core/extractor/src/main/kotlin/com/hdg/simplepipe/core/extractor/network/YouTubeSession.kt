@@ -54,12 +54,17 @@ class YouTubeSession(
     /**
      * Records a 429 for [url]. [retryAfter] is YouTube's `Retry-After`, when it sent one: the
      * pause lasts at least that long.
+     *
+     * [seen] is the [block] in force when the request started. When it changed meanwhile, a
+     * request sent at the same time already recorded this rate limit: it counts once.
      */
     fun onRateLimited(
         url: String,
         retryAfter: Duration? = null,
+        seen: Block? = block.value,
     ) {
         state.update { previous ->
+            if (previous != null && previous != seen) return@update previous
             val strikes = (previous?.strikes ?: 0) + 1
             val backoff = (baseCooldown * (1 shl (strikes - 1).coerceAtMost(MAX_SHIFT))).coerceAtMost(maxCooldown)
             val cooldown = maxOf(backoff, retryAfter ?: Duration.ZERO)
@@ -68,9 +73,12 @@ class YouTubeSession(
         }
     }
 
-    /** A YouTube request succeeded: the block, if any, is over. */
-    fun onSuccess() {
-        if (state.value != null) state.value = null
+    /**
+     * A YouTube request succeeded: the block that was in force when it started ([seen]) is over.
+     * An answer to a request sent before the block says nothing about it.
+     */
+    fun onSuccess(seen: Block? = block.value) {
+        if (seen != null) state.compareAndSet(seen, null)
     }
 
     /**

@@ -27,6 +27,8 @@ import kotlin.time.Duration.Companion.seconds
  *   for one get a quick refresh and wait for a later run.
  * @property maxPages upper bound of Videos tab pages per full refresh.
  * @property minRefreshInterval subscriptions refreshed more recently than this are skipped.
+ * @property maxNetworkFailures connection failures in a row after which the refresh stops: the
+ *   device is most likely offline, and the other subscriptions would fail one by one.
  * @property concurrency subscriptions fetched in parallel.
  * @property spacing pause range between the starts of two subscriptions' refreshes.
  * @property batchSize every that many subscriptions, the refresh pauses for [batchPause].
@@ -39,6 +41,7 @@ data class FeedRefreshPolicy(
     val maxFullRefreshesPerRun: Int = 20,
     val maxPages: Int = 10,
     val minRefreshInterval: Duration = 15.minutes,
+    val maxNetworkFailures: Int = 3,
     val concurrency: Int = 3,
     val spacing: ClosedRange<Duration> = 150.milliseconds..450.milliseconds,
     val batchSize: Int = 50,

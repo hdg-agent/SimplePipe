@@ -86,6 +86,29 @@ class MigrationTest {
             }
         }
 
+    @Test
+    fun migratesFromVersion2KeepingData() =
+        runTest {
+            AndroidSQLiteDriver().open(file.path).use { connection ->
+                connection.createSchema(version = 2)
+                connection.execSQL(
+                    "INSERT INTO videos (id, url, title, stream_type, duration_seconds, uploader_name) " +
+                        "VALUES (7, 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'Video', 'VIDEO_STREAM', 60, 'Channel')",
+                )
+            }
+
+            val database =
+                Room
+                    .databaseBuilder(context, SimplePipeDatabase::class.java, DATABASE_NAME)
+                    .setDriver(AndroidSQLiteDriver())
+                    .build()
+            try {
+                assertEquals("Video", database.videoDao().getById(7)?.title)
+            } finally {
+                database.close()
+            }
+        }
+
     private fun SQLiteConnection.createSchema(version: Int) {
         val schema = File("schemas/${SimplePipeDatabase::class.java.name}/$version.json").readText()
         val database =

@@ -31,7 +31,8 @@ import com.hdg.simplepipe.core.ui.R as UiR
 
 /**
  * A bar showing what plays while the user browses: tap to open the player, play or pause, or
- * close to stop and clear the queue. Shows nothing when the queue is empty.
+ * close to stop and clear the queue. After a failure it says so, and play tries again. Shows
+ * nothing when the queue is empty.
  */
 @Composable
 fun MiniPlayer(
@@ -79,21 +80,32 @@ fun MiniPlayer(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    state.metadata.artist?.let { artist ->
+                    val failed = state.error != null
+                    val subtitle =
+                        when {
+                            failed -> stringResource(R.string.player_error_playback)
+                            else -> state.metadata.artist?.toString()
+                        }
+                    if (subtitle != null) {
                         Text(
-                            text = artist.toString(),
+                            text = subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color =
+                                if (failed) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-                IconButton(onClick = { if (state.isPlaying) connected.pause() else connected.play() }) {
+                IconButton(onClick = state::togglePlayback) {
                     Icon(
-                        painter = painterResource(if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
+                        painter = painterResource(if (state.showsPlay) R.drawable.ic_play else R.drawable.ic_pause),
                         contentDescription =
-                            stringResource(if (state.isPlaying) R.string.player_pause else R.string.player_play),
+                            stringResource(if (state.showsPlay) R.string.player_play else R.string.player_pause),
                     )
                 }
                 IconButton(

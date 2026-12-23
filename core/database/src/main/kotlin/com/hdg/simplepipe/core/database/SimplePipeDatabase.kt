@@ -36,11 +36,13 @@ import kotlinx.coroutines.Dispatchers
  * migration tested against the exported schema in `core/database/schemas`.
  */
 @Database(
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         // 2: videos.is_short and videos.availability, feed_items, subscription_refresh.
         AutoMigration(from = 1, to = 2),
+        // 3: index on videos.upload_date, for the feed.
+        AutoMigration(from = 2, to = 3),
     ],
     entities = [
         SubscriptionEntity::class,

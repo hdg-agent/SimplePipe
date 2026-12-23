@@ -60,6 +60,25 @@ class YouTubeSessionTest {
     }
 
     @Test
+    fun anAnswerToARequestSentBeforeTheBlockDoesNotEndIt() {
+        val seen = session.block.value
+        session.onRateLimited(URL)
+
+        session.onSuccess(seen)
+
+        assertTrue(session.isCoolingDown())
+    }
+
+    @Test
+    fun requestsRateLimitedTogetherCountOnce() {
+        val seen = session.block.value
+
+        repeat(3) { session.onRateLimited(URL, seen = seen) }
+
+        assertEquals(1, session.block.value!!.strikes)
+    }
+
+    @Test
     fun verificationKeepsMergedCookiesAndEndsTheBlock() {
         session.onRateLimited(URL)
 

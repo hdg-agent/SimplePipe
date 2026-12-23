@@ -43,6 +43,8 @@ sealed interface FeedMessage {
         val failures: Int,
         /** YouTube rate limited the refresh, which stopped early or did not start. */
         val rateLimited: Boolean = false,
+        /** The connection is missing or was lost. */
+        val offline: Boolean = false,
     ) : FeedMessage
 }
 
@@ -112,7 +114,14 @@ class FeedViewModel(
     fun refresh() {
         viewModelScope.launch {
             val report = feedRepository.refresh(chosenFilter.value.groupId)
-            messageChannel.send(FeedMessage.Refreshed(report.newVideos, report.failures.size, report.rateLimited))
+            messageChannel.send(
+                FeedMessage.Refreshed(
+                    newVideos = report.newVideos,
+                    failures = report.failures.size,
+                    rateLimited = report.rateLimited,
+                    offline = report.offline,
+                ),
+            )
         }
     }
 

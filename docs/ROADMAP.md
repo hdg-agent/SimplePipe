@@ -15,6 +15,7 @@
 | 10. Player comfort | Comment sort, watched videos on channels, double-tap seek, remembered speed and quality, fill the screen, ambient mode (ADR 0015) | |
 | 11. Links and robustness | Share and open in the browser, YouTube links opened in SimplePipe (share, links, search, descriptions), extractor failures never crash, local crash report (ADR 0016) | |
 | 12. YouTube rate limits | Reused visitor identities, paced and capped feed refresh, stop and back off after a 429, YouTube check in a web view (ADR 0017) | Fewer 429 reports on device |
+| 13. Recovery and caching | Subtitles loaded on demand, playback that resumes after refused URLs or a lost connection, retried requests, offline-aware feed refresh, indexed feed (ADR 0018) | |
 
 Next candidates, not scheduled: IzzyOnDroid then F-Droid listing (store screenshots needed),
 real NewPipe backups as test fixtures, Macrobenchmark results on a physical device.
