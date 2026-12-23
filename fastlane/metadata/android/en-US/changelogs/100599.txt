@@ -1,0 +1,3 @@
+- Videos with many subtitle languages start faster: subtitles are only downloaded when shown.
+- Playback resumes by itself after a lost connection or a change of network; the play button works after an error and at the end of a video.
+- The feed loads faster and handles being offline.
