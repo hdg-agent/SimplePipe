@@ -27,9 +27,10 @@ data class RefreshProgress(
  * Outcome of a feed refresh.
  *
  * @property failures subscription id to a short reason, for the subscriptions that failed.
- * @property skipped subscriptions not tried because YouTube rate limited the refresh.
+ * @property skipped subscriptions not tried because the refresh stopped early.
  * @property rateLimited whether YouTube rate limited the refresh, which stopped it or kept it
  *   from starting.
+ * @property offline whether the refresh failed, or stopped, for lack of a connection.
  */
 data class RefreshReport(
     val refreshed: Int,
@@ -37,4 +38,5 @@ data class RefreshReport(
     val failures: Map<Long, String>,
     val skipped: Int = 0,
     val rateLimited: Boolean = false,
+    val offline: Boolean = false,
 )

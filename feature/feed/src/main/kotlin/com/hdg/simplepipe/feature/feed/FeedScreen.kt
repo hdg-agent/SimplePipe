@@ -77,6 +77,8 @@ fun FeedScreen(
                     val text =
                         if (message.rateLimited) {
                             resources.getString(R.string.feed_refresh_rate_limited)
+                        } else if (message.offline) {
+                            resources.getString(R.string.feed_refresh_offline)
                         } else if (message.failures > 0) {
                             resources.getQuantityString(
                                 R.plurals.feed_refresh_failures,

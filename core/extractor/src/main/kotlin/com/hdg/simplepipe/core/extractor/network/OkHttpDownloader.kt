@@ -7,8 +7,13 @@ import okhttp3.brotli.BrotliInterceptor
 import org.schabi.newpipe.extractor.downloader.Downloader
 import org.schabi.newpipe.extractor.downloader.Request
 import org.schabi.newpipe.extractor.downloader.Response
+import org.schabi.newpipe.extractor.exceptions.HttpResponseException
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -21,11 +26,16 @@ import kotlin.time.Duration.Companion.seconds
  * To be rate limited less (ADR 0017):
  * - each 429 is recorded in [session], which pauses background work;
  * - visitor identities are reused ([VisitorDataCache]) rather than requested for every video.
+ *
+ * Passing failures (a dropped connection, a 5xx answer) are tried again up to [MAX_RETRIES]
+ * times (ADR 0018): every request only reads, POSTs included. A 429, a missing connection and a
+ * timeout are not: trying again would prolong the block, or the wait.
  */
 internal class OkHttpDownloader(
     client: OkHttpClient,
     private val session: YouTubeSession = YouTubeSession(),
     private val visitorData: VisitorDataCache = VisitorDataCache(),
+    private val sleep: (Long) -> Unit = Thread::sleep,
 ) : Downloader() {
     private val client =
         client
@@ -55,7 +65,8 @@ internal class OkHttpDownloader(
             }
         }
 
-        client.newCall(builder.build()).execute().use { response ->
+        val block = session.block.value
+        executeWithRetries(builder.build()).use { response ->
             if (response.code == HTTP_TOO_MANY_REQUESTS) {
                 if (isYouTube) {
                     // The identities in use are the ones YouTube just limited.
@@ -68,11 +79,16 @@ internal class OkHttpDownloader(
                                 ?.trim()
                                 ?.toLongOrNull()
                                 ?.seconds,
+                        seen = block,
                     )
                 }
                 throw ReCaptchaException("reCaptcha challenge requested", request.url())
             }
-            if (isYouTube && response.isSuccessful) session.onSuccess()
+            if (response.isSuccessful && response.request.url.host in RATE_LIMITED_HOSTS) session.onSuccess(block)
+            // Reported as such, else the extractor would try to read the error page as YouTube's.
+            if (response.code in SERVER_ERRORS) {
+                throw HttpResponseException("HTTP ${response.code} for ${request.url()}")
+            }
             return Response(
                 response.code,
                 response.message,
@@ -83,7 +99,44 @@ internal class OkHttpDownloader(
         }
     }
 
+    private fun executeWithRetries(request: okhttp3.Request): okhttp3.Response {
+        var retries = 0
+        while (true) {
+            try {
+                val response = client.newCall(request).execute()
+                if (response.code !in SERVER_ERRORS || retries >= MAX_RETRIES) return response
+                response.close()
+            } catch (exception: IOException) {
+                // InterruptedIOException: a timeout, or a caller that no longer wants the answer.
+                val isFinal = exception is InterruptedIOException || exception is UnknownHostException
+                if (isFinal || retries >= MAX_RETRIES) throw exception
+            }
+            retries++
+            pause(RETRY_DELAY_MILLIS * retries + Random.nextLong(RETRY_JITTER_MILLIS))
+        }
+    }
+
+    private fun pause(millis: Long) {
+        try {
+            sleep(millis)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException("Interrupted between two attempts")
+        }
+    }
+
     companion object {
+        internal const val MAX_RETRIES = 2
+        private const val RETRY_DELAY_MILLIS = 500L
+        private const val RETRY_JITTER_MILLIS = 250L
+        private val SERVER_ERRORS = 500..599
+
+        /**
+         * Hosts whose answers tell whether YouTube still blocks the app. Search suggestions come
+         * from another one, which keeps answering during a block.
+         */
+        private val RATE_LIMITED_HOSTS = setOf("www.youtube.com", "youtubei.googleapis.com")
+
         /** A current desktop Firefox, as NewPipe uses: YouTube serves its desktop pages to it. */
         const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0"
         private const val READ_TIMEOUT_SECONDS = 30L

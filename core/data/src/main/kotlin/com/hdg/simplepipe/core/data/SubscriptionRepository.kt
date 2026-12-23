@@ -1,5 +1,6 @@
 package com.hdg.simplepipe.core.data
 
+import androidx.room3.withWriteTransaction
 import com.hdg.simplepipe.core.data.model.Subscription
 import com.hdg.simplepipe.core.data.model.SubscriptionGroup
 import com.hdg.simplepipe.core.database.SimplePipeDatabase
@@ -80,8 +81,16 @@ class SubscriptionRepository(
     /** The id of the subscription to the channel at [url], or null when not subscribed. */
     fun observeSubscriptionId(url: String): Flow<Long?> = database.subscriptionDao().observeByUrl(url).map { it?.id }
 
-    /** Removes the subscription with its feed links and group memberships. */
-    suspend fun unsubscribe(id: Long) = database.subscriptionDao().delete(id)
+    /**
+     * Removes the subscription with its feed links and group memberships, and the videos known
+     * only through them: those with a state, in the history or in a playlist are kept.
+     */
+    suspend fun unsubscribe(id: Long) {
+        database.withWriteTransaction {
+            database.feedDao().deleteVideosOnlyIn(id)
+            database.subscriptionDao().delete(id)
+        }
+    }
 
     suspend fun createGroup(
         name: String,

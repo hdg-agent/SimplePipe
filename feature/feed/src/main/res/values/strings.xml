@@ -17,5 +17,6 @@
         <item quantity="one">%d channel could not be refreshed</item>
         <item quantity="other">%d channels could not be refreshed</item>
     </plurals>
+    <string name="feed_refresh_offline">No connection: the refresh stopped. Pull down to try again.</string>
     <string name="feed_refresh_rate_limited">YouTube is limiting requests: the refresh stopped and will resume later.</string>
 </resources>

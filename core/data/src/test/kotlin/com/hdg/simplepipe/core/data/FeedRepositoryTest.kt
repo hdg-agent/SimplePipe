@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -199,6 +200,53 @@ class FeedRepositoryTest {
         }
 
     @Test
+    fun unsubscribingForgetsTheVideosNothingElseUses() =
+        runTest {
+            val a = subscribe(CHANNEL_A)
+            subscribe(CHANNEL_B)
+            youtube.addChannel(
+                CHANNEL_A,
+                "Channel A",
+                videoPages =
+                    listOf(
+                        listOf(video("a1", daysAgo(1)), video("a2", daysAgo(2)), video("shared", daysAgo(3))),
+                    ),
+            )
+            youtube.addChannel(CHANNEL_B, "Channel B", videoPages = listOf(listOf(video("shared", daysAgo(3)))))
+            feed.refresh()
+            feed.setWatched(database.videoDao().getByUrl("https://www.youtube.com/watch?v=a2")!!.id, watched = true)
+
+            SubscriptionRepository(database, youtube, now = { now }).unsubscribe(a)
+
+            assertEquals(
+                setOf("a2", "shared"),
+                database.videoDao().getAll().mapTo(HashSet()) { it.url.substringAfter("v=") },
+            )
+        }
+
+    @Test
+    fun videosWithoutADateComeLast() =
+        runTest {
+            subscribe(CHANNEL_A)
+            youtube.addChannel(
+                CHANNEL_A,
+                "Channel A",
+                videoPages =
+                    listOf(
+                        listOf(
+                            video("undated", daysAgo(0)).copy(uploadDate = null),
+                            video("old", daysAgo(9)),
+                            video("new", daysAgo(1)),
+                        ),
+                    ),
+            )
+
+            feed.refresh()
+
+            assertEquals(listOf("new", "old", "undated"), feedIds(WatchedFilter.ALL))
+        }
+
+    @Test
     fun videosPastTheHorizonArePrunedUnlessTheUserKeptThem() =
         runTest {
             subscribe(CHANNEL_A)
@@ -284,6 +332,37 @@ class FeedRepositoryTest {
                     .single { it.subscriptionId == a }
                     .error,
             )
+        }
+
+    @Test
+    fun aLostConnectionStopsTheRefresh() =
+        runTest {
+            val channels = listOf(CHANNEL_A, CHANNEL_B, CHANNEL_C)
+            channels.forEach { subscribe(it) }
+            youtube.failing += channels
+
+            val report = feedRepository(policy.copy(concurrency = 1, maxNetworkFailures = 2)).refresh()
+
+            assertTrue(report.offline)
+            assertFalse(report.rateLimited)
+            assertEquals(2, youtube.channelCalls.size)
+            assertEquals(1, report.skipped)
+        }
+
+    @Test
+    fun subscriptionsThatFailedOfflineAreRefreshedOnceTheConnectionIsBack() =
+        runTest {
+            subscribe(CHANNEL_A)
+            youtube.addChannel(CHANNEL_A, "Channel A", videoPages = listOf(listOf(video("a1", daysAgo(1)))))
+            youtube.failing += CHANNEL_A
+            val throttled = feedRepository(policy.copy(minRefreshInterval = 15.minutes))
+            assertTrue(throttled.refresh().offline)
+            youtube.failing.clear()
+
+            val report = throttled.refresh()
+
+            assertEquals(1, report.newVideos)
+            assertFalse(report.offline)
         }
 
     @Test

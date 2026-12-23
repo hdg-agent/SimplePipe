@@ -67,6 +67,17 @@ class FeedRefreshWorkerTest {
             assertEquals(ListenableWorker.Result.Retry::class, result::class)
         }
 
+    @Test
+    fun aRefreshWithoutConnectionIsRetriedLater() =
+        runTest {
+            database.subscriptionDao().insert(SubscriptionEntity(url = CHANNEL_A, name = "A", subscribedAt = 0))
+            youtube.failing += CHANNEL_A
+
+            val result = worker().doWork()
+
+            assertEquals(ListenableWorker.Result.Retry::class, result::class)
+        }
+
     private fun worker(): FeedRefreshWorker =
         TestListenableWorkerBuilder<FeedRefreshWorker>(context)
             .setWorkerFactory(

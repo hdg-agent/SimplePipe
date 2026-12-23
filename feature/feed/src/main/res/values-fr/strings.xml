@@ -19,5 +19,6 @@
         <item quantity="many">%d chaînes n\'ont pas pu être actualisées</item>
         <item quantity="other">%d chaînes n\'ont pas pu être actualisées</item>
     </plurals>
+    <string name="feed_refresh_offline">Pas de connexion : l’actualisation s’est arrêtée. Tirez vers le bas pour réessayer.</string>
     <string name="feed_refresh_rate_limited">YouTube limite les requêtes : l’actualisation s’est arrêtée et reprendra plus tard.</string>
 </resources>

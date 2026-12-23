@@ -13,12 +13,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.schabi.newpipe.extractor.downloader.Request
+import org.schabi.newpipe.extractor.exceptions.HttpResponseException
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 import java.net.InetAddress
+import java.net.Proxy
+import java.net.UnknownHostException
 
 class OkHttpDownloaderTest {
     private val server = MockWebServer()
-    private val downloader = OkHttpDownloader(OkHttpClient())
+    private val pauses = mutableListOf<Long>()
+    private val downloader = OkHttpDownloader(OkHttpClient(), sleep = { pauses += it })
 
     @Before
     fun setUp() {
@@ -68,6 +72,64 @@ class OkHttpDownloaderTest {
         server.enqueue(MockResponse.Builder().code(429).build())
 
         downloader.execute(Request.newBuilder().get(server.url("/").toString()).build())
+    }
+
+    @Test
+    fun aServerErrorIsTriedAgain() {
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(200)
+                .body("ok")
+                .build(),
+        )
+
+        val response = downloader.post(server.url("/").toString(), emptyMap(), "{}".toByteArray())
+
+        assertEquals("ok", response.responseBody())
+        assertEquals(1, pauses.size)
+        server.takeRequest()
+        assertEquals("The body is sent again", "{}", server.takeRequest().body?.utf8())
+    }
+
+    @Test
+    fun aLastingServerErrorIsReportedAsAnHttpFailure() {
+        repeat(3) { server.enqueue(MockResponse.Builder().code(500).build()) }
+
+        assertThrows(HttpResponseException::class.java) { downloader.get(server.url("/").toString()) }
+
+        assertEquals(1 + OkHttpDownloader.MAX_RETRIES, server.requestCount)
+        assertTrue("Longer and longer: $pauses", pauses[0] < pauses[1])
+    }
+
+    @Test
+    fun rateLimitsAndMissingPagesAreNotTriedAgain() {
+        server.enqueue(MockResponse.Builder().code(429).build())
+        server.enqueue(MockResponse.Builder().code(404).build())
+
+        assertThrows(ReCaptchaException::class.java) { downloader.get(server.url("/").toString()) }
+        assertEquals(404, downloader.get(server.url("/").toString()).responseCode())
+
+        assertEquals(2, server.requestCount)
+        assertTrue(pauses.isEmpty())
+    }
+
+    @Test
+    fun aMissingConnectionFailsAtOnce() {
+        val offline =
+            OkHttpClient
+                .Builder()
+                // Else a proxy of the build machine would resolve the name.
+                .proxy(Proxy.NO_PROXY)
+                .dns { throw UnknownHostException(it) }
+                .build()
+
+        assertThrows(UnknownHostException::class.java) {
+            OkHttpDownloader(offline, sleep = { pauses += it }).get("https://www.youtube.com/")
+        }
+
+        assertTrue(pauses.isEmpty())
     }
 
     @Test

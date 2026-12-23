@@ -22,7 +22,9 @@ import com.hdg.simplepipe.core.extractor.model.SearchResults
 import com.hdg.simplepipe.core.extractor.model.VideoDetails
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runInterruptible
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.ListExtractor.InfoItemsPage
 import org.schabi.newpipe.extractor.Page
@@ -229,13 +231,17 @@ internal class NewPipeYouTubeRepository(
         if (youtube.getLinkTypeByUrl(url) != expected) throw ExtractionException.UnsupportedUrl(url)
     }
 
+    /**
+     * Runs the blocking [block]. Cancelling the caller interrupts it, so that leaving a screen or
+     * typing another query stops its requests instead of letting them all complete.
+     */
     private suspend fun <T> extract(block: () -> T): T =
-        withContext(ioDispatcher) {
-            try {
-                block()
-            } catch (exception: Exception) {
-                throw exception.toExtractionException()
-            }
+        try {
+            runInterruptible(ioDispatcher) { block() }
+        } catch (exception: Exception) {
+            // Interrupted requests fail with an IOException: a cancellation, not a network error.
+            currentCoroutineContext().ensureActive()
+            throw exception.toExtractionException()
         }
 
     private companion object {

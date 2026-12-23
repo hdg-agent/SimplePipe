@@ -14,6 +14,8 @@ import androidx.room3.PrimaryKey
     indices = [
         Index(value = ["url"], unique = true),
         Index(value = ["uploader_url", "upload_date"]),
+        // Added in schema 3: the feed is read in this order.
+        Index(value = ["upload_date"]),
     ],
 )
 data class VideoEntity(

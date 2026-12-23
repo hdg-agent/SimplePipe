@@ -14,7 +14,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -71,7 +70,9 @@ class PlaybackService : MediaSessionService() {
         val player = buildPlayer()
         val tracker = PlaybackTracker(player, playbackRepository, scope)
         player.addListener(tracker)
-        player.addListener(ExpiredStreamRetry(player))
+        player.addListener(
+            PlaybackRecovery(player, scope, forgetVideo = youtube::forgetVideo, awaitNetwork = { awaitNetwork() }),
+        )
         player.addListener(ErrorLogger)
         val capper = VideoHeightCapper(player)
         player.addListener(capper)
@@ -173,41 +174,6 @@ class PlaybackService : MediaSessionService() {
             Futures.immediateFuture(
                 mediaItems.map { it.buildUpon().setUri(it.mediaId).build() }.toMutableList(),
             )
-    }
-
-    /**
-     * Stream URLs expire a few hours after extraction: when YouTube answers 403, the current
-     * entry is extracted again and resumes where it stopped. Once per entry, to avoid loops.
-     */
-    private class ExpiredStreamRetry(
-        private val player: ExoPlayer,
-    ) : Player.Listener {
-        private var retriedMediaId: String? = null
-
-        override fun onPlayerError(error: PlaybackException) {
-            val cause = error.cause
-            val expired = cause is HttpDataSource.InvalidResponseCodeException && cause.responseCode == HTTP_FORBIDDEN
-            val item = player.currentMediaItem ?: return
-            if (!expired || retriedMediaId == item.mediaId) return
-            retriedMediaId = item.mediaId
-            val index = player.currentMediaItemIndex
-            val positionMs = player.currentPosition
-            // A new MediaItem instance makes the player create, hence resolve, a new source.
-            player.replaceMediaItem(index, item.buildUpon().build())
-            player.seekTo(index, positionMs)
-            player.prepare()
-        }
-
-        override fun onMediaItemTransition(
-            mediaItem: MediaItem?,
-            reason: Int,
-        ) {
-            if (mediaItem?.mediaId != retriedMediaId) retriedMediaId = null
-        }
-
-        private companion object {
-            const val HTTP_FORBIDDEN = 403
-        }
     }
 
     /** Full stack traces in logcat (`adb logcat -s SimplePipe`): screens only get messages. */

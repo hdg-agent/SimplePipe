@@ -37,6 +37,12 @@ interface YouTubeRepository {
     suspend fun video(url: String): VideoDetails
 
     /**
+     * Makes the next [video] call for [url] read YouTube again. For stream URLs that stopped
+     * working: they expire, and are tied to the IP address that extracted them.
+     */
+    suspend fun forgetVideo(url: String) = Unit
+
+    /**
      * First page of a video's comments, in [sort] order. Live streams have a live chat instead:
      * no comments. With [CommentSort.NEWEST], [Comments.count] may be null.
      */

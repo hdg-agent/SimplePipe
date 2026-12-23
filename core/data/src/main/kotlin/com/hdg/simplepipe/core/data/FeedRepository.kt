@@ -86,6 +86,9 @@ class FeedRepository(
      * When YouTube rate limits the app, the refresh stops: the subscriptions not yet started are
      * left for a later run ([RefreshReport.skipped]), since more requests only prolong the block.
      * Nothing is requested while the app is still in the pause that follows a rate limit.
+     *
+     * It stops likewise after [FeedRefreshPolicy.maxNetworkFailures] connection failures in a
+     * row ([RefreshReport.offline]).
      */
     suspend fun refresh(groupId: Long? = null): RefreshReport =
         refreshMutex.withLock {
@@ -126,7 +129,8 @@ class FeedRepository(
                                 outcome.error?.let { outcome.subscriptionId to it }
                             }.toMap(),
                     skipped = outcomes.count { it == null },
-                    rateLimited = run.stopped,
+                    rateLimited = run.rateLimited,
+                    offline = run.offline || (done.isNotEmpty() && done.all { it.error == NETWORK_ERROR }),
                 )
             } finally {
                 progress.value = null
@@ -136,7 +140,8 @@ class FeedRepository(
     /**
      * Least recently refreshed first, so that an interrupted refresh is continued next time.
      * Subscriptions refreshed, or tried, less than [FeedRefreshPolicy.minRefreshInterval] ago
-     * are left out.
+     * are left out. A try that failed for lack of a connection does not count: YouTube never
+     * saw it, and the user refreshes again as soon as the connection is back.
      */
     private suspend fun subscriptionsToRefresh(
         groupId: Long?,
@@ -163,7 +168,10 @@ class FeedRepository(
     }
 
     private fun SubscriptionRefreshEntity?.lastAttempt(): Long =
-        maxOf(this?.refreshedAt ?: Long.MIN_VALUE, this?.errorAt ?: Long.MIN_VALUE)
+        maxOf(
+            this?.refreshedAt ?: Long.MIN_VALUE,
+            this?.errorAt?.takeIf { error != NETWORK_ERROR } ?: Long.MIN_VALUE,
+        )
 
     private suspend fun refreshOne(
         subscription: SubscriptionEntity,
@@ -191,10 +199,15 @@ class FeedRepository(
                     fullRefreshedAt = if (full) timestamp else lastFull,
                 ),
             )
+            run.onAnswer()
             Outcome(subscription.id, newVideos, error = null)
         } catch (exception: ExtractionException) {
-            if (exception is ExtractionException.BlockedByYouTube) run.stop()
-            val reason = exception::class.simpleName ?: "Error"
+            when (exception) {
+                is ExtractionException.BlockedByYouTube -> run.onRateLimited()
+                is ExtractionException.Network -> run.onNetworkFailure()
+                else -> run.onAnswer()
+            }
+            val reason = if (exception is ExtractionException.Network) NETWORK_ERROR else exception.reason()
             database.feedDao().upsertRefreshState(
                 (state ?: SubscriptionRefreshEntity(subscription.id)).copy(error = reason, errorAt = timestamp),
             )
@@ -223,14 +236,30 @@ class FeedRepository(
         val policy: FeedRefreshPolicy,
     ) {
         private val limited = AtomicBoolean(false)
+        private val networkFailures = AtomicInteger(0)
         private val fullRefreshes = AtomicInteger(0)
         private val pacing = Mutex()
         private var started = 0
 
         /** Whether YouTube rate limited this run. */
-        val stopped: Boolean get() = limited.get()
+        val rateLimited: Boolean get() = limited.get()
 
-        fun stop() = limited.set(true)
+        /** Whether the connection seems lost; stays true once reached. */
+        @Volatile
+        var offline = false
+            private set
+
+        /** Whether the subscriptions not started yet are left for a later run. */
+        val stopped: Boolean get() = rateLimited || offline
+
+        fun onRateLimited() = limited.set(true)
+
+        fun onNetworkFailure() {
+            if (networkFailures.incrementAndGet() >= policy.maxNetworkFailures) offline = true
+        }
+
+        /** YouTube answered, be it with an error: the connection works. */
+        fun onAnswer() = networkFailures.set(0)
 
         /** Whether this subscription gets the full refresh it is [due] for, within the cap. */
         fun takeFullRefresh(due: Boolean): Boolean =
@@ -318,6 +347,11 @@ class FeedRepository(
 
     private companion object {
         const val SQLITE_VARIABLES_PER_QUERY = 500
+
+        /** [SubscriptionRefreshEntity.error] of [ExtractionException.Network], read back by later refreshes. */
+        const val NETWORK_ERROR = "Network"
+
+        fun ExtractionException.reason(): String = this::class.simpleName ?: "Error"
 
         fun Random.between(range: ClosedRange<Duration>): Duration {
             val start = range.start.inWholeMilliseconds
