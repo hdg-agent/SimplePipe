@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The app no longer crashes after many pauses or seeks within a minute in a video that is not
+  exactly 16:9 ("Too many PiP aspect ratio change requests"). Each one changed the shape of the
+  picture-in-picture window twice, and Android refuses more than 60 changes per minute.
+
 ## [0.1.5] - 2026-12-23
 
 ### Changed
