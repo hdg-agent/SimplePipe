@@ -40,8 +40,9 @@ the repositories (history, searches).
     settings are read (a few milliseconds), rather than a frame in the wrong theme.
 - **`feature:settings`**: one screen in sections (appearance, feed, player, privacy,
   about). Every change is stored immediately; there is no save button. Switch rows are
-  toggleable as a whole with the switch role, choice dialogs use radio semantics, and
-  section titles are headings, for TalkBack.
+  toggleable as a whole with the switch role, settings with several values open a
+  drop-down list anchored to their row (radio semantics, scrolled to the current value),
+  and section titles are headings, for TalkBack. Dialogs are kept for confirmations.
 
 ## Consequences
 
