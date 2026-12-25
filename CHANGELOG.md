@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Settings with several values (theme, feed history, background refresh, qualities, speed,
+  subtitle language) open a drop-down list under their row instead of a dialog.
+
 ## [0.1.5] - 2026-12-23
 
 ### Changed
