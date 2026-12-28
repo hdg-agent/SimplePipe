@@ -19,8 +19,9 @@ import androidx.compose.ui.res.stringResource
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 
 /**
- * The "more" button of a video row: play next, add to the queue, add to a playlist, open the channel when [onOpenChannel] is
- * given, share, open in the browser, and the screen's own [extraItems], which receive a callback that closes the menu.
+ * The "more" button of a video row: play next, add to the queue, add to a playlist, download,
+ * open the channel when [onOpenChannel] is given, share, open in the browser, and the screen's
+ * own [extraItems], which receive a callback that closes the menu.
  */
 @Composable
 fun VideoMenuButton(
@@ -59,6 +60,16 @@ fun VideoMenuButton(
                     addingToPlaylist = true
                 },
             )
+            rememberDownloadAction(video)?.let { action ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(action.label)) },
+                    enabled = action.onClick != null,
+                    onClick = {
+                        expanded = false
+                        action.onClick?.invoke()
+                    },
+                )
+            }
             val channelUrl = video.uploaderUrl
             if (onOpenChannel != null && channelUrl != null) {
                 DropdownMenuItem(

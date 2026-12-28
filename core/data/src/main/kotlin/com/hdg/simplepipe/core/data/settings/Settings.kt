@@ -26,6 +26,8 @@ data class Settings(
      * adapt (within the limits above). Unlike those limits, a fixed height applies on any network.
      */
     val videoHeight: Int? = null,
+    /** Highest quality of downloaded videos, or null for the best one. */
+    val downloadHeight: Int? = 720,
     /** A glow in the video's colors around it when it does not fill its area (ambient mode). */
     val ambientMode: Boolean = true,
     /** Audio keeps playing when the app goes to the background; otherwise playback pauses. */

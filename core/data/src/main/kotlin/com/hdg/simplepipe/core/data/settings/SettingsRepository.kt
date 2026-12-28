@@ -68,6 +68,9 @@ class SettingsRepository(
             if (height == null) preferences.remove(VIDEO_HEIGHT) else preferences[VIDEO_HEIGHT] = height
         }
 
+    /** The highest quality to download, or null for the best one. */
+    suspend fun setDownloadHeight(height: Int?) = set { it[DOWNLOAD_HEIGHT] = height ?: NO_LIMIT }
+
     suspend fun setAmbientMode(enabled: Boolean) = set { it[AMBIENT_MODE] = enabled }
 
     suspend fun setBackgroundPlayback(enabled: Boolean) = set { it[BACKGROUND_PLAYBACK] = enabled }
@@ -108,6 +111,7 @@ class SettingsRepository(
             maxVideoHeightUnmetered = heightOrDefault(this[MAX_HEIGHT_UNMETERED], defaults.maxVideoHeightUnmetered),
             playbackSpeed = this[PLAYBACK_SPEED]?.takeIf { it > 0f } ?: defaults.playbackSpeed,
             videoHeight = this[VIDEO_HEIGHT]?.takeIf { it > 0 } ?: defaults.videoHeight,
+            downloadHeight = heightOrDefault(this[DOWNLOAD_HEIGHT], defaults.downloadHeight),
             ambientMode = this[AMBIENT_MODE] ?: defaults.ambientMode,
             backgroundPlayback = this[BACKGROUND_PLAYBACK] ?: defaults.backgroundPlayback,
             autoPictureInPicture = this[AUTO_PICTURE_IN_PICTURE] ?: defaults.autoPictureInPicture,
@@ -146,6 +150,7 @@ class SettingsRepository(
         val MAX_HEIGHT_UNMETERED = intPreferencesKey("max_video_height_unmetered")
         val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val VIDEO_HEIGHT = intPreferencesKey("video_height")
+        val DOWNLOAD_HEIGHT = intPreferencesKey("download_height")
         val AMBIENT_MODE = booleanPreferencesKey("ambient_mode")
         val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         val AUTO_PICTURE_IN_PICTURE = booleanPreferencesKey("auto_picture_in_picture")

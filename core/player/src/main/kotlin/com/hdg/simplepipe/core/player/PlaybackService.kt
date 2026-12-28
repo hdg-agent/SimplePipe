@@ -21,10 +21,10 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.hdg.simplepipe.core.data.DownloadRepository
 import com.hdg.simplepipe.core.data.PlaybackRepository
 import com.hdg.simplepipe.core.data.settings.SettingsRepository
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
-import com.hdg.simplepipe.core.extractor.network.YouTubeStreamingInterceptor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +49,7 @@ class PlaybackService : MediaSessionService() {
     private val httpClient: OkHttpClient by inject()
     private val settings: SettingsRepository by inject()
     private val mediaCache: Cache by inject()
+    private val downloads: DownloadRepository by inject()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
@@ -122,17 +123,17 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun buildPlayer(): ExoPlayer {
-        val client =
-            httpClient
-                .newBuilder()
-                .addNetworkInterceptor(YouTubeStreamingInterceptor())
-                .build()
+        val client = httpClient.forYouTubeStreams()
         val dataSourceFactory =
             MediaCacheDataSourceFactory(mediaCache, DefaultDataSource.Factory(this, OkHttpDataSource.Factory(client)))
         val resolver =
-            YouTubeSourceResolver(youtube, dataSourceFactory, Dispatchers.Default) {
-                settings.current().subtitleLanguage
-            }
+            YouTubeSourceResolver(
+                youtube = youtube,
+                dataSourceFactory = dataSourceFactory,
+                parsingDispatcher = Dispatchers.Default,
+                subtitleLanguage = { settings.current().subtitleLanguage },
+                downloadedMedia = downloads::media,
+            )
         return ExoPlayer
             .Builder(this)
             .setMediaSourceFactory(DeferredMediaSource.Factory(scope, resolver::resolve))

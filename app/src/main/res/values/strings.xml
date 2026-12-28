@@ -23,4 +23,6 @@
     <string name="verification_done">Done</string>
     <string name="verification_prompt">YouTube is limiting SimplePipe’s requests.</string>
     <string name="verification_prompt_action">Check</string>
+    <string name="destination_downloads">Downloads</string>
+    <string name="download_added">Download added: see Library &gt; Downloads.</string>
 </resources>

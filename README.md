@@ -29,6 +29,8 @@
   switches between unwatched, all and watched videos; Shorts can be hidden in the settings.
 
 **Library and search**
+- Downloads, to watch videos in the app without a connection: a list with the space each one
+  uses, where they can be deleted, and a maximum quality in the settings.
 - Local playlists, playlists saved from YouTube, and a watch history you can pause or clear.
 - Search with suggestions, filters (videos, channels, playlists) and a local query history.
 - Channel and playlist screens; channel videos show what you watched.
@@ -43,7 +45,6 @@
 - A details panel: description with working timestamps, related videos and comments with
   their replies, sorted by top or newest.
 - A 512 MB media cache, so seeking back and replaying do not download the same bytes again.
-  It is not a download feature: nothing plays offline.
 
 **Links and sharing**
 - Share any video, channel or playlist, or open it in the browser, from its menu, the player
@@ -65,7 +66,7 @@
 - After a crash, the next start offers to share its report; nothing is sent automatically.
 
 What SimplePipe deliberately leaves out: other services than YouTube, trending and
-category pages, live and donation menus, and downloads.
+category pages, live and donation menus.
 
 ## Install
 

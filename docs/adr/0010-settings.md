@@ -6,8 +6,8 @@
 ## Context
 
 Phase 6 adds the settings screen. SimplePipe has far fewer settings than NewPipe: one
-service, no downloads (decision D7: none), no trending or kiosk pages. Settings are read
-at startup (theme), by background work (feed refresh), by the playback service and by
+service, no downloads (decision D7: none; reversed by ADR 0019), no trending or kiosk pages.
+Settings are read at startup (theme), by background work (feed refresh), by the playback service and by
 the repositories (history, searches).
 
 ## Decision

@@ -6,6 +6,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
+import com.hdg.simplepipe.core.database.model.DownloadEntity
 import com.hdg.simplepipe.core.database.model.FeedItemEntity
 import com.hdg.simplepipe.core.database.model.VideoEntity
 import kotlinx.coroutines.flow.first
@@ -104,6 +105,30 @@ class MigrationTest {
                     .build()
             try {
                 assertEquals("Video", database.videoDao().getById(7)?.title)
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
+    fun migratesFromVersion3KeepingData() =
+        runTest {
+            AndroidSQLiteDriver().open(file.path).use { connection ->
+                connection.createSchema(version = 3)
+                connection.execSQL(
+                    "INSERT INTO videos (id, url, title, stream_type, duration_seconds, uploader_name) " +
+                        "VALUES (7, 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'Video', 'VIDEO_STREAM', 60, 'Channel')",
+                )
+            }
+
+            val database =
+                Room
+                    .databaseBuilder(context, SimplePipeDatabase::class.java, DATABASE_NAME)
+                    .setDriver(AndroidSQLiteDriver())
+                    .build()
+            try {
+                database.downloadDao().insert(DownloadEntity(videoId = 7, createdAt = 0))
+                assertEquals("Video", database.downloadDao().getNext()?.title)
             } finally {
                 database.close()
             }

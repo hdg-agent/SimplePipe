@@ -9,6 +9,7 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.hdg.simplepipe.core.backup.backupModule
+import com.hdg.simplepipe.core.data.DownloadRepository
 import com.hdg.simplepipe.core.data.dataModule
 import com.hdg.simplepipe.core.data.settings.SettingsRepository
 import com.hdg.simplepipe.core.data.work.FeedRefreshScheduler
@@ -81,6 +82,7 @@ class SimplePipeApplication :
         // Schedules the feed refresh as the settings say, and follows their changes. An unchanged
         // schedule is kept as is.
         applicationScope.launch { get<FeedRefreshScheduler>().follow(get<SettingsRepository>().settings) }
+        applicationScope.launch { get<DownloadRepository>().deleteOrphanFiles() }
     }
 
     /**

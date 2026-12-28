@@ -21,4 +21,6 @@
     <string name="verification_done">Terminé</string>
     <string name="verification_prompt">YouTube limite les requêtes de SimplePipe.</string>
     <string name="verification_prompt_action">Vérifier</string>
+    <string name="destination_downloads">Téléchargements</string>
+    <string name="download_added">Téléchargement ajouté : voir Bibliothèque &gt; Téléchargements.</string>
 </resources>
