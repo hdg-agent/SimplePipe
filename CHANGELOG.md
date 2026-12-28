@@ -10,8 +10,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 - Settings with several values (theme, feed history, background refresh, qualities, speed,
   subtitle language) open a drop-down list under their row instead of a dialog.
+
 ### Fixed
 
+- The screen no longer turns off while a video plays or loads in the player or in the
+  picture-in-picture window. Paused, it turns off after the device's usual delay.
 - The app no longer crashes after many pauses or seeks within a minute in a video that is not
   exactly 16:9 ("Too many PiP aspect ratio change requests"). Each one changed the shape of the
   picture-in-picture window twice, and Android refuses more than 60 changes per minute.

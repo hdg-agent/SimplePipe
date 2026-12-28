@@ -408,7 +408,11 @@ private fun VideoArea(
         // The surface must exist before the first frame: the player only reports the video
         // size once it renders a frame, and renders none without a surface.
         val presentation = rememberPresentationState(state.player)
-        val surfaceModifier = Modifier.fillMaxSize().resizeWithContentScale(scale, presentation.videoSizeDp)
+        val surfaceModifier =
+            Modifier
+                .fillMaxSize()
+                .resizeWithContentScale(scale, presentation.videoSizeDp)
+                .keepScreenOnDuringPlayback(state)
         if (ambient != null && showControls) {
             if (!display.stretched) AmbientGlow(ambient, Modifier.matchParentSize())
             AmbientPlayerSurface(state.player, ambient, isPlaying = state.isPlaying, modifier = surfaceModifier)
