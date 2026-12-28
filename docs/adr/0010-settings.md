@@ -43,6 +43,7 @@ the repositories (history, searches).
   toggleable as a whole with the switch role, settings with several values open a
   drop-down list anchored to their row (radio semantics, scrolled to the current value),
   and section titles are headings, for TalkBack. Dialogs are kept for confirmations.
+  The player's settings sheet uses the same row (`ChoiceRow` in `core:ui`).
 
 ## Consequences
 

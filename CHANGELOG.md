@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- In the player's settings, quality, speed, audio language, subtitles and default subtitle
+  language are drop-down lists, each showing its current value, instead of one long list.
+
 ## [0.1.6] - 2026-12-28
 
 ### Added
