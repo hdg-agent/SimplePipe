@@ -2,48 +2,31 @@ package com.hdg.simplepipe.feature.settings
 
 import android.os.Build
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hdg.simplepipe.core.data.model.AppVersion
@@ -53,15 +36,12 @@ import com.hdg.simplepipe.core.data.settings.ThemeMode
 import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
 import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
+import com.hdg.simplepipe.core.ui.ChoiceRow
 import org.koin.compose.viewmodel.koinViewModel
 import java.text.NumberFormat
-import kotlin.math.roundToInt
 
 private const val SOURCE_URL = "https://github.com/hdg-agent/SimplePipe"
 private const val NEWPIPE_URL = "https://github.com/TeamNewPipe/NewPipe"
-
-/** The minimum height of a Material 3 menu item. */
-private val MENU_ITEM_HEIGHT = 48.dp
 
 /** The settings screen: appearance, feed, player, privacy and about. */
 @Composable
@@ -421,68 +401,6 @@ private fun SectionHeader(title: Int) {
                 .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)
                 .semantics { heading() },
     )
-}
-
-/**
- * A setting with several values: the row shows the current one and opens a drop-down list of
- * [options] under itself, scrolled to the [selected] one.
- */
-@Composable
-private fun <T> ChoiceRow(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
-        ListItem(
-            modifier = Modifier.clickable(role = Role.DropdownList) { expanded = true },
-            headlineContent = { Text(title) },
-            supportingContent = { Text(label(selected)) },
-            trailingContent = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_drop_down),
-                    contentDescription = null,
-                    modifier = Modifier.rotate(if (expanded) 180f else 0f),
-                )
-            },
-        )
-        val scroll = rememberScrollState()
-        val itemHeight = with(LocalDensity.current) { MENU_ITEM_HEIGHT.roundToPx() }
-        // Measured, since a long label or a large font makes an item taller than the others.
-        var selectedTop by remember { mutableIntStateOf(0) }
-        LaunchedEffect(expanded, selectedTop) {
-            // One item of context stays visible above the selected one.
-            if (expanded) scroll.scrollTo((selectedTop - itemHeight).coerceAtLeast(0))
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            offset = DpOffset(x = 16.dp, y = 0.dp),
-            scrollState = scroll,
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(label(option)) },
-                    onClick = {
-                        expanded = false
-                        onSelect(option)
-                    },
-                    modifier =
-                        Modifier
-                            .onPlaced {
-                                if (option == selected) selectedTop = it.positionInParent().y.roundToInt()
-                            }.semantics {
-                                role = Role.RadioButton
-                                this.selected = option == selected
-                            },
-                    leadingIcon = { RadioButton(selected = option == selected, onClick = null) },
-                )
-            }
-        }
-    }
 }
 
 @Composable
