@@ -46,6 +46,10 @@ data class PlaylistRoute(
 @Serializable
 data object HistoryRoute : NavKey
 
+/** The videos saved on the device. */
+@Serializable
+data object DownloadsRoute : NavKey
+
 /** The player: video, controls and queue. */
 @Serializable
 data object PlayerRoute : NavKey

@@ -27,6 +27,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 }
             }
             configureKotlin()
+            configureTestLogging()
         }
     }
 }

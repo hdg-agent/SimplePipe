@@ -65,6 +65,18 @@ class SettingsRepositoryTest {
         }
 
     @Test
+    fun theDownloadQualityIsKept() =
+        runTest {
+            assertEquals(720, repository.current().downloadHeight)
+
+            repository.setDownloadHeight(1080)
+            assertEquals(1080, repository.current().downloadHeight)
+
+            repository.setDownloadHeight(null)
+            assertNull(repository.current().downloadHeight)
+        }
+
+    @Test
     fun theSpeedAndAFixedQualityAreKept() =
         runTest {
             repository.setPlaybackSpeed(1.5f)

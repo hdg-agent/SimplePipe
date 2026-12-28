@@ -73,7 +73,8 @@ interface FeedDao {
 
     /**
      * Removes feed links to videos uploaded before [before] that nothing else uses, then those
-     * videos. Keeps videos with a state, a history entry or a playlist entry.
+     * videos. Keeps videos with a state, a history entry, a playlist entry or a
+     * download.
      */
     @Query(
         """
@@ -82,6 +83,7 @@ interface FeedDao {
         AND id NOT IN (SELECT video_id FROM video_states)
         AND id NOT IN (SELECT video_id FROM watch_history)
         AND id NOT IN (SELECT video_id FROM playlist_items)
+        AND id NOT IN (SELECT video_id FROM downloads)
         AND id NOT IN (SELECT thumbnail_video_id FROM playlists WHERE thumbnail_video_id IS NOT NULL)
         """,
     )
@@ -98,6 +100,7 @@ interface FeedDao {
         AND id NOT IN (SELECT video_id FROM video_states)
         AND id NOT IN (SELECT video_id FROM watch_history)
         AND id NOT IN (SELECT video_id FROM playlist_items)
+        AND id NOT IN (SELECT video_id FROM downloads)
         AND id NOT IN (SELECT thumbnail_video_id FROM playlists WHERE thumbnail_video_id IS NOT NULL)
         """,
     )

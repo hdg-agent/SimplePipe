@@ -8,5 +8,6 @@ val libraryModule =
     module {
         viewModelOf(::LibraryViewModel)
         viewModelOf(::HistoryViewModel)
+        viewModelOf(::DownloadsViewModel)
         viewModel { params -> LocalPlaylistViewModel(id = params.get(), playlists = get(), feed = get()) }
     }

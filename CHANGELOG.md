@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [0.1.6] - 2026-12-28
 
+### Added
+
+- Downloads: *Download* in a video's menu and in the player's details panel saves the video on
+  the device, to watch it in the app without a connection. *Library > Downloads*, below
+  *History*, lists them with their size and the total space they use, and deletes them. An
+  interrupted download goes on by itself where it stopped (ADR 0019, database schema 4).
+- Setting *Maximum quality of downloads*: 720p by default.
+
 ### Changed
 
 - Settings with several values (theme, feed history, background refresh, qualities, speed,
