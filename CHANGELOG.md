@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-28
+
 ### Added
 
 - Downloads: *Download* in a video's menu and in the player's details panel saves the video on

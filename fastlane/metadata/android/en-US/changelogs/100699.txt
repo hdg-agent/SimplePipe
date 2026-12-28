@@ -1,0 +1,4 @@
+- Download videos to watch them offline (Library > Downloads).
+- Fixed a crash after many pauses or seeks within a minute in videos that are not exactly 16:9 (4:3, vertical).
+- Settings with several values open a drop-down list instead of a dialog.
+- The screen stays on while a video plays.
