@@ -66,13 +66,10 @@ class SettingsContentTest {
             .assertIsSelected()
         // Robolectric does not keep the menu's window inside the screen as Android does, so where
         // the row is decides whether the value is on screen: check the position in the list.
-        val scroll =
-            compose
-                .onNode(hasScrollAction() and hasAnyDescendant(isRadioButton()))
-                .fetchSemanticsNode()
-                .config[SemanticsProperties.VerticalScrollAxisRange]
+        val menu = compose.onNode(hasScrollAction() and hasAnyDescendant(isRadioButton())).fetchSemanticsNode()
+        val scroll = menu.config[SemanticsProperties.VerticalScrollAxisRange]
         assertTrue(scroll.maxValue() > 0f)
-        assertEquals(scroll.maxValue(), scroll.value(), 0f)
+        assertEquals("In a menu of ${menu.size}", scroll.maxValue(), scroll.value(), 0f)
 
         compose
             .onNode(hasText(string(R.string.settings_subtitle_language_none)) and isRadioButton())
