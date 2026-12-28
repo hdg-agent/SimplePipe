@@ -125,11 +125,10 @@ fun SimplePipeApp(
     val topBarActions = remember { TopBarActionsHolder() }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val downloadAdded = stringResource(R.string.download_added)
     val downloads =
-        remember(context, downloadRepository, snackbar, scope) {
-            AppVideoDownloads(downloadRepository, scope) {
-                snackbar.showSnackbar(context.getString(R.string.download_added))
-            }
+        remember(downloadRepository, snackbar, scope, downloadAdded) {
+            AppVideoDownloads(downloadRepository, scope) { snackbar.showSnackbar(downloadAdded) }
         }
     val linkRouter =
         remember(context, youtube, playback, snackbar, scope) {

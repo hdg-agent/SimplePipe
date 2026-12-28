@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -22,6 +22,7 @@ import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,7 +64,15 @@ class SettingsContentTest {
         compose
             .onNode(hasText(last.label) and isRadioButton())
             .assertIsSelected()
-            .assertIsDisplayed()
+        // Robolectric does not keep the menu's window inside the screen as Android does, so where
+        // the row is decides whether the value is on screen: check the position in the list.
+        val scroll =
+            compose
+                .onNode(hasScrollAction() and hasAnyDescendant(isRadioButton()))
+                .fetchSemanticsNode()
+                .config[SemanticsProperties.VerticalScrollAxisRange]
+        assertTrue(scroll.maxValue() > 0f)
+        assertEquals(scroll.maxValue(), scroll.value(), 0f)
 
         compose
             .onNode(hasText(string(R.string.settings_subtitle_language_none)) and isRadioButton())
