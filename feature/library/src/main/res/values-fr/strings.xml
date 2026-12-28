@@ -23,4 +23,15 @@
     <string name="library_clear_history_text">Toutes les entrées de l’historique sont supprimées. Les états vu et les playlists sont conservés.</string>
     <string name="library_clear">Effacer</string>
     <string name="library_remove_from_history">Retirer de l’historique</string>
+    <string name="library_downloads">Téléchargements</string>
+    <string name="library_downloads_empty">Les vidéos téléchargées apparaissent ici, à regarder sans connexion. Utilisez « Télécharger » dans le menu d’une vidéo.</string>
+    <string name="library_delete_download">Supprimer le téléchargement</string>
+    <string name="library_delete_download_text">« %1$s » est supprimée de l’appareil et libère %2$s.</string>
+    <string name="library_download_quality">%1$dp</string>
+    <string name="library_download_queued">En attente</string>
+    <string name="library_download_progress">%1$s sur %2$s</string>
+    <string name="library_download_error_network">Le téléchargement a été interrompu. Vérifiez votre réseau et réessayez.</string>
+    <string name="library_download_error_storage">Espace insuffisant sur l’appareil.</string>
+    <string name="library_download_error_unsupported">Cette vidéo ne peut pas être téléchargée.</string>
+    <string name="library_download_error_unavailable">YouTube ne donne pas accès à cette vidéo.</string>
 </resources>

@@ -33,13 +33,15 @@ import com.hdg.simplepipe.core.data.model.BookmarkedPlaylist
 import com.hdg.simplepipe.core.data.model.LocalPlaylist
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import com.hdg.simplepipe.core.ui.PlaylistCard
+import com.hdg.simplepipe.core.ui.formatFileSize
 import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
 
-/** The Library tab: history, local playlists and playlists saved from YouTube. */
+/** The Library tab: history, downloads, local playlists and playlists saved from YouTube. */
 @Composable
 fun LibraryScreen(
     onOpenHistory: () -> Unit,
+    onOpenDownloads: () -> Unit,
     onOpenLocalPlaylist: (Long) -> Unit,
     onOpenPlaylist: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -49,6 +51,7 @@ fun LibraryScreen(
     LibraryContent(
         state = state,
         onOpenHistory = onOpenHistory,
+        onOpenDownloads = onOpenDownloads,
         onOpenLocalPlaylist = onOpenLocalPlaylist,
         onOpenPlaylist = onOpenPlaylist,
         onCreate = viewModel::create,
@@ -63,6 +66,7 @@ fun LibraryScreen(
 internal fun LibraryContent(
     state: LibraryUiState,
     onOpenHistory: () -> Unit,
+    onOpenDownloads: () -> Unit,
     onOpenLocalPlaylist: (Long) -> Unit,
     onOpenPlaylist: (String) -> Unit,
     onCreate: (String) -> Unit,
@@ -78,6 +82,19 @@ internal fun LibraryContent(
                 modifier = Modifier.clickable(onClick = onOpenHistory),
                 leadingContent = { Icon(painterResource(UiR.drawable.ic_history), contentDescription = null) },
                 headlineContent = { Text(stringResource(R.string.library_history)) },
+            )
+        }
+        item(key = "downloads") {
+            ListItem(
+                modifier = Modifier.clickable(onClick = onOpenDownloads),
+                leadingContent = { Icon(painterResource(UiR.drawable.ic_download), contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.library_downloads)) },
+                supportingContent =
+                    if (state.downloadedBytes > 0) {
+                        { Text(formatFileSize(state.downloadedBytes)) }
+                    } else {
+                        null
+                    },
             )
             HorizontalDivider()
         }
@@ -248,6 +265,7 @@ private fun LibraryContentPreview() {
                     isLoading = false,
                 ),
             onOpenHistory = {},
+            onOpenDownloads = {},
             onOpenLocalPlaylist = {},
             onOpenPlaylist = {},
             onCreate = {},

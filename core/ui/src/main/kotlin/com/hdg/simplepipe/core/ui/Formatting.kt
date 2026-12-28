@@ -2,6 +2,10 @@ package com.hdg.simplepipe.core.ui
 
 import android.icu.text.CompactDecimalFormat
 import android.text.format.DateUtils
+import android.text.format.Formatter
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
 /** `m:ss` or `h:mm:ss`. */
@@ -21,6 +25,11 @@ fun formatCount(
     count: Long,
     locale: Locale = Locale.getDefault(),
 ): String = CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT).format(count)
+
+/** Short size such as "245 MB", in the user's language. */
+@Composable
+@ReadOnlyComposable
+fun formatFileSize(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
 
 /** "3 hours ago", "2 days ago", in the user's language. */
 fun formatRelativeDate(

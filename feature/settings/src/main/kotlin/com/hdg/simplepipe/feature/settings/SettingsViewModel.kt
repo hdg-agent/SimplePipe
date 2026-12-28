@@ -43,6 +43,8 @@ class SettingsViewModel(
 
     fun setPlaybackSpeed(speed: Float) = launch { repository.setPlaybackSpeed(speed) }
 
+    fun setDownloadHeight(height: Int?) = launch { repository.setDownloadHeight(height) }
+
     fun setAmbientMode(enabled: Boolean) = launch { repository.setAmbientMode(enabled) }
 
     fun setMaxVideoHeight(

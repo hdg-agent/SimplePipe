@@ -2,10 +2,12 @@ package com.hdg.simplepipe.feature.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hdg.simplepipe.core.data.DownloadRepository
 import com.hdg.simplepipe.core.data.FeedRepository
 import com.hdg.simplepipe.core.data.HistoryRepository
 import com.hdg.simplepipe.core.data.PlaylistRepository
 import com.hdg.simplepipe.core.data.model.BookmarkedPlaylist
+import com.hdg.simplepipe.core.data.model.Download
 import com.hdg.simplepipe.core.data.model.HistoryEntry
 import com.hdg.simplepipe.core.data.model.LocalPlaylist
 import com.hdg.simplepipe.core.data.model.PlaylistEntry
@@ -24,16 +26,23 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 data class LibraryUiState(
     val playlists: List<LocalPlaylist> = emptyList(),
     val bookmarks: List<BookmarkedPlaylist> = emptyList(),
+    /** Space the downloaded videos use. */
+    val downloadedBytes: Long = 0,
     val isLoading: Boolean = true,
 )
 
 /** The Library tab: local playlists and bookmarked YouTube playlists. */
 class LibraryViewModel(
     private val playlists: PlaylistRepository,
+    downloads: DownloadRepository,
 ) : ViewModel() {
     val uiState: StateFlow<LibraryUiState> =
-        combine(playlists.observePlaylists(), playlists.observeBookmarks()) { local, bookmarks ->
-            LibraryUiState(local, bookmarks, isLoading = false)
+        combine(
+            playlists.observePlaylists(),
+            playlists.observeBookmarks(),
+            downloads.observeTotalBytes(),
+        ) { local, bookmarks, downloadedBytes ->
+            LibraryUiState(local, bookmarks, downloadedBytes, isLoading = false)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), LibraryUiState())
 
     fun create(name: String) = launch { playlists.create(name) }
@@ -131,5 +140,24 @@ class HistoryViewModel(
 
     private companion object {
         const val PAGE_SIZE = 100
+    }
+}
+
+/** The downloaded videos, and those on their way. */
+class DownloadsViewModel(
+    private val repository: DownloadRepository,
+) : ViewModel() {
+    /** Null until the list is read. */
+    val downloads: StateFlow<List<Download>?> =
+        repository
+            .observeDownloads()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    fun retry(videoId: Long) {
+        viewModelScope.launch { repository.retry(videoId) }
+    }
+
+    fun delete(videoId: Long) {
+        viewModelScope.launch { repository.delete(videoId) }
     }
 }

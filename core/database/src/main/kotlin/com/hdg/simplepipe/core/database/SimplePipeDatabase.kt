@@ -7,6 +7,7 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.hdg.simplepipe.core.database.dao.DownloadDao
 import com.hdg.simplepipe.core.database.dao.FeedDao
 import com.hdg.simplepipe.core.database.dao.PlaylistDao
 import com.hdg.simplepipe.core.database.dao.RemotePlaylistDao
@@ -16,6 +17,7 @@ import com.hdg.simplepipe.core.database.dao.SubscriptionGroupDao
 import com.hdg.simplepipe.core.database.dao.VideoDao
 import com.hdg.simplepipe.core.database.dao.VideoStateDao
 import com.hdg.simplepipe.core.database.dao.WatchHistoryDao
+import com.hdg.simplepipe.core.database.model.DownloadEntity
 import com.hdg.simplepipe.core.database.model.FeedItemEntity
 import com.hdg.simplepipe.core.database.model.PlaylistEntity
 import com.hdg.simplepipe.core.database.model.PlaylistItemEntity
@@ -36,13 +38,15 @@ import kotlinx.coroutines.Dispatchers
  * migration tested against the exported schema in `core/database/schemas`.
  */
 @Database(
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // 2: videos.is_short and videos.availability, feed_items, subscription_refresh.
         AutoMigration(from = 1, to = 2),
         // 3: index on videos.upload_date, for the feed.
         AutoMigration(from = 2, to = 3),
+        // 4: downloads.
+        AutoMigration(from = 3, to = 4),
     ],
     entities = [
         SubscriptionEntity::class,
@@ -57,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
         SearchHistoryEntity::class,
         FeedItemEntity::class,
         SubscriptionRefreshEntity::class,
+        DownloadEntity::class,
     ],
 )
 abstract class SimplePipeDatabase : RoomDatabase() {
@@ -77,6 +82,8 @@ abstract class SimplePipeDatabase : RoomDatabase() {
     abstract fun searchHistoryDao(): SearchHistoryDao
 
     abstract fun feedDao(): FeedDao
+
+    abstract fun downloadDao(): DownloadDao
 
     companion object {
         const val FILE_NAME = "simplepipe.db"

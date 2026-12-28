@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.hdg.simplepipe.core.data.model.DownloadedMedia
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.PlaybackSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -29,18 +30,36 @@ internal class YouTubeSourceResolver(
     private val parsingDispatcher: CoroutineDispatcher,
     /** The subtitle language chosen in the settings, translated to when a video lacks it. */
     private val subtitleLanguage: suspend () -> String?,
+    /** The files of the video at a URL when it was downloaded, else null. */
+    private val downloadedMedia: suspend (url: String) -> DownloadedMedia?,
 ) {
     private val dashFactory = DashMediaSource.Factory(dataSourceFactory)
     private val hlsFactory = HlsMediaSource.Factory(dataSourceFactory)
     private val progressiveFactory = ProgressiveMediaSource.Factory(dataSourceFactory)
     private val subtitleSources = SubtitleSources(dataSourceFactory)
 
-    /** The video's source, merged with its side-loaded subtitles (and translation) when it has any. */
+    /**
+     * The video's source, merged with its side-loaded subtitles (and translation) when it has
+     * any. A downloaded video plays from its files, without any request to YouTube.
+     */
     suspend fun resolve(mediaItem: MediaItem): MediaSource {
+        downloadedMedia(mediaItem.mediaId)?.let { return localSource(mediaItem, it) }
         val playback = youtube.video(mediaItem.mediaId).playback
         val main = mainSource(mediaItem, playback.source, playback.problems)
         val subtitles = subtitleSources.create(playback.subtitles, translateTo = subtitleLanguage())
         return if (subtitles.isEmpty()) main else MergingMediaSource(main, *subtitles.toTypedArray())
+    }
+
+    private fun localSource(
+        mediaItem: MediaItem,
+        media: DownloadedMedia,
+    ): MediaSource {
+        val video =
+            progressiveFactory.createMediaSource(mediaItem.buildUpon().setUri(Uri.fromFile(media.video)).build())
+        val audio =
+            media.audio?.let { progressiveFactory.createMediaSource(MediaItem.fromUri(Uri.fromFile(it))) }
+        val others = listOfNotNull(audio) + subtitleSources.create(listOfNotNull(media.subtitles))
+        return if (others.isEmpty()) video else MergingMediaSource(video, *others.toTypedArray())
     }
 
     private suspend fun mainSource(

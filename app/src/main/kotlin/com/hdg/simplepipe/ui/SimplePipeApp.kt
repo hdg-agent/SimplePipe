@@ -36,17 +36,22 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hdg.simplepipe.R
+import com.hdg.simplepipe.core.data.DownloadRepository
+import com.hdg.simplepipe.core.data.model.DownloadState
 import com.hdg.simplepipe.core.extractor.YouTubeRepository
 import com.hdg.simplepipe.core.extractor.model.VideoItem
 import com.hdg.simplepipe.core.player.PlayerConnection
 import com.hdg.simplepipe.core.ui.LocalLinkOpener
 import com.hdg.simplepipe.core.ui.LocalTopBarActions
+import com.hdg.simplepipe.core.ui.LocalVideoDownloads
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
 import com.hdg.simplepipe.core.ui.TopBarActionsHolder
+import com.hdg.simplepipe.core.ui.VideoDownloads
 import com.hdg.simplepipe.core.ui.VideoPlayback
 import com.hdg.simplepipe.crash.CrashReportDialog
 import com.hdg.simplepipe.feature.channel.ChannelScreen
 import com.hdg.simplepipe.feature.feed.FeedScreen
+import com.hdg.simplepipe.feature.library.DownloadsScreen
 import com.hdg.simplepipe.feature.library.HistoryScreen
 import com.hdg.simplepipe.feature.library.LibraryScreen
 import com.hdg.simplepipe.feature.library.LocalPlaylistScreen
@@ -59,6 +64,7 @@ import com.hdg.simplepipe.feature.settings.SettingsScreen
 import com.hdg.simplepipe.feature.subscriptions.SubscriptionsScreen
 import com.hdg.simplepipe.links.LinkRouter
 import com.hdg.simplepipe.navigation.ChannelRoute
+import com.hdg.simplepipe.navigation.DownloadsRoute
 import com.hdg.simplepipe.navigation.FeedRoute
 import com.hdg.simplepipe.navigation.HistoryRoute
 import com.hdg.simplepipe.navigation.LibraryRoute
@@ -76,6 +82,7 @@ import com.hdg.simplepipe.navigation.selectTopLevel
 import com.hdg.simplepipe.verification.RateLimitPrompt
 import com.hdg.simplepipe.verification.YouTubeVerificationScreen
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import com.hdg.simplepipe.core.ui.R as UiR
@@ -95,6 +102,7 @@ fun SimplePipeApp(
     onIncomingLinkConsume: () -> Unit = {},
     playerConnection: PlayerConnection = koinInject(),
     youtube: YouTubeRepository = koinInject(),
+    downloadRepository: DownloadRepository = koinInject(),
 ) {
     val backStack = rememberNavBackStack(StartRoute)
     val currentKey: NavKey? = backStack.lastOrNull()
@@ -117,6 +125,12 @@ fun SimplePipeApp(
     val topBarActions = remember { TopBarActionsHolder() }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val downloads =
+        remember(context, downloadRepository, snackbar, scope) {
+            AppVideoDownloads(downloadRepository, scope) {
+                snackbar.showSnackbar(context.getString(R.string.download_added))
+            }
+        }
     val linkRouter =
         remember(context, youtube, playback, snackbar, scope) {
             LinkRouter(
@@ -144,6 +158,7 @@ fun SimplePipeApp(
 
     CompositionLocalProvider(
         LocalVideoPlayback provides playback,
+        LocalVideoDownloads provides downloads,
         LocalTopBarActions provides topBarActions,
         LocalLinkOpener provides linkRouter,
     ) {
@@ -244,12 +259,14 @@ fun SimplePipeApp(
                             Opaque {
                                 LibraryScreen(
                                     onOpenHistory = { backStack.add(HistoryRoute) },
+                                    onOpenDownloads = { backStack.add(DownloadsRoute) },
                                     onOpenLocalPlaylist = { id -> backStack.add(LocalPlaylistRoute(id)) },
                                     onOpenPlaylist = openPlaylist,
                                 )
                             }
                         }
                         entry<HistoryRoute> { Opaque { HistoryScreen(onOpenChannel = openChannel) } }
+                        entry<DownloadsRoute> { Opaque { DownloadsScreen() } }
                         entry<LocalPlaylistRoute> { route ->
                             Opaque { LocalPlaylistScreen(id = route.id, onOpenChannel = openChannel) }
                         }
@@ -288,6 +305,7 @@ private fun titleFor(key: NavKey?): Int =
         is ChannelRoute -> R.string.destination_channel
         is PlaylistRoute, is LocalPlaylistRoute -> R.string.destination_playlist
         HistoryRoute -> R.string.destination_history
+        DownloadsRoute -> R.string.destination_downloads
         YouTubeVerificationRoute -> R.string.destination_verification
         PlayerRoute -> R.string.destination_player
         else -> R.string.destination_feed
@@ -314,5 +332,21 @@ private class AppVideoPlayback(
 
     override fun enqueue(video: VideoItem) {
         scope.launch { connection.enqueue(video) }
+    }
+}
+
+/** Queues downloads, and tells where to find them with [onAdded]. */
+private class AppVideoDownloads(
+    private val repository: DownloadRepository,
+    private val scope: CoroutineScope,
+    private val onAdded: suspend () -> Unit,
+) : VideoDownloads {
+    override fun observeState(url: String): Flow<DownloadState?> = repository.observeState(url)
+
+    override fun download(video: VideoItem) {
+        scope.launch {
+            repository.download(video)
+            onAdded()
+        }
     }
 }

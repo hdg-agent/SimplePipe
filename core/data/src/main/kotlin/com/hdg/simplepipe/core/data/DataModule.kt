@@ -46,6 +46,13 @@ val dataModule =
         single { PlaylistRepository(database = get()) }
         single { HistoryRepository(database = get()) }
         single {
+            DownloadRepository(
+                database = get(),
+                directory = androidContext().filesDir.resolve(DOWNLOADS_DIRECTORY),
+                scheduler = get(),
+            )
+        }
+        single {
             val settings = get<SettingsRepository>()
             PlaybackRepository(
                 database = get(),
@@ -66,5 +73,7 @@ val dataModule =
         workerOf(::FeedRefreshWorker)
     }
 
+/** In the app's private storage: removed with the app, invisible to others, never cleared by the system. */
+private const val DOWNLOADS_DIRECTORY = "downloads"
 private const val YOUTUBE_SESSION_FILE = "youtube_session"
 private const val KEY_VERIFICATION_COOKIES = "verification_cookies"

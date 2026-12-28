@@ -23,4 +23,15 @@
     <string name="library_clear_history_text">Every entry of the history is removed. Watched states and playlists are kept.</string>
     <string name="library_clear">Clear</string>
     <string name="library_remove_from_history">Remove from history</string>
+    <string name="library_downloads">Downloads</string>
+    <string name="library_downloads_empty">Videos you download appear here, to watch without a connection. Use “Download” in a video’s menu.</string>
+    <string name="library_delete_download">Delete download</string>
+    <string name="library_delete_download_text">“%1$s” is deleted from the device and frees %2$s.</string>
+    <string name="library_download_quality">%1$dp</string>
+    <string name="library_download_queued">Waiting</string>
+    <string name="library_download_progress">%1$s of %2$s</string>
+    <string name="library_download_error_network">The download was interrupted. Check your network and retry.</string>
+    <string name="library_download_error_storage">Not enough space on the device.</string>
+    <string name="library_download_error_unsupported">This video cannot be downloaded.</string>
+    <string name="library_download_error_unavailable">YouTube does not give access to this video.</string>
 </resources>

@@ -71,6 +71,7 @@ import com.hdg.simplepipe.core.ui.formatCount
 import com.hdg.simplepipe.core.ui.formatRelativeDate
 import com.hdg.simplepipe.core.ui.loadMoreFooter
 import com.hdg.simplepipe.core.ui.messageRes
+import com.hdg.simplepipe.core.ui.rememberDownloadAction
 import com.hdg.simplepipe.core.ui.toCardData
 import com.hdg.simplepipe.core.ui.R as UiR
 
@@ -156,7 +157,7 @@ internal fun DetailsHeader(
     }
 }
 
-/** Share the video, open it in the browser, add it to a playlist. */
+/** Share the video, open it in the browser, add it to a playlist, download it. */
 @Composable
 private fun VideoActions(video: VideoItem) {
     val context = LocalContext.current
@@ -172,6 +173,14 @@ private fun VideoActions(video: VideoItem) {
             ExternalLinks.openInBrowser(context, video.url)
         }
         ActionChip(UiR.drawable.ic_playlist_add, stringResource(R.string.player_save)) { addingToPlaylist = true }
+        rememberDownloadAction(video)?.let { action ->
+            ActionChip(
+                icon = if (action.onClick != null) UiR.drawable.ic_download else UiR.drawable.ic_check_circle,
+                label = stringResource(action.label),
+                enabled = action.onClick != null,
+                onClick = { action.onClick?.invoke() },
+            )
+        }
     }
     if (addingToPlaylist) {
         AddToPlaylistDialog(video = video, onDismiss = { addingToPlaylist = false })
@@ -182,10 +191,12 @@ private fun VideoActions(video: VideoItem) {
 private fun ActionChip(
     icon: Int,
     label: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     AssistChip(
         onClick = onClick,
+        enabled = enabled,
         label = { Text(label) },
         leadingIcon = {
             Icon(

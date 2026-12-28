@@ -81,6 +81,7 @@ fun SettingsScreen(
                 onSubtitleLanguage = viewModel::setSubtitleLanguage,
                 onVideoHeight = viewModel::setVideoHeight,
                 onPlaybackSpeed = viewModel::setPlaybackSpeed,
+                onDownloadHeight = viewModel::setDownloadHeight,
                 onAmbientMode = viewModel::setAmbientMode,
                 onMaxVideoHeight = viewModel::setMaxVideoHeight,
                 onBackgroundPlayback = viewModel::setBackgroundPlayback,
@@ -107,6 +108,7 @@ internal class SettingsActions(
     val onSubtitleLanguage: (String?) -> Unit = {},
     val onVideoHeight: (Int?) -> Unit = {},
     val onPlaybackSpeed: (Float) -> Unit = {},
+    val onDownloadHeight: (Int?) -> Unit = {},
     val onAmbientMode: (Boolean) -> Unit = {},
     val onMaxVideoHeight: (metered: Boolean, height: Int?) -> Unit = { _, _ -> },
     val onBackgroundPlayback: (Boolean) -> Unit = {},
@@ -244,6 +246,15 @@ private fun LazyListScope.playerSection(
             selected = settings.videoHeight,
             label = { heightLabel(it, unset = R.string.settings_video_height_auto) },
             onSelect = actions.onVideoHeight,
+        )
+    }
+    item(key = "download-height") {
+        ChoiceRow(
+            title = stringResource(R.string.settings_download_height),
+            options = listOf<Int?>(null) + Settings.VIDEO_HEIGHT_CHOICES,
+            selected = settings.downloadHeight,
+            label = { heightLabel(it) },
+            onSelect = actions.onDownloadHeight,
         )
     }
     item(key = "playback-speed") {
