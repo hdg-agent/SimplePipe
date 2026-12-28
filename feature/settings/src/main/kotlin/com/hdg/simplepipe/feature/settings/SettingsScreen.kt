@@ -23,11 +23,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -51,6 +55,7 @@ import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import java.text.NumberFormat
+import kotlin.math.roundToInt
 
 private const val SOURCE_URL = "https://github.com/hdg-agent/SimplePipe"
 private const val NEWPIPE_URL = "https://github.com/TeamNewPipe/NewPipe"
@@ -446,9 +451,11 @@ private fun <T> ChoiceRow(
         )
         val scroll = rememberScrollState()
         val itemHeight = with(LocalDensity.current) { MENU_ITEM_HEIGHT.roundToPx() }
-        LaunchedEffect(expanded) {
+        // Measured, since a long label or a large font makes an item taller than the others.
+        var selectedTop by remember { mutableIntStateOf(0) }
+        LaunchedEffect(expanded, selectedTop) {
             // One item of context stays visible above the selected one.
-            if (expanded) scroll.scrollTo((options.indexOf(selected) - 1).coerceAtLeast(0) * itemHeight)
+            if (expanded) scroll.scrollTo((selectedTop - itemHeight).coerceAtLeast(0))
         }
         DropdownMenu(
             expanded = expanded,
@@ -464,10 +471,13 @@ private fun <T> ChoiceRow(
                         onSelect(option)
                     },
                     modifier =
-                        Modifier.semantics {
-                            role = Role.RadioButton
-                            this.selected = option == selected
-                        },
+                        Modifier
+                            .onPlaced {
+                                if (option == selected) selectedTop = it.positionInParent().y.roundToInt()
+                            }.semantics {
+                                role = Role.RadioButton
+                                this.selected = option == selected
+                            },
                     leadingIcon = { RadioButton(selected = option == selected, onClick = null) },
                 )
             }
