@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
@@ -11,19 +12,22 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.hdg.simplepipe.core.data.model.AppVersion
 import com.hdg.simplepipe.core.data.settings.Settings
 import com.hdg.simplepipe.core.data.settings.ThemeMode
+import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The settings screen on Robolectric: rows, their accessibility roles and the dialogs. */
+/** The settings screen on Robolectric: rows, their accessibility roles, the drop-down lists and the dialogs. */
 @RunWith(RobolectricTestRunner::class)
 class SettingsContentTest {
     @get:Rule
@@ -32,16 +36,40 @@ class SettingsContentTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun choosingAThemeInTheDialogReportsIt() {
+    fun choosingAThemeInTheListReportsIt() {
         var chosen: ThemeMode? = null
         show(SettingsActions(onTheme = { chosen = it }))
 
-        compose.onNodeWithText(string(R.string.settings_theme)).performClick()
+        compose.onNode(hasText(string(R.string.settings_theme)) and isDropdownList()).performClick()
         compose.onNode(hasText(string(R.string.settings_theme_system)) and isRadioButton()).assertIsSelected()
         compose.onNode(hasText(string(R.string.settings_theme_dark)) and isRadioButton()).performClick()
 
         assertEquals(ThemeMode.DARK, chosen)
         compose.onNodeWithText(string(R.string.settings_theme_dark)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aLongListOpensOnTheSelectedValue() {
+        var chosen: String? = "unset"
+        val last = subtitleLanguageChoices().last()
+        show(
+            SettingsActions(onSubtitleLanguage = { chosen = it }),
+            settings = Settings(subtitleLanguage = last.tag),
+        )
+
+        val row = hasText(string(R.string.settings_subtitle_language)) and isDropdownList()
+        compose.onNode(hasScrollAction()).performScrollToNode(row)
+        compose.onNode(row).performClick()
+        compose
+            .onNode(hasText(last.label) and isRadioButton())
+            .assertIsSelected()
+            .assertIsDisplayed()
+
+        compose
+            .onNode(hasText(string(R.string.settings_subtitle_language_none)) and isRadioButton())
+            .performScrollTo()
+            .performClick()
+        assertNull(chosen)
     }
 
     @Test
@@ -85,6 +113,8 @@ class SettingsContentTest {
     }
 
     private fun string(id: Int) = context.getString(id)
+
+    private fun isDropdownList() = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)
 
     private fun isRadioButton() = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 

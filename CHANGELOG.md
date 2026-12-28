@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Settings with several values (theme, feed history, background refresh, qualities, speed,
+  subtitle language) open a drop-down list under their row instead of a dialog.
 ### Fixed
 
 - The app no longer crashes after many pauses or seeks within a minute in a video that is not
