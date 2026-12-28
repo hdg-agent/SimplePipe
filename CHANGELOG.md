@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-28
+
 ### Changed
 
 - In the player's settings, quality, speed, audio language, subtitles and default subtitle

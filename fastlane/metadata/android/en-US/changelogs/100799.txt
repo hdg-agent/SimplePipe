@@ -1,0 +1,1 @@
+- Player settings: quality, speed, audio language and subtitles are drop-down lists showing their current value.
