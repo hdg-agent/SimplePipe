@@ -1,0 +1,1 @@
+- Correction d'un plantage après de nombreuses pauses ou de nombreux sauts en une minute, dans les vidéos qui ne sont pas exactement en 16:9 (4:3, verticales).

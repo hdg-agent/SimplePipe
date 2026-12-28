@@ -1,0 +1,1 @@
+- Fixed a crash after many pauses or seeks within a minute in videos that are not exactly 16:9 (4:3, vertical).
