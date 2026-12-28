@@ -37,6 +37,12 @@ can be turned off.
 - **Double tap**: on the right half of the video it seeks forward, on the left half back, by the
   player's increments (10 s); repeated double taps add up in the indicator. Single taps now wait
   for the double-tap timeout before showing or hiding the controls. Live streams do not seek.
+- **Screen on** (added 2026-12-28): the video surface carries Compose's `keepScreenOn` modifier
+  while the player plays or loads, in the player and in picture-in-picture. It follows the
+  play / pause button's state, so a paused, ended, failed or suppressed (phone call) playback
+  lets the screen turn off after the device's delay. The mini player and background playback,
+  which show no video, never hold the screen. There is no setting: this is what users expect of
+  a video player. The service's wake lock only keeps the CPU and network awake.
 - **Channel videos** show the user's watched state and resume position, read from the database
   by URL (`VideoStateDao.observeByUrls`, in chunks of 500 to stay under SQLite's parameter limit).
 

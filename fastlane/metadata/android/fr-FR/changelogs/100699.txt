@@ -1,2 +1,3 @@
 - Correction d'un plantage après de nombreuses pauses ou de nombreux sauts en une minute, dans les vidéos qui ne sont pas exactement en 16:9 (4:3, verticales).
 - Les paramètres à plusieurs valeurs s'ouvrent en liste déroulante au lieu d'une boîte de dialogue.
+- L'écran reste allumé pendant la lecture d'une vidéo.
