@@ -1,0 +1,5 @@
+- Appui long sur le côté droit de la vidéo pour la lire en 2×.
+- Glisser une vidéo du flux sur le côté pour la télécharger.
+- La pause masque les commandes ; un appui les réaffiche.
+- Interrupteur de lecture automatique de la vidéo suivante de la file.
+- Le plein écran s'étend sous la découpe de la caméra.
