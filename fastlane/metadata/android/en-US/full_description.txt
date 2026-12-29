@@ -9,6 +9,7 @@
 
 <p><b>Your library</b></p>
 <ul>
+<li>Downloads, to watch videos in the app without a connection, with the space each one uses.</li>
 <li>Local playlists, playlists saved from YouTube, and a watch history you control.</li>
 <li>Backups compatible with NewPipe: import a NewPipe export, export back to it.</li>
 </ul>
@@ -18,6 +19,7 @@
 <li>Background playback, picture-in-picture, a queue, every quality and audio language.</li>
 <li>Subtitles in your language, with YouTube's automatic translation when a video lacks them, playback speed, fullscreen, and a quality limit on mobile data.</li>
 <li>Video details: description with clickable timestamps, related videos, and comments with their replies.</li>
+<li>Share videos, channels and playlists, and open YouTube links from other apps.</li>
 </ul>
 
 <p>SimplePipe is derived from NewPipe and uses NewPipe Extractor. It shows no ads and contains no tracking. It is free software under the GNU GPL v3.</p>

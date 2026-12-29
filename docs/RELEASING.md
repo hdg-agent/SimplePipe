@@ -1,8 +1,9 @@
 # Releasing
 
 Releases are published on GitHub by `.github/workflows/release.yml` when a version tag is
-pushed. Each release carries one signed production APK, `SimplePipe-vX.Y.Z.apk`, and a
-`SHA256SUMS.txt` file. Tags with a suffix (`v0.2.0-beta.1`) are published as pre-releases.
+pushed, or when the workflow is started by hand on `main`. Each release carries
+one signed production APK, `SimplePipe-vX.Y.Z.apk`, and a `SHA256SUMS.txt` file. Tags with a
+suffix (`v0.2.0-beta.1`) are published as pre-releases.
 
 ## Versioning
 
@@ -65,7 +66,8 @@ key. Keep the keystore and its passwords in a password manager and an offline ba
 
 Without git at hand, step 3 can be done from GitHub instead: *Actions > Release > Run
 workflow* on `main`. The run tags `main` with `v` + `simplepipe.versionName` itself (as
-`github-actions[bot]`, annotated, unsigned), after the APK is built and verified.
+`github-actions[bot]`, annotated, unsigned), after the APK is built and verified. It stops if
+that tag already exists: merge the version bump of step 1 first.
 
 The workflow checks that the tag matches `simplepipe.versionName` and that the changelog has
 a matching section, builds and signs the APK, verifies the signature, then publishes the

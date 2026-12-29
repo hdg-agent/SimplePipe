@@ -16,7 +16,8 @@
 | 11. Links and robustness | Share and open in the browser, YouTube links opened in SimplePipe (share, links, search, descriptions), extractor failures never crash, local crash report (ADR 0016) | |
 | 12. YouTube rate limits | Reused visitor identities, paced and capped feed refresh, stop and back off after a 429, YouTube check in a web view (ADR 0017) | Fewer 429 reports on device |
 | 13. Recovery and caching | Subtitles loaded on demand, playback that resumes after refused URLs or a lost connection, retried requests, offline-aware feed refresh, indexed feed (ADR 0018) | |
-| 14. Downloads | Videos saved for offline playback, a downloads screen with the space used, a maximum quality (ADR 0019) | A downloaded video plays in airplane mode |
+| 14. Downloads | Videos saved for offline playback, a downloads screen with the space used, a maximum quality, a swipe in the feed to download (ADR 0019) | A downloaded video plays in airplane mode |
 
 Next candidates, not scheduled: IzzyOnDroid then F-Droid listing (store screenshots needed),
-real NewPipe backups as test fixtures, Macrobenchmark results on a physical device.
+real NewPipe backups as test fixtures, an updated Baseline Profile and Macrobenchmark results
+on a physical device (PERFORMANCE.md).

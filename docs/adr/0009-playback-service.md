@@ -24,7 +24,7 @@ queue may hold a whole playlist, while stream URLs expire a few hours after extr
   fresh when an entry starts.
 - **Expired URLs**: a 403 from YouTube replaces the current entry by a fresh copy, which is
   extracted again, and resumes at the same position. This is done once per entry to avoid
-  loops.
+  loops. Since ADR 0018, `PlaybackRecovery` does this, and also handles lost connections.
 - **Network**: media requests use the app's OkHttp client, plus
   `YouTubeStreamingInterceptor` as a network interceptor.
 - **Media disk cache** (phase 8): stream bytes go through a 512 MB `SimpleCache` in the app's
@@ -56,8 +56,8 @@ queue may hold a whole playlist, while stream URLs expire a few hours after extr
 - Lists start playback through `LocalVideoPlayback` (`core:ui`). It is an app-wide service
   provided once at the root, like `LocalUriHandler`, and allow-listed for the Compose lint
   rules. Feature screens do not depend on the player.
-- Subtitles (ADR 0008) are side-loaded by `YouTubeSourceResolver`. DASH sources built from a
-  manifest object ignore `MediaItem` subtitle configurations, so each subtitle file becomes
+- Subtitles (ADR 0008) are side-loaded by `YouTubeSourceResolver`, and downloaded only once shown
+  since ADR 0018. DASH sources built from a manifest object ignore `MediaItem` subtitle configurations, so each subtitle file becomes
   its own progressive source, parsed while loading by a `SubtitleExtractor`, and is merged
   with the video in a `MergingMediaSource`, as `DefaultMediaSourceFactory` does. Written
   subtitles come before automatic captions. Subtitles are off by default; choosing a track

@@ -18,7 +18,8 @@ minutes a month on the Free plan).
   verifies the merged result and seeds the Gradle cache: GitHub scopes caches by branch, so
   without it every new pull request starts cold and downloads all dependencies, which is
   slower and exposed to Maven Central rate limits (HTTP 429). It uploads no artifact.
-- Draft pull requests and changes limited to Markdown, `docs/` or `LICENSE` do not run CI.
+- Draft pull requests and changes limited to Markdown, `docs/`, `fastlane/`, `LICENSE` or the
+  Dependabot configuration do not run CI.
 - A new push cancels the run in progress for the same pull request.
 - One job, one Gradle invocation with `--continue`: a single runner start, a single
   configuration phase, every failure reported at once. 30-minute timeout.

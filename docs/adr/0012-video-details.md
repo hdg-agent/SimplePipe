@@ -25,7 +25,8 @@ uploader, related videos and comments. Two constraints frame the design:
   results: concurrent callers share one extraction, and the result stays for five minutes
   in an eight-entry LRU. Failures are not kept. Extraction runs in a scope of its own, so a
   caller that is cancelled does not cancel it for the other one. Stream URLs stay valid for
-  hours, far beyond five minutes.
+  hours, far beyond five minutes. Channels and playlists are cached the same way since
+  ADR 0018.
 - **`VideoDetailsViewModel`** (`feature:player`) follows the playing video. It loads the
   details at once, and the comments only when the user opens the Comments tab. Replies are
   loaded per comment when shown. All work of the previous video is cancelled when the
@@ -34,8 +35,8 @@ uploader, related videos and comments. Two constraints frame the design:
   tabs for the queue (when it has more than one video), related videos and comments.
   Descriptions and comments are YouTube HTML, turned into an `AnnotatedString` with
   `AnnotatedString.fromHtml`. A link to the same video with a `t` parameter (YouTube's
-  timestamps, such as "2:03") seeks the player; any other link opens in the app that
-  handles it.
+  timestamps, such as "2:03") seeks the player; other YouTube links open in SimplePipe and
+  the rest in the browser (ADR 0016).
 
 ## Consequences
 

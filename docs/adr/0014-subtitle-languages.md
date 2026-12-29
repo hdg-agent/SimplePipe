@@ -29,7 +29,8 @@ session (ADR 0009). Two needs were left out:
   written track when there are none. Its format id marks it as translated, and the sheet labels
   it "(auto-translated)". Only the chosen language is translated: each side-loaded track is a
   download when the video is prepared, so offering every language as a track would cost one
-  request per language for every video.
+  request per language for every video. Since ADR 0018, a track is
+  only downloaded once shown.
 - **Change while playing**: when the setting changes and the playing video has no track in the
   new language, the service replaces the current queue entry with itself at the same position.
   The deferred source cannot update an entry in place, so the entry is resolved again (from the

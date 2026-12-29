@@ -47,8 +47,8 @@ the repositories (history, searches).
 
 ## Consequences
 
-- No settings migration is needed yet; NewPipe's `preferences.json` stays out of the
-  import (ADR 0003). Mapping the few NewPipe settings that have an equivalent here can be
-  added later on top of `SettingsRepository`.
+- No settings migration is needed yet. The few settings of NewPipe's `preferences.json` that
+  have an equivalent here are mapped on top of `SettingsRepository`, when the user accepts
+  after an import (ADR 0003).
 - Clearing the watch history keeps watched states and resume positions, as in the
   library's history screen.
