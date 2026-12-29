@@ -33,6 +33,14 @@ private object NoVideoDownloads : VideoDownloads {
 /** The app's [VideoDownloads]. */
 val LocalVideoDownloads = staticCompositionLocalOf<VideoDownloads> { NoVideoDownloads }
 
+/** Live and upcoming videos have no file to save yet. */
+internal val VideoItem.isDownloadable: Boolean
+    get() = type != VideoType.LIVE && availability != Availability.UPCOMING
+
+/** Whether asking for the download does something: it was never asked for, or it failed. */
+internal val DownloadState?.canStart: Boolean
+    get() = this == null || this == DownloadState.FAILED
+
 /** A "download" button's label, and its action: null while there is nothing to do. */
 @Immutable
 class DownloadAction(
@@ -43,7 +51,7 @@ class DownloadAction(
 /** The download button for [video], or null for videos that cannot be downloaded (live, upcoming). */
 @Composable
 fun rememberDownloadAction(video: VideoItem): DownloadAction? {
-    if (video.type == VideoType.LIVE || video.availability == Availability.UPCOMING) return null
+    if (!video.isDownloadable) return null
     val downloads = LocalVideoDownloads.current
     val states = remember(downloads, video.url) { downloads.observeState(video.url) }
     val state by states.collectAsStateWithLifecycle(initialValue = null)
