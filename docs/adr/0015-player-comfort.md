@@ -42,6 +42,9 @@ can be turned off.
   2× already. `SpeedBoost`, shared by the player screen and the playback service (same process),
   tells `PlaybackDefaults` not to save that speed. A custom session command was rejected: more
   code for a state that never leaves the process. TalkBack users have the speed setting instead.
+- **Pause without controls** (added 2026-12-29): pausing hides the controls at once and a tap
+  shows them again; they then hide after 3 s, as during playback. They stay while the video
+  loads, once it has ended and while the seek bar is dragged (`ControlsVisibility`).
 - **Camera cutout** (added 2026-12-29): the full-screen player gets no window insets from the app
   shell, whose defaults (`ScaffoldDefaults.contentWindowInsets`) include the cutout and left a bar
   beside the video. The top and bottom controls and the error message pad themselves by the

@@ -108,7 +108,6 @@ import com.hdg.simplepipe.core.ui.formatDuration
 import com.hdg.simplepipe.core.ui.messageRes
 import com.hdg.simplepipe.core.ui.rememberLinkOpener
 import com.hdg.simplepipe.core.ui.toCardData
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
@@ -386,19 +385,12 @@ private fun VideoArea(
     fullscreen: FullscreenButton? = null,
     display: VideoDisplay = VideoDisplay(),
 ) {
-    var controlsVisible by remember { mutableStateOf(true) }
-    // Controls hide after a few seconds of playback.
-    LaunchedEffect(controlsVisible, state.isPlaying) {
-        if (controlsVisible && state.isPlaying) {
-            delay(CONTROLS_TIMEOUT_MS)
-            controlsVisible = false
-        }
-    }
+    val controls = rememberControlsVisibility(state)
     val seekFeedback = rememberSeekFeedback()
     var boosted by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val toggleLabel =
-        stringResource(if (controlsVisible) R.string.player_hide_controls else R.string.player_show_controls)
+        stringResource(if (controls.isVisible) R.string.player_hide_controls else R.string.player_show_controls)
     Box(
         modifier =
             if (showControls) {
@@ -415,10 +407,10 @@ private fun VideoArea(
                             speedBoost.stop()
                             boosted = false
                         },
-                        onTap = { controlsVisible = !controlsVisible },
+                        onTap = controls::toggle,
                     ).semantics {
                         onClick(label = toggleLabel) {
-                            controlsVisible = !controlsVisible
+                            controls.toggle()
                             true
                         }
                     }
@@ -472,17 +464,18 @@ private fun VideoArea(
 
             showControls -> {
                 SeekIndicator(seekFeedback)
-                AnimatedVisibility(visible = controlsVisible || !state.isPlaying, enter = fadeIn(), exit = fadeOut()) {
+                AnimatedVisibility(visible = controls.isVisible, enter = fadeIn(), exit = fadeOut()) {
                     Controls(
                         state = state,
                         onOpenSettings = onOpenSettings,
                         fullscreen = fullscreen,
                         display = display,
                         insets = overlayInsets,
+                        onScrub = { controls.isScrubbing = it },
                     )
                 }
                 SpeedBoostIndicator(visible = boosted)
-                if (state.isBuffering && !controlsVisible) CircularProgressIndicator(color = Color.White)
+                if (state.isBuffering && !controls.isVisible) CircularProgressIndicator(color = Color.White)
             }
         }
     }
@@ -505,6 +498,7 @@ private fun Controls(
     fullscreen: FullscreenButton?,
     display: VideoDisplay,
     insets: WindowInsets,
+    onScrub: (Boolean) -> Unit,
 ) {
     val player = state.player
     val activity = LocalActivity.current
@@ -573,7 +567,7 @@ private fun Controls(
         ) {
             // The seek bar is absent for live streams and until the duration is known.
             Box(Modifier.weight(1f)) {
-                if (!state.isLive) SeekBar(state = state)
+                if (!state.isLive) SeekBar(state = state, onScrub = onScrub)
             }
             if (fullscreen?.onToggle != null) {
                 ControlButton(
@@ -612,6 +606,7 @@ private fun ControlButton(
 @Composable
 private fun SeekBar(
     state: PlayerState,
+    onScrub: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val position = rememberPlaybackPosition(state)
@@ -634,10 +629,14 @@ private fun SeekBar(
             )
         Slider(
             value = shownMs.coerceIn(0, durationMs).toFloat(),
-            onValueChange = { dragMs = it.toLong() },
+            onValueChange = {
+                dragMs = it.toLong()
+                onScrub(true)
+            },
             onValueChangeFinished = {
                 dragMs?.let(state.player::seekTo)
                 dragMs = null
+                onScrub(false)
             },
             valueRange = 0f..durationMs.toFloat(),
             modifier =
@@ -827,7 +826,6 @@ private fun PlaybackException.messageRes(): Int {
 }
 
 private const val VIDEO_AREA_RATIO = 16f / 9f
-private const val CONTROLS_TIMEOUT_MS = 3_000L
 private val AMBIENT_HALO_HEIGHT = 24.dp
 private val SUBTITLES_BOTTOM_PADDING = 24.dp
 private const val SCRIM_ALPHA = 0.4f

@@ -40,6 +40,10 @@ internal class PlayerState(
     var isBuffering by mutableStateOf(false)
         private set
 
+    /** Whether the user, a call or unplugged headphones stopped a video that can go on. */
+    var isPaused by mutableStateOf(false)
+        private set
+
     /** Whether the play / pause button offers to play; also true after a failure and at the end. */
     var showsPlay by mutableStateOf(true)
         private set
@@ -102,6 +106,7 @@ internal class PlayerState(
         revision++
         isPlaying = player.isPlaying
         isBuffering = player.playbackState == Player.STATE_BUFFERING
+        isPaused = !player.playWhenReady && (isBuffering || player.playbackState == Player.STATE_READY)
         showsPlay = Util.shouldShowPlayButton(player)
         metadata = player.mediaMetadata
         mediaId = player.currentMediaItem?.mediaId

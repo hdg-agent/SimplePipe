@@ -11,6 +11,11 @@ uses [Semantic Versioning](https://semver.org/).
 - Holding the right half of the video plays it at 2× until the finger lifts, then goes back to
   the speed from before. The remembered speed does not change.
 
+### Changed
+
+- Pausing a video hides the player's controls, to see the picture alone. A tap shows them again
+  for a few seconds. The controls no longer hide while the seek bar is being dragged.
+
 ### Fixed
 
 - In full screen the video area extends under the camera cutout instead of leaving a bar beside
