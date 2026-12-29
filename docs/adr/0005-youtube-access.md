@@ -45,5 +45,5 @@ own.
 
 - Upgrading the extractor means updating the version and the recordings together, from the
   same NewPipe Extractor tag.
-- The restricted-mode cookie and the captcha-solving flow of NewPipe are left for the
-  settings and player phases.
+- NewPipe's restricted-mode cookie is not used. Its captcha-solving flow came later, as the
+  YouTube check (ADR 0017).

@@ -10,6 +10,8 @@ on first use, so startup and the first scrolls are faster.
   (`StartupBenchmark`). They follow the same journey: start, the three tabs, settings.
 - The profile is committed under `app/src/release/generated/baselineProfiles/` and packaged
   with every release build. `profileinstaller` applies it on devices whose store does not.
+- The committed profile dates from 2026-12-15, before `0.1.0`: it does not cover the screens
+  added since.
 - It is never generated during a normal build (`automaticGenerationDuringBuild = false`).
 
 ### Updating it
@@ -23,6 +25,10 @@ Before a release, or after a change to startup or the main screens:
 
 Locally, with an Android SDK, the same is `./gradlew :app:generateBaselineProfile`. Gradle
 downloads and runs the emulator itself (managed device `pixel6Api34`).
+
+Known limitation: the journey finds the tabs by their visible label, which the icon-only bottom
+bar (ADR 0013) no longer shows, and skips a tab it does not find. Until `Journeys.kt` looks for
+content descriptions instead, a new profile would not cover the Subscriptions and Library tabs.
 
 ## Benchmarks
 

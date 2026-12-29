@@ -15,10 +15,6 @@
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 </p>
 
-> **Status: early release.** Every planned feature is implemented (phases 0 to 8 of the
-> [roadmap](docs/ROADMAP.md)). First stable release: `0.1.0`. Report problems in
-> [issues](https://github.com/hdg-agent/SimplePipe/issues).
-
 ## Features
 
 **Subscriptions and feed**
@@ -46,6 +42,8 @@
 - A details panel: description with working timestamps, related videos and comments with
   their replies, sorted by top or newest.
 - A 512 MB media cache, so seeking back and replaying do not download the same bytes again.
+- Playback resumes by itself, at the same position, when the network changes or comes back
+  within ten minutes.
 
 **Links and sharing**
 - Share any video, channel or playlist, or open it in the browser, from its menu, the player
@@ -64,6 +62,8 @@
 - Material 3 and Jetpack Compose, in the logo's red, light and dark, with optional dynamic
   colors. One compact top bar and an icon-only bottom bar.
 - English and French. TalkBack support across lists, player and settings.
+- When YouTube rate limits the app, a check in a web view (*Settings > Privacy > YouTube
+  check*) proves that you are not a robot, as in a browser.
 - After a crash, the next start offers to share its report; nothing is sent automatically.
 
 What SimplePipe deliberately leaves out: other services than YouTube, trending and
@@ -104,17 +104,17 @@ WorkManager, Coil and OkHttp. YouTube is reached through
 
 | Module | Role |
 | --- | --- |
-| `app` | Application shell: activity, navigation, dependency injection, Baseline Profile |
+| `app` | Application shell: activity, navigation, dependency injection, incoming links, YouTube check, crash report, Baseline Profile |
 | `core:backup` | NewPipe backup and subscriptions import and export, NewPipe settings |
-| `core:data` | Repositories: subscriptions, feed refresh, library, history, search, settings |
-| `core:database` | Room database: subscriptions, videos, watched state, history, playlists |
-| `core:designsystem` | Material 3 theme, colors and shared UI components |
-| `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM), playback sources, comments |
-| `core:player` | Media3 playback service: queue, background playback, notification, media cache, resume, subtitle language and translation |
-| `core:ui` | UI shared by features: video, channel and playlist rows, paging, errors, "Add to playlist", top-bar actions |
+| `core:data` | Repositories: subscriptions, feed refresh, library, history, downloads, search, settings |
+| `core:database` | Room database: subscriptions, videos, watched state, history, playlists, downloads |
+| `core:designsystem` | Material 3 theme and colors |
+| `core:extractor` | YouTube access through NewPipe Extractor (pure Kotlin/JVM): playback sources, comments, links, rate limits |
+| `core:player` | Media3 playback service: queue, background playback, notification, media cache, resume, recovery after errors, subtitle language and translation; download worker |
+| `core:ui` | UI shared by features: video, channel and playlist rows, video menu, swipe to download, sharing, paging, errors, "Add to playlist", drop-down settings, top-bar actions |
 | `feature:channel` | Channel screen: header, subscribe, videos |
-| `feature:feed` | Feed screen: watched filter (top-bar eye), groups, pull to refresh |
-| `feature:library` | Library tab: local playlists, saved playlists, history |
+| `feature:feed` | Feed screen: watched filter (top-bar eye), groups, pull to refresh, swipe to download |
+| `feature:library` | Library tab: local playlists, saved playlists, history, downloads |
 | `feature:player` | Player screen, mini player, fullscreen, picture-in-picture, details panel, quality, audio, subtitles, speed |
 | `feature:playlist` | YouTube playlist screen, with saving to the library |
 | `feature:search` | Search screen: suggestions, history, filters, results |

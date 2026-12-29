@@ -26,9 +26,10 @@ back without hammering YouTube on every refresh.
   ("3 weeks ago") that RSS dates replace.
 - **Failures are per subscription**: one failing channel is recorded with its reason and
   does not stop the others. A refresh already running is waited for, not duplicated.
-  Four subscriptions are fetched in parallel.
+  Four subscriptions are fetched in parallel (three since ADR 0017).
 - **Retention**: after each refresh, feed videos older than the horizon are deleted unless
-  the user has a watched state, a history entry or a playlist entry for them.
+  the user has a watched state, a history entry, a playlist entry or a download (ADR 0019) for
+  them.
 - **Background refresh**: WorkManager runs the refresh every 6 hours while a network is
   available and the battery is not low. Workers get their dependencies from Koin's worker
   factory. Subscriptions are refreshed least recently refreshed first, and each one is saved
@@ -43,3 +44,12 @@ back without hammering YouTube on every refresh.
   ones mostly one RSS request per subscription.
 - `core:data` holds this logic, between the database and `core:extractor`, and is tested with
   an in-memory database and a fake `YouTubeRepository`.
+
+## Revisions
+
+- 2026-12-15: the horizon, the background interval and Wi-Fi only became settings (ADR 0010);
+  the values above are the defaults.
+- 2026-12-19: refreshes are spaced, full ones are capped per run and spread over time, and a
+  429 stops the run (ADR 0017).
+- 2026-12-23: a refresh stops when the device is offline, and the feed query uses an index on
+  the upload date (ADR 0018).

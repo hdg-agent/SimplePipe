@@ -38,5 +38,5 @@ The app shell (`SimplePipeApp`) owns the top bar, the bottom bar and the Navigat
 
 - One top bar on every screen; the feed's filter moves into it as an eye icon with a menu.
 - Leaving a channel or playlist frees its ViewModel and the extracted data it holds.
-  Returning to it extracts it again.
+  Returning to it extracts it again, unless it was closed less than five minutes ago (ADR 0018).
 - The labels of the bottom bar are no longer visible; TalkBack still reads them.

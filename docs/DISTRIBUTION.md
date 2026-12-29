@@ -19,7 +19,7 @@ Obtainium read:
 
 Each release adds `changelogs/<versionCode>.txt` in English and French. The version code
 comes from `simplepipe.versionName` (`AppVersion` in `build-logic`). For example,
-`0.1.0-alpha.1` gives `100001`.
+`0.1.0-alpha.1` gives `100001` and `0.1.7` gives `100799`.
 
 ## IzzyOnDroid (first)
 
@@ -44,4 +44,5 @@ reinstalling.
 
 The submission is a merge request to https://gitlab.com/fdroid/fdroiddata that adds
 `metadata/com.hdg.simplepipe.yml`. That file lists the build recipe, the version tags, and
-`AllowedAPKSigningKeys`, which is the SHA-256 of our signing certificate.
+`AllowedAPKSigningKeys`, which is the SHA-256 of our signing certificate:
+`4552e815f8bf60b0b4132c036156e0819e2206fef08b6c90497c27d1d9308834`.

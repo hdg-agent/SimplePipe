@@ -31,4 +31,4 @@ how the app reads and changes them. No schema change is needed.
 ## Consequences
 
 - Playlists and history survive a feed prune, which keeps any video they reference.
-- History recording is ready for the player (phase 5), which calls `HistoryRepository.record`.
+- The player records the history through `HistoryRepository.record` (ADR 0009).

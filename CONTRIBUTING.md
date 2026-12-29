@@ -25,5 +25,8 @@
 ## Tests
 
 - Pure logic gets JVM unit tests (`src/test`).
-- Anything touching NewPipe backup compatibility must be covered by tests on real backup
-  fixtures (from phase 1).
+- Compose UI tests run on Robolectric in the same source set: no emulator is needed.
+- Anything touching NewPipe backup compatibility must be covered by tests in `core:backup`, on
+  databases built from NewPipe's exported Room schemas (ADR 0003).
+- A change to the Room schema increments the database version, with a migration, and commits
+  the exported schema (`core/database/schemas/`): CI fails if it is missing and prints it.
