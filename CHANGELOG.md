@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- In full screen the video area extends under the camera cutout instead of leaving a bar beside
+  it; the controls stay clear of the camera.
+
 ## [0.1.7] - 2026-12-28
 
 ### Changed

@@ -22,13 +22,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -110,9 +113,9 @@ import com.hdg.simplepipe.core.ui.R as UiR
 /**
  * The player: the video with its controls, then its details (description, counts, uploader)
  * and tabs for the queue, the related videos and the comments. In landscape and in
- * picture-in-picture the video fills the screen. Leaving the screen keeps playing the audio
- * only (no video is downloaded) until the user comes back. Swiping the video down calls
- * [onMinimize], which returns to the previous screen with the mini player.
+ * picture-in-picture the video fills the screen, camera cutout included. Leaving the screen
+ * keeps playing the audio only (no video is downloaded) until the user comes back. Swiping the
+ * video down calls [onMinimize], which returns to the previous screen with the mini player.
  */
 @Composable
 fun PlayerScreen(
@@ -432,16 +435,30 @@ private fun VideoArea(
             cues = state.cues,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = SUBTITLES_BOTTOM_PADDING),
         )
+        // In full screen the video goes under the camera cutout; what is read or pressed does not.
+        val overlayInsets =
+            if (fullscreen?.isFullscreen == true) WindowInsets.displayCutout else WindowInsets(0, 0, 0, 0)
         val error = state.error
         when {
             error != null -> {
-                ErrorOverlay(error, videoUrl = state.mediaId, onRetry = { state.player.prepare() })
+                ErrorOverlay(
+                    error = error,
+                    videoUrl = state.mediaId,
+                    insets = overlayInsets,
+                    onRetry = { state.player.prepare() },
+                )
             }
 
             showControls -> {
                 SeekIndicator(seekFeedback)
                 AnimatedVisibility(visible = controlsVisible || !state.isPlaying, enter = fadeIn(), exit = fadeOut()) {
-                    Controls(state = state, onOpenSettings = onOpenSettings, fullscreen = fullscreen, display = display)
+                    Controls(
+                        state = state,
+                        onOpenSettings = onOpenSettings,
+                        fullscreen = fullscreen,
+                        display = display,
+                        insets = overlayInsets,
+                    )
                 }
                 if (state.isBuffering && !controlsVisible) CircularProgressIndicator(color = Color.White)
             }
@@ -465,11 +482,12 @@ private fun Controls(
     onOpenSettings: () -> Unit,
     fullscreen: FullscreenButton?,
     display: VideoDisplay,
+    insets: WindowInsets,
 ) {
     val player = state.player
     val activity = LocalActivity.current
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM_ALPHA))) {
-        Row(Modifier.align(Alignment.TopEnd)) {
+        Row(Modifier.align(Alignment.TopEnd).windowInsetsPadding(insets)) {
             display.onToggleStretch?.let { onToggle ->
                 ControlButton(
                     icon = if (display.stretched) R.drawable.ic_fit_screen else R.drawable.ic_crop_free,
@@ -523,7 +541,12 @@ private fun Controls(
             ) { player.seekToNextMediaItem() }
         }
         Row(
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(insets)
+                    .padding(start = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The seek bar is absent for live streams and until the duration is known.
@@ -620,6 +643,7 @@ private fun SeekBar(
 private fun ErrorOverlay(
     error: PlaybackException,
     videoUrl: String?,
+    insets: WindowInsets,
     onRetry: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -631,6 +655,7 @@ private fun ErrorOverlay(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = ERROR_SCRIM_ALPHA))
+                .windowInsetsPadding(insets)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

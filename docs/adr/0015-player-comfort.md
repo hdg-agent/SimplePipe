@@ -37,6 +37,11 @@ can be turned off.
 - **Double tap**: on the right half of the video it seeks forward, on the left half back, by the
   player's increments (10 s); repeated double taps add up in the indicator. Single taps now wait
   for the double-tap timeout before showing or hiding the controls. Live streams do not seek.
+- **Camera cutout** (added 2026-12-29): the full-screen player gets no window insets from the app
+  shell, whose defaults (`ScaffoldDefaults.contentWindowInsets`) include the cutout and left a bar
+  beside the video. The top and bottom controls and the error message pad themselves by the
+  cutout; the video, the glow and the centered controls use the whole screen. A 16:9 video on a
+  wider screen still leaves room on both sides unless *Fill the screen* is on.
 - **Screen on** (added 2026-12-28): the video surface carries Compose's `keepScreenOn` modifier
   while the player plays or loads, in the player and in picture-in-picture. It follows the
   play / pause button's state, so a paused, ended, failed or suppressed (phone call) playback
