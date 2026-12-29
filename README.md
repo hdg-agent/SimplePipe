@@ -10,6 +10,11 @@
 </p>
 
 <p align="center">
+  <a href="https://hdg-agent.github.io/SimplePipe/">Website</a> ·
+  <a href="https://hdg-agent.github.io/SimplePipe/fr/">Site en français</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/hdg-agent/SimplePipe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/hdg-agent/SimplePipe?include_prereleases&sort=semver"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
@@ -135,6 +140,7 @@ WorkManager, Coil and OkHttp. YouTube is reached through
 | [RELEASING.md](docs/RELEASING.md) | Signing key, versioning, publishing a release, Obtainium |
 | [DISTRIBUTION.md](docs/DISTRIBUTION.md) | Store metadata, IzzyOnDroid and F-Droid |
 | [PERFORMANCE.md](docs/PERFORMANCE.md) | Baseline Profile and benchmarks |
+| [WEBSITE.md](docs/WEBSITE.md) | Website: content rules, font, publication |
 | [docs/brand](docs/brand) | Logo and color sources |
 
 ## Relationship with NewPipe
