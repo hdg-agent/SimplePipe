@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
 import com.hdg.simplepipe.core.data.settings.SettingsRepository
 import com.hdg.simplepipe.core.player.PlayerConnection
+import com.hdg.simplepipe.core.player.SpeedBoost
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 class PlayerViewModel(
     connection: PlayerConnection,
     private val settings: SettingsRepository,
+    val speedBoost: SpeedBoost,
 ) : ViewModel() {
     val player: StateFlow<Player?> =
         flow<Player?> { emit(connection.controller()) }

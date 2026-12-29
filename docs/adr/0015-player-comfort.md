@@ -37,6 +37,11 @@ can be turned off.
 - **Double tap**: on the right half of the video it seeks forward, on the left half back, by the
   player's increments (10 s); repeated double taps add up in the indicator. Single taps now wait
   for the double-tap timeout before showing or hiding the controls. Live streams do not seek.
+- **Hold for 2×** (added 2026-12-29): holding the right half of the video plays at 2× until the
+  finger lifts or the gesture is interrupted. Nothing happens when paused, on live streams or at
+  2× already. `SpeedBoost`, shared by the player screen and the playback service (same process),
+  tells `PlaybackDefaults` not to save that speed. A custom session command was rejected: more
+  code for a state that never leaves the process. TalkBack users have the speed setting instead.
 - **Camera cutout** (added 2026-12-29): the full-screen player gets no window insets from the app
   shell, whose defaults (`ScaffoldDefaults.contentWindowInsets`) include the cutout and left a bar
   beside the video. The top and bottom controls and the error message pad themselves by the

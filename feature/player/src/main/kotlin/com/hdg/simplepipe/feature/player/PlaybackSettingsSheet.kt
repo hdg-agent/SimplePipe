@@ -138,5 +138,5 @@ private fun subtitleLabel(option: SubtitleOption?): String =
         else -> option.label
     }
 
-private fun Float.asSpeedLabel(): String =
+internal fun Float.asSpeedLabel(): String =
     NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(this) + "×"

@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Holding the right half of the video plays it at 2× until the finger lifts, then goes back to
+  the speed from before. The remembered speed does not change.
+
 ### Fixed
 
 - In full screen the video area extends under the camera cutout instead of leaving a bar beside

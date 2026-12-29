@@ -24,6 +24,7 @@ internal fun OkHttpClient.forYouTubeStreams(): OkHttpClient =
 val playerModule =
     module {
         single { PlayerConnection(androidContext()) }
+        single { SpeedBoost() }
         single<Cache> { createMediaCache(androidContext()) }
         single<DownloadScheduler> { DownloadWorkScheduler(WorkManager.getInstance(androidContext())) }
         single {

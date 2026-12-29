@@ -61,11 +61,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -95,6 +97,7 @@ import androidx.media3.ui.compose.state.rememberPresentationState
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.player.NoPlayableStreamException
+import com.hdg.simplepipe.core.player.SpeedBoost
 import com.hdg.simplepipe.core.player.toVideoItem
 import com.hdg.simplepipe.core.ui.ExternalLinks
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
@@ -164,6 +167,7 @@ fun PlayerScreen(
         PlayerContent(
             player = connected,
             autoPictureInPicture = autoPictureInPicture,
+            speedBoost = viewModel.speedBoost,
             ambientMode = ambientMode,
             subtitleLanguage = subtitleLanguage,
             onSubtitleLanguage = viewModel::setSubtitleLanguage,
@@ -179,6 +183,7 @@ fun PlayerScreen(
 @Composable
 private fun PlayerContent(
     player: Player,
+    speedBoost: SpeedBoost,
     autoPictureInPicture: Boolean,
     ambientMode: Boolean,
     subtitleLanguage: String?,
@@ -218,7 +223,7 @@ private fun PlayerContent(
 
     when {
         isInPictureInPicture -> {
-            VideoArea(state, modifier.fillMaxSize(), showControls = false)
+            VideoArea(state, speedBoost, modifier.fillMaxSize(), showControls = false)
         }
 
         state.queue.isEmpty() -> {
@@ -231,6 +236,7 @@ private fun PlayerContent(
             SwipeDownToMinimize(onMinimize = onMinimize, modifier = modifier.fillMaxSize()) { drag ->
                 VideoArea(
                     state = state,
+                    speedBoost = speedBoost,
                     modifier = drag.fillMaxSize().background(Color.Black),
                     onOpenSettings = { settingsOpen = true },
                     fullscreen = FullscreenButton(isFullscreen = true, onToggle = onToggleFullscreen),
@@ -244,6 +250,7 @@ private fun PlayerContent(
                 Column(Modifier.fillMaxSize()) {
                     VideoArea(
                         state = state,
+                        speedBoost = speedBoost,
                         modifier = drag.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
                         onOpenSettings = { settingsOpen = true },
                         fullscreen = FullscreenButton(isFullscreen = false, onToggle = onToggleFullscreen),
@@ -372,6 +379,7 @@ private fun NotificationPermissionEffect() {
 @Composable
 private fun VideoArea(
     state: PlayerState,
+    speedBoost: SpeedBoost,
     modifier: Modifier = Modifier,
     showControls: Boolean = true,
     onOpenSettings: () -> Unit = {},
@@ -387,15 +395,28 @@ private fun VideoArea(
         }
     }
     val seekFeedback = rememberSeekFeedback()
+    var boosted by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
     val toggleLabel =
         stringResource(if (controlsVisible) R.string.player_hide_controls else R.string.player_show_controls)
     Box(
         modifier =
             if (showControls) {
                 modifier
-                    .videoTapGestures(state.player, canSeek = !state.isLive, feedback = seekFeedback) {
-                        controlsVisible = !controlsVisible
-                    }.semantics {
+                    .videoTapGestures(
+                        player = state.player,
+                        canSeek = !state.isLive,
+                        feedback = seekFeedback,
+                        onHoldStart = {
+                            boosted = speedBoost.start(state.player)
+                            if (boosted) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onHoldEnd = {
+                            speedBoost.stop()
+                            boosted = false
+                        },
+                        onTap = { controlsVisible = !controlsVisible },
+                    ).semantics {
                         onClick(label = toggleLabel) {
                             controlsVisible = !controlsVisible
                             true
@@ -460,6 +481,7 @@ private fun VideoArea(
                         insets = overlayInsets,
                     )
                 }
+                SpeedBoostIndicator(visible = boosted)
                 if (state.isBuffering && !controlsVisible) CircularProgressIndicator(color = Color.White)
             }
         }
