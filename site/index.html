@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>SimplePipe: a lightweight YouTube client for Android</title>
+    <meta name="description" content="Watch YouTube on Android without an account, ads or tracking. Your subscriptions, playlists and history stay on your device. Free software, compatible with NewPipe backups.">
+    <meta name="theme-color" content="#fff8f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1111" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://hdg-agent.github.io/SimplePipe/">
+    <link rel="alternate" hreflang="en" href="https://hdg-agent.github.io/SimplePipe/">
+    <link rel="alternate" hreflang="fr" href="https://hdg-agent.github.io/SimplePipe/fr/">
+    <link rel="alternate" hreflang="x-default" href="https://hdg-agent.github.io/SimplePipe/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SimplePipe">
+    <meta property="og:title" content="SimplePipe: a lightweight YouTube client for Android">
+    <meta property="og:description" content="Watch YouTube on Android without an account, ads or tracking. Your subscriptions, playlists and history stay on your device. Free software, compatible with NewPipe backups.">
+    <meta property="og:url" content="https://hdg-agent.github.io/SimplePipe/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hdg-agent.github.io/SimplePipe/assets/social.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The SimplePipe logo: a play sign cut by a diagonal slash">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon-180.png">
+    <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <svg class="sprite" aria-hidden="true">
+        <symbol id="eye" viewBox="0 0 24 24"><path d="M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92c1.51,-1.26 2.7,-2.89 3.43,-4.75 -1.73,-4.39 -6,-7.5 -11,-7.5 -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7zM2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 4.38,-0.84l0.42,0.42L19.73,22 21,20.73 3.27,3 2,4.27zM7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 0.65,-0.08l1.55,1.55c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2zM11.84,9.02l3.15,3.15 0.02,-0.16c0,-1.66 -1.34,-3 -3,-3l-0.17,0.01z"/></symbol>
+        <symbol id="search" viewBox="0 0 24 24"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"/></symbol>
+        <symbol id="settings" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z"/></symbol>
+        <symbol id="feed" viewBox="0 0 24 24"><path d="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"/></symbol>
+        <symbol id="subscriptions" viewBox="0 0 24 24"><path d="M20,8H4V6h16V8zM18,2H6v2h12V2zM22,12v8c0,1.1 -0.9,2 -2,2H4c-1.1,0 -2,-0.9 -2,-2v-8c0,-1.1 0.9,-2 2,-2h16C21.1,10 22,10.9 22,12zM16,16l-6,-3.27v6.53L16,16z"/></symbol>
+        <symbol id="library" viewBox="0 0 24 24"><path d="M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4V6zM20,2H8c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM12,14.5v-9l6,4.5 -6,4.5z"/></symbol>
+        <symbol id="circle" viewBox="0 0 24 24"><path d="M12,2C6.47,2 2,6.47 2,12s4.47,10 10,10 10,-4.47 10,-10S17.53,2 12,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z"/></symbol>
+        <symbol id="download" viewBox="0 0 24 24"><path d="M5,20h14v-2H5V20zM19,9h-4V3H9v6H5l7,7L19,9z"/></symbol>
+        <symbol id="peaks" viewBox="0 0 160 90"><path fill="#f2b880" d="M0 0h160v90H0z"/><circle cx="118" cy="30" r="13" fill="#fff1d6"/><path fill="#a65a52" d="M0 66 42 24l30 30 18-14 70 50H0z"/><path fill="#4b2b3a" d="m0 78 34-20 40 22 36-16 50 20v6H0z"/></symbol>
+        <symbol id="watch" viewBox="0 0 160 90"><path fill="#20343d" d="M0 0h160v90H0z"/><circle cx="80" cy="45" r="32" fill="#d9c7a0"/><circle cx="80" cy="45" r="26" fill="#f7f0df"/><path fill="none" stroke="#20343d" stroke-width="3" stroke-linecap="round" d="M80 28v17l13 8"/><path fill="#d9c7a0" d="M112 41h7v8h-7z"/></symbol>
+        <symbol id="bread" viewBox="0 0 160 90"><path fill="#e6d3b8" d="M0 0h160v90H0z"/><ellipse cx="80" cy="52" rx="50" ry="25" fill="#a8622c"/><path fill="none" stroke="#f0d5a8" stroke-width="5" stroke-linecap="round" d="m52 45 10 14m9-20 10 19m9-19 10 17"/></symbol>
+        <symbol id="train" viewBox="0 0 160 90"><path fill="#8fb8ad" d="M0 0h160v90H0z"/><path fill="#3f6b5f" d="M0 58c40-22 90-18 160-6v38H0z"/><path fill="#f4efe6" d="M18 50h104c12 0 20 8 22 18H18z"/><path fill="#2a4640" d="M28 55h14v7H28zm20 0h14v7H48zm20 0h14v7H68zm20 0h14v7H88zm20 0h12l8 7h-20z"/><path fill="#1f322d" d="M0 72h160v3H0z"/></symbol>
+        <symbol id="synth" viewBox="0 0 160 90"><path fill="#3a2a55" d="M0 0h160v90H0z"/><path fill="#f3ecff" d="M20 50h120v30H20z"/><path fill="#1d1430" d="M34 50h7v17h-7zm17 0h7v17h-7zm24 0h7v17h-7zm17 0h7v17h-7zm17 0h7v17h-7z"/><g fill="#ff8fa3"><circle cx="34" cy="28" r="7"/><circle cx="58" cy="28" r="7"/></g><path fill="#7fe0c8" d="M80 20h60v16H80z"/></symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="./"><img src="assets/icon.svg" width="40" height="40" alt="">SimplePipe</a>
+            <nav aria-label="Main">
+                <a href="#features">Features</a>
+                <a href="#newpipe">NewPipe</a>
+                <a href="#install">Install</a>
+                <a href="https://github.com/hdg-agent/SimplePipe">GitHub</a>
+            </nav>
+            <a class="language" href="fr/" hreflang="fr" lang="fr">Français</a>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="hero">
+            <div class="wrap">
+                <div>
+                    <h1>YouTube, cut down to what you watch</h1>
+                    <p class="lead">SimplePipe is a lightweight Android client for YouTube. No Google account, no ads, no tracking: your subscriptions and history stay on your device.</p>
+                    <div class="actions">
+                        <a class="button primary" href="https://github.com/hdg-agent/SimplePipe/releases/latest"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Download the APK</a>
+                        <a class="button" href="https://github.com/hdg-agent/SimplePipe">View the source</a>
+                    </div>
+                    <p class="facts">Android 8.0 or later. Free software, GPL-3.0.</p>
+                </div>
+                <figure class="phone">
+                    <div class="screen" role="img" aria-label="Drawing of the app: the subscription feed, a list of videos with their channel, date and duration.">
+                        <div class="app-bar"><b>Feed</b><svg class="icon" aria-hidden="true"><use href="#eye"/></svg><svg class="icon" aria-hidden="true"><use href="#search"/></svg><svg class="icon" aria-hidden="true"><use href="#settings"/></svg></div>
+                        <div class="chips"><span class="on">All channels</span><span>Making</span><span>Music</span></div>
+                        <div class="video">
+                        <span class="thumb"><svg><use href="#peaks"/></svg><i>18:42</i></span>
+                        <span><b>Three days alone across the ridge</b><small>Far Trails</small><small>48K views · today</small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#circle"/></svg>
+                    </div>
+                        <div class="video">
+                        <span class="thumb started"><svg><use href="#watch"/></svg><i>31:07</i></span>
+                        <span><b>Bringing a 1962 watch back to life</b><small>Slow Workshop</small><small>112K views · yesterday</small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#circle"/></svg>
+                    </div>
+                        <div class="video">
+                        <span class="thumb"><svg><use href="#bread"/></svg><i>12:15</i></span>
+                        <span><b>One dough, four loaves</b><small>Crumb &amp; Crust</small><small>23K views · yesterday</small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#circle"/></svg>
+                    </div>
+                        <div class="video">
+                        <span class="thumb"><svg><use href="#train"/></svg><i>44:50</i></span>
+                        <span><b>The night train to the north</b><small>Window Seat</small><small>76K views · 2 days ago</small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#circle"/></svg>
+                    </div>
+                        <div class="video">
+                        <span class="thumb"><svg><use href="#synth"/></svg><i>9:33</i></span>
+                        <span><b>Building a synth from a kit</b><small>Low Voltage</small><small>15K views · 3 days ago</small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#circle"/></svg>
+                    </div>
+                        <div class="nav-bar"><span class="on"><svg class="icon" aria-hidden="true"><use href="#feed"/></svg></span><span><svg class="icon" aria-hidden="true"><use href="#subscriptions"/></svg></span><span><svg class="icon" aria-hidden="true"><use href="#library"/></svg></span></div>
+                    </div>
+                    <figcaption>Drawing of the subscription feed</figcaption>
+                </figure>
+            </div>
+        </div>
+
+        <section class="cuts" aria-labelledby="cuts-title">
+            <div class="wrap">
+                <h2 id="cuts-title">What we took out</h2>
+                <ul>
+                <li>Google account</li>
+                <li>Ads</li>
+                <li>Tracking</li>
+                <li>Trending</li>
+                <li>Categories</li>
+                <li>Live menu</li>
+                <li>Donations</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="features" aria-labelledby="features-title">
+            <div class="wrap">
+                <h2 id="features-title">What you keep</h2>
+                <div class="features">
+                <div>
+                    <h3>Your feed</h3>
+                    <ul>
+                        <li>Subscribe to channels on the device and sort them into groups.</li>
+                        <li>Go back months in the feed, not just to the latest 15 videos of each channel.</li>
+                        <li>See what you have watched, and resume a video where you stopped.</li>
+                        <li>Refresh in the background, on Wi-Fi only if you prefer. Hide Shorts if you like.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>The player</h3>
+                    <ul>
+                        <li>Listen in the background, or shrink the video into picture-in-picture.</li>
+                        <li>Choose any quality, audio language and speed. The player remembers your choice.</li>
+                        <li>Read subtitles in your language, translated by YouTube when the video has none.</li>
+                        <li>Queue videos, open the comments and tap the timestamps in descriptions.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Your library</h3>
+                    <ul>
+                        <li>Download videos to watch them in the app without a connection.</li>
+                        <li>Make local playlists and save the ones you find on YouTube.</li>
+                        <li>Keep a watch history, pause it or clear it.</li>
+                        <li>Open YouTube links in the app, or share them from it.</li>
+                    </ul>
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="newpipe" id="newpipe" aria-labelledby="newpipe-title">
+            <div class="wrap">
+                <div>
+                    <h2 id="newpipe-title">Coming from NewPipe? Bring everything.</h2>
+                    <p class="intro">SimplePipe reads NewPipe backups: subscriptions, playlists, history and watched videos. It exports in the same formats, so you can go back. Both apps can be installed side by side.</p>
+                </div>
+                <ol class="steps">
+                <li>In NewPipe, open <strong>Settings &gt; Backup and restore</strong> and export the database.</li>
+                <li>In SimplePipe, open <strong>Subscriptions &gt; Import</strong> and pick the <strong>.zip</strong> file.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="install" aria-labelledby="install-title">
+            <div class="wrap">
+                <h2 id="install-title">Install SimplePipe</h2>
+                <p class="intro">SimplePipe is not on Google Play. Releases are published on GitHub.</p>
+                <div class="options">
+                    <div>
+                        <h3>With automatic updates</h3>
+                        <p>Obtainium installs apps from their release page and tells you when a new version is out. Install Obtainium first, then add SimplePipe.</p>
+                        <a class="button primary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/hdg-agent/SimplePipe">Add to Obtainium</a>
+                    </div>
+                    <div>
+                        <h3>By hand</h3>
+                        <p>Download the APK file from the latest release and open it. Android asks you to allow installs from your browser the first time.</p>
+                        <a class="button" href="https://github.com/hdg-agent/SimplePipe/releases/latest">Open the latest release</a>
+                    </div>
+                </div>
+                <div class="verify">
+                    <h3>Check the signature</h3>
+                    <p>Every release is signed with the same key. This is the SHA-256 fingerprint of its certificate:</p>
+                    <code translate="no">4552e815f8bf60b0b4132c036156e0819e2206fef08b6c90497c27d1d9308834</code>
+                </div>
+            </div>
+        </section>
+
+        <section class="privacy" aria-labelledby="privacy-title">
+            <div class="wrap">
+                <h2 id="privacy-title">What leaves your phone</h2>
+                <div class="text">
+                <p>The app talks to YouTube directly, with no server of ours in between. YouTube still sees your IP address and the videos you ask for, as it does with any browser.</p>
+                <p>Subscriptions, playlists, history and searches are stored on the device only. If the app crashes, it offers to share a report, and sends nothing unless you do.</p>
+                <p>This site has no cookies, no analytics and no third-party content. It is hosted by GitHub Pages.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <ul>
+                <li><a href="https://github.com/hdg-agent/SimplePipe">Source code</a></li>
+                <li><a href="https://github.com/hdg-agent/SimplePipe/blob/main/CHANGELOG.md">Changelog</a></li>
+                <li><a href="https://github.com/hdg-agent/SimplePipe/issues">Report a problem</a></li>
+                <li><a href="https://github.com/hdg-agent/SimplePipe/blob/main/LICENSE">License</a></li>
+            </ul>
+            <p>SimplePipe is inspired by NewPipe and uses NewPipe Extractor. It is not affiliated with or endorsed by NewPipe e.V., YouTube or Google. “NewPipe” is a registered word mark of NewPipe e.V.</p>
+        </div>
+    </footer>
+</body>
+</html>
