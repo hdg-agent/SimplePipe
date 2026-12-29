@@ -6,12 +6,16 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-29
+
 ### Added
 
 - Holding the right half of the video plays it at 2× until the finger lifts, then goes back to
   the speed from before. The remembered speed does not change.
 - *Autoplay* switch, in the player's settings and in *Settings > Player*: when off, the player
   stops at the end of each video instead of starting the next one in the queue. On by default.
+- In the feed, swiping a video to the left or to the right downloads it. The row vibrates and
+  changes colour once the swipe is long enough, then slides back. Live videos do not move.
 
 ### Changed
 
@@ -22,8 +26,6 @@ uses [Semantic Versioning](https://semver.org/).
 
 - In full screen the video area extends under the camera cutout instead of leaving a bar beside
   it; the controls stay clear of the camera.
-- In the feed, swiping a video to the left or to the right downloads it. The row vibrates and
-  changes colour once the swipe is long enough, then slides back. Live videos do not move.
 
 ## [0.1.7] - 2026-12-28
 

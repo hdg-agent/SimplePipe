@@ -1,0 +1,5 @@
+- Hold the right side of the video to play it at 2×.
+- Swipe a video in the feed to download it.
+- Pausing hides the controls; a tap shows them again.
+- Autoplay switch for the next video in the queue.
+- Full screen extends under the camera cutout.
