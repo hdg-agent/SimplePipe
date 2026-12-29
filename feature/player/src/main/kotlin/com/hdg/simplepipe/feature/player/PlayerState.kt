@@ -40,6 +40,13 @@ internal class PlayerState(
     var isBuffering by mutableStateOf(false)
         private set
 
+    /**
+     * Whether the user, a call or unplugged headphones stopped a video that can go on. A video
+     * stopped at its end because autoplay is off is not paused, although the player says so.
+     */
+    var isPaused by mutableStateOf(false)
+        private set
+
     /** Whether the play / pause button offers to play; also true after a failure and at the end. */
     var showsPlay by mutableStateOf(true)
         private set
@@ -80,8 +87,26 @@ internal class PlayerState(
     var aspectRatio by mutableStateOf<Float?>(null)
         private set
 
+    /** Set by the callbacks that run before [update] for the same events. */
+    private var stoppedAtEnd = false
+
     val listener =
         object : Player.Listener {
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) {
+                stoppedAtEnd = reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int,
+            ) {
+                stoppedAtEnd = false
+            }
+
             override fun onEvents(
                 player: Player,
                 events: Player.Events,
@@ -102,6 +127,9 @@ internal class PlayerState(
         revision++
         isPlaying = player.isPlaying
         isBuffering = player.playbackState == Player.STATE_BUFFERING
+        isPaused =
+            !player.playWhenReady && !stoppedAtEnd &&
+            (isBuffering || player.playbackState == Player.STATE_READY)
         showsPlay = Util.shouldShowPlayButton(player)
         metadata = player.mediaMetadata
         mediaId = player.currentMediaItem?.mediaId

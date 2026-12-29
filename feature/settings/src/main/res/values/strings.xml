@@ -32,6 +32,8 @@
     <string name="settings_video_height_auto">Automatic</string>
     <string name="settings_playback_speed">Playback speed</string>
     <string name="settings_playback_speed_normal">Normal</string>
+    <string name="settings_autoplay_next">Autoplay</string>
+    <string name="settings_autoplay_next_summary">The next video in the queue starts when one ends</string>
     <string name="settings_ambient_mode">Ambient mode</string>
     <string name="settings_ambient_mode_summary">A glow in the video’s colors around it, when it does not fill the screen</string>
     <string name="settings_subtitle_language">Subtitle language</string>

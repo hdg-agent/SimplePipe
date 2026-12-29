@@ -37,6 +37,23 @@ can be turned off.
 - **Double tap**: on the right half of the video it seeks forward, on the left half back, by the
   player's increments (10 s); repeated double taps add up in the indicator. Single taps now wait
   for the double-tap timeout before showing or hiding the controls. Live streams do not seek.
+- **Hold for 2×** (added 2026-12-29): holding the right half of the video plays at 2× until the
+  finger lifts or the gesture is interrupted. Nothing happens when paused, on live streams or at
+  2× already. `SpeedBoost`, shared by the player screen and the playback service (same process),
+  tells `PlaybackDefaults` not to save that speed. A custom session command was rejected: more
+  code for a state that never leaves the process. TalkBack users have the speed setting instead.
+- **Pause without controls** (added 2026-12-29): pausing hides the controls at once and a tap
+  shows them again; they then hide after 3 s, as during playback. They stay while the video
+  loads, once it has ended and while the seek bar is dragged (`ControlsVisibility`).
+- **Autoplay** (added 2026-12-29, `Settings.autoplayNext`, on by default): off, the playback
+  service sets ExoPlayer's `pauseAtEndOfMediaItems`, so the player stops at the end of each
+  video and play goes on to the next one. The queue is kept, and the choice also holds in the
+  background. The controls show at that point, as at the end of the queue.
+- **Camera cutout** (added 2026-12-29): the full-screen player gets no window insets from the app
+  shell, whose defaults (`ScaffoldDefaults.contentWindowInsets`) include the cutout and left a bar
+  beside the video. The top and bottom controls and the error message pad themselves by the
+  cutout; the video, the glow and the centered controls use the whole screen. A 16:9 video on a
+  wider screen still leaves room on both sides unless *Fill the screen* is on.
 - **Screen on** (added 2026-12-28): the video surface carries Compose's `keepScreenOn` modifier
   while the player plays or loads, in the player and in picture-in-picture. It follows the
   play / pause button's state, so a paused, ended, failed or suppressed (phone call) playback

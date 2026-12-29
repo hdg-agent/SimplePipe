@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +35,7 @@ import com.hdg.simplepipe.core.data.settings.subtitleLanguageChoices
 import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import com.hdg.simplepipe.core.ui.ChoiceRow
+import com.hdg.simplepipe.core.ui.SwitchRow
 import org.koin.compose.viewmodel.koinViewModel
 import java.text.NumberFormat
 
@@ -68,6 +67,7 @@ fun SettingsScreen(
                 onPlaybackSpeed = viewModel::setPlaybackSpeed,
                 onDownloadHeight = viewModel::setDownloadHeight,
                 onAmbientMode = viewModel::setAmbientMode,
+                onAutoplayNext = viewModel::setAutoplayNext,
                 onMaxVideoHeight = viewModel::setMaxVideoHeight,
                 onBackgroundPlayback = viewModel::setBackgroundPlayback,
                 onAutoPictureInPicture = viewModel::setAutoPictureInPicture,
@@ -95,6 +95,7 @@ internal class SettingsActions(
     val onPlaybackSpeed: (Float) -> Unit = {},
     val onDownloadHeight: (Int?) -> Unit = {},
     val onAmbientMode: (Boolean) -> Unit = {},
+    val onAutoplayNext: (Boolean) -> Unit = {},
     val onMaxVideoHeight: (metered: Boolean, height: Int?) -> Unit = { _, _ -> },
     val onBackgroundPlayback: (Boolean) -> Unit = {},
     val onAutoPictureInPicture: (Boolean) -> Unit = {},
@@ -260,6 +261,14 @@ private fun LazyListScope.playerSection(
             onSelect = actions.onSubtitleLanguage,
         )
     }
+    item(key = "autoplay") {
+        SwitchRow(
+            title = stringResource(R.string.settings_autoplay_next),
+            summary = stringResource(R.string.settings_autoplay_next_summary),
+            checked = settings.autoplayNext,
+            onCheckedChange = actions.onAutoplayNext,
+        )
+    }
     item(key = "ambient") {
         SwitchRow(
             title = stringResource(R.string.settings_ambient_mode),
@@ -418,34 +427,6 @@ private fun ActionRow(
             } else {
                 null
             },
-    )
-}
-
-/** The whole row toggles the switch, and is announced as one switch by accessibility services. */
-@Composable
-private fun SwitchRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    summary: String? = null,
-    enabled: Boolean = true,
-) {
-    ListItem(
-        modifier =
-            Modifier.toggleable(
-                value = checked,
-                enabled = enabled,
-                role = Role.Switch,
-                onValueChange = onCheckedChange,
-            ),
-        headlineContent = { Text(title) },
-        supportingContent =
-            if (summary != null) {
-                { Text(summary) }
-            } else {
-                null
-            },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
     )
 }
 

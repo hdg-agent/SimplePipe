@@ -38,7 +38,8 @@
 
 **Player**
 - Background playback with system media controls, picture-in-picture, a queue, "Play next".
-- Fullscreen, fill-the-screen and double-tap seeking, every quality and audio language,
+- Fullscreen (under the camera cutout too), fill-the-screen, double-tap seeking, 2× while
+  holding the right side of the video, every quality and audio language,
   playback speed; the speed and a chosen quality are remembered; a quality limit on mobile data.
 - Ambient mode: a glow in the video's colors around it (can be turned off).
 - Subtitles and automatic captions, with a default language for every video. A video without

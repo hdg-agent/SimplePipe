@@ -50,6 +50,7 @@ class PlaybackService : MediaSessionService() {
     private val settings: SettingsRepository by inject()
     private val mediaCache: Cache by inject()
     private val downloads: DownloadRepository by inject()
+    private val speedBoost: SpeedBoost by inject()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
@@ -78,7 +79,7 @@ class PlaybackService : MediaSessionService() {
         val capper = VideoHeightCapper(player)
         player.addListener(capper)
         scope.launch { videoHeightCap(this@PlaybackService, settings).collect(capper::update) }
-        val defaults = PlaybackDefaults(player, settings, scope)
+        val defaults = PlaybackDefaults(player, settings, scope, speedBoost)
         player.addListener(defaults)
         defaults.restore()
         val subtitles = SubtitleLanguagePreference(player)
@@ -87,6 +88,12 @@ class PlaybackService : MediaSessionService() {
                 .map { it.subtitleLanguage }
                 .distinctUntilChanged()
                 .collect(subtitles::update)
+        }
+        scope.launch {
+            settings.settings
+                .map { it.autoplayNext }
+                .distinctUntilChanged()
+                .collect { player.pauseAtEndOfMediaItems = !it }
         }
         ProcessLifecycleOwner.get().lifecycle.addObserver(backgroundObserver)
         this.tracker = tracker

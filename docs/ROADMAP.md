@@ -12,7 +12,7 @@
 | 7. Release | Signing, reproducible builds, Baseline Profiles, Macrobenchmark, F-Droid | First public release |
 | 8. Completion | Video details panel (description, related videos, comments), theme in the logo's red, media disk cache, NewPipe preferences import, Compose UI tests | |
 | 9. 0.1.0 and after | Fullscreen button, watched filter in the top bar, Shorts setting, compact bottom bar, per-screen ViewModels (ADR 0013); default subtitle language with YouTube translation (ADR 0014) | 0.1.0 published 2026-12-15 |
-| 10. Player comfort | Comment sort, watched videos on channels, double-tap seek, remembered speed and quality, fill the screen, ambient mode (ADR 0015) | |
+| 10. Player comfort | Comment sort, watched videos on channels, double-tap seek, remembered speed and quality, fill the screen, ambient mode, hold for 2× (ADR 0015) | |
 | 11. Links and robustness | Share and open in the browser, YouTube links opened in SimplePipe (share, links, search, descriptions), extractor failures never crash, local crash report (ADR 0016) | |
 | 12. YouTube rate limits | Reused visitor identities, paced and capped feed refresh, stop and back off after a 429, YouTube check in a web view (ADR 0017) | Fewer 429 reports on device |
 | 13. Recovery and caching | Subtitles loaded on demand, playback that resumes after refused URLs or a lost connection, retried requests, offline-aware feed refresh, indexed feed (ADR 0018) | |

@@ -45,6 +45,8 @@ class SettingsViewModel(
 
     fun setDownloadHeight(height: Int?) = launch { repository.setDownloadHeight(height) }
 
+    fun setAutoplayNext(enabled: Boolean) = launch { repository.setAutoplayNext(enabled) }
+
     fun setAmbientMode(enabled: Boolean) = launch { repository.setAmbientMode(enabled) }
 
     fun setMaxVideoHeight(

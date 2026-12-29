@@ -65,16 +65,39 @@ internal class SeekFeedback {
  * Taps on the video: a tap runs [onTap] (show or hide the controls), a double tap on the right
  * half seeks forward and on the left half back, by the player's increments. Seeking is off for
  * live streams ([canSeek]). Double taps make single taps wait for the double-tap timeout.
+ *
+ * Holding the right half runs [onHoldStart], then [onHoldEnd] when the finger lifts or the
+ * gesture is interrupted (the video area leaves the screen, the system takes the touch).
+ * Moving the finger while holding does nothing else, such as minimizing the player.
  */
 internal fun Modifier.videoTapGestures(
     player: Player,
     canSeek: Boolean,
     feedback: SeekFeedback,
+    onHoldStart: () -> Unit,
+    onHoldEnd: () -> Unit,
     onTap: () -> Unit,
 ): Modifier =
     pointerInput(player, canSeek) {
+        var holding = false
         detectTapGestures(
             onTap = { onTap() },
+            onLongPress = { offset ->
+                if (offset.x > size.width / 2f) {
+                    holding = true
+                    onHoldStart()
+                }
+            },
+            onPress = {
+                try {
+                    tryAwaitRelease()
+                } finally {
+                    if (holding) {
+                        holding = false
+                        onHoldEnd()
+                    }
+                }
+            },
             onDoubleTap =
                 if (canSeek) {
                     { offset: Offset ->

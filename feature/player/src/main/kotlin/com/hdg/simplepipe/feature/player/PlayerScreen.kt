@@ -22,13 +22,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -58,11 +61,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -92,6 +97,7 @@ import androidx.media3.ui.compose.state.rememberPresentationState
 import coil3.compose.AsyncImage
 import com.hdg.simplepipe.core.extractor.model.ExtractionException
 import com.hdg.simplepipe.core.player.NoPlayableStreamException
+import com.hdg.simplepipe.core.player.SpeedBoost
 import com.hdg.simplepipe.core.player.toVideoItem
 import com.hdg.simplepipe.core.ui.ExternalLinks
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
@@ -102,7 +108,6 @@ import com.hdg.simplepipe.core.ui.formatDuration
 import com.hdg.simplepipe.core.ui.messageRes
 import com.hdg.simplepipe.core.ui.rememberLinkOpener
 import com.hdg.simplepipe.core.ui.toCardData
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import com.hdg.simplepipe.core.ui.R as UiR
@@ -110,9 +115,9 @@ import com.hdg.simplepipe.core.ui.R as UiR
 /**
  * The player: the video with its controls, then its details (description, counts, uploader)
  * and tabs for the queue, the related videos and the comments. In landscape and in
- * picture-in-picture the video fills the screen. Leaving the screen keeps playing the audio
- * only (no video is downloaded) until the user comes back. Swiping the video down calls
- * [onMinimize], which returns to the previous screen with the mini player.
+ * picture-in-picture the video fills the screen, camera cutout included. Leaving the screen
+ * keeps playing the audio only (no video is downloaded) until the user comes back. Swiping the
+ * video down calls [onMinimize], which returns to the previous screen with the mini player.
  */
 @Composable
 fun PlayerScreen(
@@ -125,6 +130,7 @@ fun PlayerScreen(
     val player by viewModel.player.collectAsStateWithLifecycle()
     val autoPictureInPicture by viewModel.autoPictureInPicture.collectAsStateWithLifecycle()
     val subtitleLanguage by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
+    val autoplayNext by viewModel.autoplayNext.collectAsStateWithLifecycle()
     val ambientMode by viewModel.ambientMode.collectAsStateWithLifecycle()
     val details by detailsViewModel.uiState.collectAsStateWithLifecycle()
     val connected = player
@@ -161,9 +167,12 @@ fun PlayerScreen(
         PlayerContent(
             player = connected,
             autoPictureInPicture = autoPictureInPicture,
+            speedBoost = viewModel.speedBoost,
             ambientMode = ambientMode,
             subtitleLanguage = subtitleLanguage,
             onSubtitleLanguage = viewModel::setSubtitleLanguage,
+            autoplayNext = autoplayNext,
+            onAutoplayNext = viewModel::setAutoplayNext,
             details = details,
             actions = actions,
             onShowVideo = detailsViewModel::show,
@@ -176,10 +185,13 @@ fun PlayerScreen(
 @Composable
 private fun PlayerContent(
     player: Player,
+    speedBoost: SpeedBoost,
     autoPictureInPicture: Boolean,
     ambientMode: Boolean,
     subtitleLanguage: String?,
     onSubtitleLanguage: (String?) -> Unit,
+    autoplayNext: Boolean,
+    onAutoplayNext: (Boolean) -> Unit,
     details: VideoDetailsUiState,
     actions: DetailsActions,
     onShowVideo: (String) -> Unit,
@@ -215,7 +227,7 @@ private fun PlayerContent(
 
     when {
         isInPictureInPicture -> {
-            VideoArea(state, modifier.fillMaxSize(), showControls = false)
+            VideoArea(state, speedBoost, modifier.fillMaxSize(), showControls = false)
         }
 
         state.queue.isEmpty() -> {
@@ -228,6 +240,7 @@ private fun PlayerContent(
             SwipeDownToMinimize(onMinimize = onMinimize, modifier = modifier.fillMaxSize()) { drag ->
                 VideoArea(
                     state = state,
+                    speedBoost = speedBoost,
                     modifier = drag.fillMaxSize().background(Color.Black),
                     onOpenSettings = { settingsOpen = true },
                     fullscreen = FullscreenButton(isFullscreen = true, onToggle = onToggleFullscreen),
@@ -241,6 +254,7 @@ private fun PlayerContent(
                 Column(Modifier.fillMaxSize()) {
                     VideoArea(
                         state = state,
+                        speedBoost = speedBoost,
                         modifier = drag.fillMaxWidth().aspectRatio(VIDEO_AREA_RATIO).background(Color.Black),
                         onOpenSettings = { settingsOpen = true },
                         fullscreen = FullscreenButton(isFullscreen = false, onToggle = onToggleFullscreen),
@@ -260,6 +274,8 @@ private fun PlayerContent(
             state = state,
             subtitleLanguage = subtitleLanguage,
             onSubtitleLanguage = onSubtitleLanguage,
+            autoplayNext = autoplayNext,
+            onAutoplayNext = onAutoplayNext,
             onDismiss = { settingsOpen = false },
         )
     }
@@ -369,32 +385,39 @@ private fun NotificationPermissionEffect() {
 @Composable
 private fun VideoArea(
     state: PlayerState,
+    speedBoost: SpeedBoost,
     modifier: Modifier = Modifier,
     showControls: Boolean = true,
     onOpenSettings: () -> Unit = {},
     fullscreen: FullscreenButton? = null,
     display: VideoDisplay = VideoDisplay(),
 ) {
-    var controlsVisible by remember { mutableStateOf(true) }
-    // Controls hide after a few seconds of playback.
-    LaunchedEffect(controlsVisible, state.isPlaying) {
-        if (controlsVisible && state.isPlaying) {
-            delay(CONTROLS_TIMEOUT_MS)
-            controlsVisible = false
-        }
-    }
+    val controls = rememberControlsVisibility(state)
     val seekFeedback = rememberSeekFeedback()
+    var boosted by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
     val toggleLabel =
-        stringResource(if (controlsVisible) R.string.player_hide_controls else R.string.player_show_controls)
+        stringResource(if (controls.isVisible) R.string.player_hide_controls else R.string.player_show_controls)
     Box(
         modifier =
             if (showControls) {
                 modifier
-                    .videoTapGestures(state.player, canSeek = !state.isLive, feedback = seekFeedback) {
-                        controlsVisible = !controlsVisible
-                    }.semantics {
+                    .videoTapGestures(
+                        player = state.player,
+                        canSeek = !state.isLive,
+                        feedback = seekFeedback,
+                        onHoldStart = {
+                            boosted = speedBoost.start(state.player)
+                            if (boosted) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onHoldEnd = {
+                            speedBoost.stop()
+                            boosted = false
+                        },
+                        onTap = controls::toggle,
+                    ).semantics {
                         onClick(label = toggleLabel) {
-                            controlsVisible = !controlsVisible
+                            controls.toggle()
                             true
                         }
                     }
@@ -432,18 +455,34 @@ private fun VideoArea(
             cues = state.cues,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = SUBTITLES_BOTTOM_PADDING),
         )
+        // In full screen the video goes under the camera cutout; what is read or pressed does not.
+        val overlayInsets =
+            if (fullscreen?.isFullscreen == true) WindowInsets.displayCutout else WindowInsets(0, 0, 0, 0)
         val error = state.error
         when {
             error != null -> {
-                ErrorOverlay(error, videoUrl = state.mediaId, onRetry = { state.player.prepare() })
+                ErrorOverlay(
+                    error = error,
+                    videoUrl = state.mediaId,
+                    insets = overlayInsets,
+                    onRetry = { state.player.prepare() },
+                )
             }
 
             showControls -> {
                 SeekIndicator(seekFeedback)
-                AnimatedVisibility(visible = controlsVisible || !state.isPlaying, enter = fadeIn(), exit = fadeOut()) {
-                    Controls(state = state, onOpenSettings = onOpenSettings, fullscreen = fullscreen, display = display)
+                AnimatedVisibility(visible = controls.isVisible, enter = fadeIn(), exit = fadeOut()) {
+                    Controls(
+                        state = state,
+                        onOpenSettings = onOpenSettings,
+                        fullscreen = fullscreen,
+                        display = display,
+                        insets = overlayInsets,
+                        onScrub = { controls.isScrubbing = it },
+                    )
                 }
-                if (state.isBuffering && !controlsVisible) CircularProgressIndicator(color = Color.White)
+                SpeedBoostIndicator(visible = boosted)
+                if (state.isBuffering && !controls.isVisible) CircularProgressIndicator(color = Color.White)
             }
         }
     }
@@ -465,11 +504,13 @@ private fun Controls(
     onOpenSettings: () -> Unit,
     fullscreen: FullscreenButton?,
     display: VideoDisplay,
+    insets: WindowInsets,
+    onScrub: (Boolean) -> Unit,
 ) {
     val player = state.player
     val activity = LocalActivity.current
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM_ALPHA))) {
-        Row(Modifier.align(Alignment.TopEnd)) {
+        Row(Modifier.align(Alignment.TopEnd).windowInsetsPadding(insets)) {
             display.onToggleStretch?.let { onToggle ->
                 ControlButton(
                     icon = if (display.stretched) R.drawable.ic_fit_screen else R.drawable.ic_crop_free,
@@ -523,12 +564,17 @@ private fun Controls(
             ) { player.seekToNextMediaItem() }
         }
         Row(
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(insets)
+                    .padding(start = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The seek bar is absent for live streams and until the duration is known.
             Box(Modifier.weight(1f)) {
-                if (!state.isLive) SeekBar(state = state)
+                if (!state.isLive) SeekBar(state = state, onScrub = onScrub)
             }
             if (fullscreen?.onToggle != null) {
                 ControlButton(
@@ -567,6 +613,7 @@ private fun ControlButton(
 @Composable
 private fun SeekBar(
     state: PlayerState,
+    onScrub: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val position = rememberPlaybackPosition(state)
@@ -589,10 +636,14 @@ private fun SeekBar(
             )
         Slider(
             value = shownMs.coerceIn(0, durationMs).toFloat(),
-            onValueChange = { dragMs = it.toLong() },
+            onValueChange = {
+                dragMs = it.toLong()
+                onScrub(true)
+            },
             onValueChangeFinished = {
                 dragMs?.let(state.player::seekTo)
                 dragMs = null
+                onScrub(false)
             },
             valueRange = 0f..durationMs.toFloat(),
             modifier =
@@ -620,6 +671,7 @@ private fun SeekBar(
 private fun ErrorOverlay(
     error: PlaybackException,
     videoUrl: String?,
+    insets: WindowInsets,
     onRetry: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -631,6 +683,7 @@ private fun ErrorOverlay(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = ERROR_SCRIM_ALPHA))
+                .windowInsetsPadding(insets)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -780,7 +833,6 @@ private fun PlaybackException.messageRes(): Int {
 }
 
 private const val VIDEO_AREA_RATIO = 16f / 9f
-private const val CONTROLS_TIMEOUT_MS = 3_000L
 private val AMBIENT_HALO_HEIGHT = 24.dp
 private val SUBTITLES_BOTTOM_PADDING = 24.dp
 private const val SCRIM_ALPHA = 0.4f

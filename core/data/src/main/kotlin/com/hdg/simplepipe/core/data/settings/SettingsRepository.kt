@@ -73,6 +73,8 @@ class SettingsRepository(
 
     suspend fun setAmbientMode(enabled: Boolean) = set { it[AMBIENT_MODE] = enabled }
 
+    suspend fun setAutoplayNext(enabled: Boolean) = set { it[AUTOPLAY_NEXT] = enabled }
+
     suspend fun setBackgroundPlayback(enabled: Boolean) = set { it[BACKGROUND_PLAYBACK] = enabled }
 
     suspend fun setAutoPictureInPicture(enabled: Boolean) = set { it[AUTO_PICTURE_IN_PICTURE] = enabled }
@@ -113,6 +115,7 @@ class SettingsRepository(
             videoHeight = this[VIDEO_HEIGHT]?.takeIf { it > 0 } ?: defaults.videoHeight,
             downloadHeight = heightOrDefault(this[DOWNLOAD_HEIGHT], defaults.downloadHeight),
             ambientMode = this[AMBIENT_MODE] ?: defaults.ambientMode,
+            autoplayNext = this[AUTOPLAY_NEXT] ?: defaults.autoplayNext,
             backgroundPlayback = this[BACKGROUND_PLAYBACK] ?: defaults.backgroundPlayback,
             autoPictureInPicture = this[AUTO_PICTURE_IN_PICTURE] ?: defaults.autoPictureInPicture,
             subtitleLanguage = this[SUBTITLE_LANGUAGE]?.takeIf(String::isNotBlank) ?: defaults.subtitleLanguage,
@@ -152,6 +155,7 @@ class SettingsRepository(
         val VIDEO_HEIGHT = intPreferencesKey("video_height")
         val DOWNLOAD_HEIGHT = intPreferencesKey("download_height")
         val AMBIENT_MODE = booleanPreferencesKey("ambient_mode")
+        val AUTOPLAY_NEXT = booleanPreferencesKey("autoplay_next")
         val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         val AUTO_PICTURE_IN_PICTURE = booleanPreferencesKey("auto_picture_in_picture")
         val SUBTITLE_LANGUAGE = stringPreferencesKey("subtitle_language")

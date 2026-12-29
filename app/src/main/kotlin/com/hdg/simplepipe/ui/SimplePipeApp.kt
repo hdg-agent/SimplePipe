@@ -3,6 +3,7 @@ package com.hdg.simplepipe.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -89,7 +91,8 @@ import com.hdg.simplepipe.core.ui.R as UiR
 
 /**
  * Application shell: top app bar, mini player, navigation bar and the Navigation 3 back stack.
- * The player screen goes full screen in landscape and in picture-in-picture.
+ * The player screen goes full screen in landscape and in picture-in-picture: it then gets the
+ * whole window, camera cutout included, and keeps its own controls clear of it.
  *
  * [incomingLink] is a link from another app; [onIncomingLinkConsume] runs once it is opened.
  * Links tapped in the app go through the same [LinkRouter].
@@ -163,6 +166,9 @@ fun SimplePipeApp(
     ) {
         Scaffold(
             modifier = modifier,
+            // The default insets include the camera cutout, which would leave a bar beside the video.
+            contentWindowInsets =
+                if (isFullScreenPlayer) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 if (showTopBar) {

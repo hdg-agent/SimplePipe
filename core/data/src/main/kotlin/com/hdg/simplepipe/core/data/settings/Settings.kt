@@ -30,6 +30,8 @@ data class Settings(
     val downloadHeight: Int? = 720,
     /** A glow in the video's colors around it when it does not fill its area (ambient mode). */
     val ambientMode: Boolean = true,
+    /** The next video of the queue starts when one ends; otherwise the player stops there. */
+    val autoplayNext: Boolean = true,
     /** Audio keeps playing when the app goes to the background; otherwise playback pauses. */
     val backgroundPlayback: Boolean = true,
     /** Leaving the app while a video plays shrinks it to picture-in-picture. */
