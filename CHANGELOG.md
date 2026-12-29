@@ -22,6 +22,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 - In full screen the video area extends under the camera cutout instead of leaving a bar beside
   it; the controls stay clear of the camera.
+- In the feed, swiping a video to the left or to the right downloads it. The row vibrates and
+  changes colour once the swipe is long enough, then slides back. Live videos do not move.
 
 ## [0.1.7] - 2026-12-28
 

@@ -52,6 +52,7 @@ import com.hdg.simplepipe.core.data.toVideoItem
 import com.hdg.simplepipe.core.designsystem.theme.SimplePipeTheme
 import com.hdg.simplepipe.core.ui.LoadMoreEffect
 import com.hdg.simplepipe.core.ui.LocalVideoPlayback
+import com.hdg.simplepipe.core.ui.SwipeToDownload
 import com.hdg.simplepipe.core.ui.TopBarActions
 import com.hdg.simplepipe.core.ui.VideoCard
 import com.hdg.simplepipe.core.ui.VideoMenuButton
@@ -247,20 +248,22 @@ private fun VideoList(
     val playback = LocalVideoPlayback.current
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(state.entries, key = { it.videoId }) { entry ->
-            VideoCard(
-                video = entry.toCardData(),
-                modifier = Modifier.animateItem(),
-                onClick = { playback.play(state.entries.map { it.toVideoItem() }, state.entries.indexOf(entry)) },
-                trailing = {
-                    Column {
-                        WatchedToggle(
-                            watched = entry.watched,
-                            onWatchedChange = { watched -> onWatchedChange(entry.videoId, watched) },
-                        )
-                        VideoMenuButton(video = entry.toVideoItem(), onOpenChannel = onOpenChannel)
-                    }
-                },
-            )
+            val video = entry.toVideoItem()
+            SwipeToDownload(video = video, modifier = Modifier.animateItem()) {
+                VideoCard(
+                    video = entry.toCardData(),
+                    onClick = { playback.play(state.entries.map { it.toVideoItem() }, state.entries.indexOf(entry)) },
+                    trailing = {
+                        Column {
+                            WatchedToggle(
+                                watched = entry.watched,
+                                onWatchedChange = { watched -> onWatchedChange(entry.videoId, watched) },
+                            )
+                            VideoMenuButton(video = video, onOpenChannel = onOpenChannel)
+                        }
+                    },
+                )
+            }
         }
     }
 }
