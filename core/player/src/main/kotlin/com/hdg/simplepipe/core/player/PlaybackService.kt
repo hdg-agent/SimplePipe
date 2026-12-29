@@ -89,6 +89,12 @@ class PlaybackService : MediaSessionService() {
                 .distinctUntilChanged()
                 .collect(subtitles::update)
         }
+        scope.launch {
+            settings.settings
+                .map { it.autoplayNext }
+                .distinctUntilChanged()
+                .collect { player.pauseAtEndOfMediaItems = !it }
+        }
         ProcessLifecycleOwner.get().lifecycle.addObserver(backgroundObserver)
         this.tracker = tracker
         session =

@@ -6,11 +6,13 @@ import androidx.annotation.OptIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.ForwardingPlayer
@@ -38,6 +40,7 @@ class PlaybackSettingsTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val player = RecordingPlayer()
+    private var chosenAutoplay: Boolean? = null
 
     @Test
     fun theQualityIsChosenInADropDownList() {
@@ -65,6 +68,19 @@ class PlaybackSettingsTest {
         assertEquals(2f, player.chosenSpeed)
     }
 
+    @Test
+    fun autoplayIsASwitch() {
+        show()
+        val row = hasText(string(R.string.player_autoplay_next)) and hasRole(Role.Switch)
+        compose
+            .onNode(row)
+            .performScrollTo()
+            .assertIsOn()
+            .performClick()
+
+        assertEquals(false, chosenAutoplay)
+    }
+
     private fun show() {
         compose.setContent {
             SimplePipeTheme {
@@ -72,6 +88,8 @@ class PlaybackSettingsTest {
                     state = rememberPlayerState(player),
                     subtitleLanguage = null,
                     onSubtitleLanguage = {},
+                    autoplayNext = true,
+                    onAutoplayNext = { chosenAutoplay = it },
                 )
             }
         }

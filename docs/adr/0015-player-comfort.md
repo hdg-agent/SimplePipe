@@ -45,6 +45,10 @@ can be turned off.
 - **Pause without controls** (added 2026-12-29): pausing hides the controls at once and a tap
   shows them again; they then hide after 3 s, as during playback. They stay while the video
   loads, once it has ended and while the seek bar is dragged (`ControlsVisibility`).
+- **Autoplay** (added 2026-12-29, `Settings.autoplayNext`, on by default): off, the playback
+  service sets ExoPlayer's `pauseAtEndOfMediaItems`, so the player stops at the end of each
+  video and play goes on to the next one. The queue is kept, and the choice also holds in the
+  background. The controls show at that point, as at the end of the queue.
 - **Camera cutout** (added 2026-12-29): the full-screen player gets no window insets from the app
   shell, whose defaults (`ScaffoldDefaults.contentWindowInsets`) include the cutout and left a bar
   beside the video. The top and bottom controls and the error message pad themselves by the

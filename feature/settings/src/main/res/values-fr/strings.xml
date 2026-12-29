@@ -33,6 +33,8 @@
     <string name="settings_video_height_auto">Automatique</string>
     <string name="settings_playback_speed">Vitesse de lecture</string>
     <string name="settings_playback_speed_normal">Normale</string>
+    <string name="settings_autoplay_next">Lecture automatique</string>
+    <string name="settings_autoplay_next_summary">La vidéo suivante de la file démarre à la fin de la précédente</string>
     <string name="settings_ambient_mode">Mode ambiant</string>
     <string name="settings_ambient_mode_summary">Une lueur aux couleurs de la vidéo autour d’elle, quand elle ne remplit pas l’écran</string>
     <string name="settings_subtitle_language">Langue des sous-titres</string>

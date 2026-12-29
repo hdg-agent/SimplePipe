@@ -44,12 +44,14 @@ class SettingsRepositoryTest {
             repository.setFeedHorizonDays(365)
             repository.setFeedRefreshInterval(RefreshInterval.OFF)
             repository.setRecordWatchHistory(false)
+            repository.setAutoplayNext(false)
 
             val settings = repository.current()
             assertEquals(ThemeMode.DARK, settings.theme)
             assertEquals(365, settings.feedHorizonDays)
             assertEquals(RefreshInterval.OFF, settings.feedRefreshInterval)
             assertEquals(false, settings.recordWatchHistory)
+            assertEquals(false, settings.autoplayNext)
         }
 
     @Test

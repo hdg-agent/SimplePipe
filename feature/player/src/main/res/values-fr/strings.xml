@@ -27,6 +27,8 @@
     <string name="player_subtitle_language_none">Aucune</string>
     <string name="player_speed">Vitesse</string>
     <string name="player_speed_normal">Normale</string>
+    <string name="player_autoplay_next">Lecture automatique</string>
+    <string name="player_autoplay_next_summary">La vidéo suivante de la file démarre à la fin de la précédente</string>
     <string name="player_queue">File d’attente</string>
     <string name="player_nothing_playing">Aucune lecture en cours. Choisissez une vidéo dans votre fil, une playlist ou une recherche.</string>
     <string name="player_error_no_stream">YouTube ne propose aucun flux lisible par SimplePipe pour cette vidéo.</string>

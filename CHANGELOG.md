@@ -10,6 +10,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 - Holding the right half of the video plays it at 2× until the finger lifts, then goes back to
   the speed from before. The remembered speed does not change.
+- *Autoplay* switch, in the player's settings and in *Settings > Player*: when off, the player
+  stops at the end of each video instead of starting the next one in the queue. On by default.
 
 ### Changed
 

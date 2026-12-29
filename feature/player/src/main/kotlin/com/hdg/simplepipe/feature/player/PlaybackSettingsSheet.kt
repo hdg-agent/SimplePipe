@@ -18,6 +18,7 @@ import com.hdg.simplepipe.core.data.settings.subtitleLanguageLabel
 import com.hdg.simplepipe.core.player.videoHeight
 import com.hdg.simplepipe.core.player.withVideoHeight
 import com.hdg.simplepipe.core.ui.ChoiceRow
+import com.hdg.simplepipe.core.ui.SwitchRow
 import java.text.NumberFormat
 
 /** [PlaybackSettings] in a bottom sheet. */
@@ -27,11 +28,13 @@ internal fun PlaybackSettingsSheet(
     state: PlayerState,
     subtitleLanguage: String?,
     onSubtitleLanguage: (String?) -> Unit,
+    autoplayNext: Boolean,
+    onAutoplayNext: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
-        PlaybackSettings(state, subtitleLanguage, onSubtitleLanguage)
+        PlaybackSettings(state, subtitleLanguage, onSubtitleLanguage, autoplayNext, onAutoplayNext)
     }
 }
 
@@ -39,13 +42,15 @@ internal fun PlaybackSettingsSheet(
  * Quality, audio language, subtitles and speed of the playing video, each in a drop-down list.
  * [subtitleLanguage] is the default subtitle language of the settings; choosing another one here
  * changes that setting, and the video gets YouTube's translation when it has no subtitles in
- * that language.
+ * that language. [autoplayNext] is a setting too: whether the next video of the queue follows.
  */
 @Composable
 internal fun PlaybackSettings(
     state: PlayerState,
     subtitleLanguage: String?,
     onSubtitleLanguage: (String?) -> Unit,
+    autoplayNext: Boolean,
+    onAutoplayNext: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val player = state.player
@@ -77,6 +82,13 @@ internal fun PlaybackSettings(
                 colors = colors,
             )
         }
+        SwitchRow(
+            title = stringResource(R.string.player_autoplay_next),
+            summary = stringResource(R.string.player_autoplay_next_summary),
+            checked = autoplayNext,
+            onCheckedChange = onAutoplayNext,
+            colors = colors,
+        )
         val languages = state.tracks.audioLanguages()
         if (languages.isNotEmpty()) {
             ChoiceRow(

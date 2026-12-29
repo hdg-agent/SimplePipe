@@ -35,6 +35,16 @@ class PlayerViewModel(
             .map { it.ambientMode }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = false)
 
+    /** Whether the next video of the queue starts when one ends. */
+    val autoplayNext: StateFlow<Boolean> =
+        settings.settings
+            .map { it.autoplayNext }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = true)
+
+    fun setAutoplayNext(enabled: Boolean) {
+        viewModelScope.launch { settings.setAutoplayNext(enabled) }
+    }
+
     /** The subtitle language of the settings, shown by default and translated to when missing. */
     val subtitleLanguage: StateFlow<String?> =
         settings.settings

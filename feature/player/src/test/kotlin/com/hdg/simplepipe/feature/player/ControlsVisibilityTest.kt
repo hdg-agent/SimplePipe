@@ -79,6 +79,21 @@ class ControlsVisibilityTest {
         assertVisible(true)
     }
 
+    @Test
+    fun theControlsShowWhenAutoplayIsOffAndTheVideoStopsAtItsEnd() {
+        change { player.set(Player.STATE_READY, playWhenReady = true) }
+        advance(LONG_MS)
+        change {
+            player.set(
+                Player.STATE_READY,
+                playWhenReady = false,
+                reason = Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM,
+            )
+        }
+        advance(LONG_MS)
+        assertVisible(true)
+    }
+
     private fun change(block: () -> Unit) {
         compose.runOnUiThread(block)
         advance(SHORT_MS)
@@ -102,14 +117,16 @@ class ControlsVisibilityTest {
         fun set(
             playbackState: Int,
             playWhenReady: Boolean,
+            reason: Int = PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST,
         ) {
-            state = stateOf(playbackState, playWhenReady)
+            state = stateOf(playbackState, playWhenReady, reason)
             invalidateState()
         }
 
         private fun stateOf(
             playbackState: Int,
             playWhenReady: Boolean,
+            reason: Int = PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST,
         ): State =
             State
                 .Builder()
@@ -120,7 +137,7 @@ class ControlsVisibilityTest {
                         .build(),
                 ).setPlaylist(listOf(MediaItemData.Builder("video").build()))
                 .setPlaybackState(playbackState)
-                .setPlayWhenReady(playWhenReady, PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+                .setPlayWhenReady(playWhenReady, reason)
                 .build()
     }
 
