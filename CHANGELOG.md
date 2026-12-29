@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- In the feed, swiping a video to the left or to the right downloads it. The row vibrates and
+  changes colour once the swipe is long enough, then slides back. Live videos do not move.
+
 ## [0.1.7] - 2026-12-28
 
 ### Changed

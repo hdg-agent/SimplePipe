@@ -37,6 +37,10 @@ speed, and stream URLs expire after a few hours and are refused from another IP 
   decodes it badly. The original audio track is saved, not the dubs.
 - **Subtitles** are saved in the default subtitle language (ADR 0014) if one is set. Failing to
   get them does not fail the download.
+- **Swiping** a video of the feed to either side downloads it. The row slides back rather than
+  being dismissed (so not Material's `SwipeToDismissBox`), and only the distance counts, not the
+  speed: a download uses data. The state of the download is only read during a swipe, not for
+  every row of the list. The video's menu keeps the action, for accessibility.
 - **Playback** checks for a completed download first, whatever screen the video is started from,
   and then makes no request to YouTube for the media.
 - **Space**: a download is refused if it would leave less than 100 MB free.

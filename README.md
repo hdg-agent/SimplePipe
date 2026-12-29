@@ -29,8 +29,9 @@
   switches between unwatched, all and watched videos; Shorts can be hidden in the settings.
 
 **Library and search**
-- Downloads, to watch videos in the app without a connection: a list with the space each one
-  uses, where they can be deleted, and a maximum quality in the settings.
+- Downloads, to watch videos in the app without a connection, from a video's menu or by swiping
+  it in the feed: a list with the space each one uses, where they can be deleted, and a
+  maximum quality in the settings.
 - Local playlists, playlists saved from YouTube, and a watch history you can pause or clear.
 - Search with suggestions, filters (videos, channels, playlists) and a local query history.
 - Channel and playlist screens; channel videos show what you watched.
